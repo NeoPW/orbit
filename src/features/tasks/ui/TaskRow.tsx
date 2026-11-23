@@ -13,6 +13,7 @@ import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import type { CSSProperties } from 'react';
 import type { Task } from '../data/tasks-repository.ts';
 import styles from './TaskRow.module.css';
+import { insertionIndex, useRowDrag } from './useRowDrag.ts';
 import { useOpenTask } from './TaskPopup.tsx';
 import { useCompleteTask } from './useCompleteTask.ts';
 
@@ -156,6 +157,17 @@ function CompactTags({
   );
 }
 
+export type DropMarker = 'before' | 'after' | null;
+
+/** A drag shared by several lists (Home's To do and the more tasks), owned by their common parent. */
+export interface ListDrag {
+  /** The dragged task and how far it moved, in pixels. */
+  dragging: { id: string; dy: number } | null;
+  start: (event: React.PointerEvent<HTMLElement>, taskId: string) => void;
+  /** Where the drop line shows for a row. */
+  marker: (taskId: string) => DropMarker;
+}
+
 export interface TaskListProps {
   tasks: Task[];
   /** Extras for a row, for example `context`. */
@@ -168,22 +180,50 @@ export interface TaskListProps {
   onMove?: (taskId: string, toIndex: number) => void;
   /** Whether next steps and other tasks are separate groups for `onMove` (a project's list); false for one flat list (Home's To do). Default true. */
   grouped?: boolean;
-}
-
-interface Drag {
-  id: string;
-  /** Pointer movement since the drag started, in pixels. */
-  dy: number;
-  /** Where the task would land in its group. */
-  target: number;
+  /** The group a task moves in; overrides `grouped` (Home's more tasks: the tasks of its project). */
+  groupOf?: (task: Task, tasks: Task[]) => Task[];
+  /** Called by `Alt+↑` on the first or `Alt+↓` on the last task of a group, which cannot move further in this list. */
+  onMoveBeyond?: (task: Task, direction: 'up' | 'down') => void;
+  /** A drag owned by the parent instead of this list; drops then go to the parent, not to `onMove`. */
+  drag?: ListDrag;
+  /** `data-zone` of the rows, for the parent's drag. */
+  zone?: string;
 }
 
 /** Open tasks as `TaskRow`s in an `AnimatedList`, so a completed task leaves with a short animation. */
-export function TaskList({ tasks, rowProps, label, onMove, grouped = true }: TaskListProps) {
+export function TaskList({ tasks, rowProps, label, onMove, grouped = true, groupOf: groupOfProp, onMoveBeyond, drag: shared, zone }: TaskListProps) {
   const container = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<Drag | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const refocus = useRef<string | null>(null);
+
+  const groupOf = (task: Task) =>
+    groupOfProp ? groupOfProp(task, tasks) : grouped ? tasks.filter((t) => t.isNextStep === task.isNextStep) : tasks;
+
+  function move(task: Task, to: number) {
+    const group = groupOf(task);
+    const clamped = Math.max(0, Math.min(to, group.length - 1));
+    onMove?.(task.id, clamped);
+    setAnnouncement(`${task.title} moved to place ${clamped + 1} of ${group.length}`);
+  }
+
+  // The list's own drag: a target index within the dragged task's group.
+  const own = useRowDrag<number>({
+    container,
+    resolve: (id, y, area) => {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return null;
+      const members = new Set(groupOf(task).map((t) => t.id));
+      return insertionIndex(
+        area.rows.filter((r) => members.has(r.id)),
+        id,
+        y,
+      );
+    },
+    onDrop: (id, target) => {
+      const task = tasks.find((t) => t.id === id);
+      if (task && groupOf(task).findIndex((t) => t.id === id) !== target) move(task, target);
+    },
+  });
 
   // After a keyboard move the row is re-rendered in its new place; give the handle its focus back.
   useEffect(() => {
@@ -199,48 +239,17 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true }: Tas
     );
   }
 
-  const groupOf = (task: Task) => (grouped ? tasks.filter((t) => t.isNextStep === task.isNextStep) : tasks);
-
-  function move(task: Task, to: number) {
-    const group = groupOf(task);
-    const clamped = Math.max(0, Math.min(to, group.length - 1));
-    onMove?.(task.id, clamped);
-    setAnnouncement(`${task.title} moved to place ${clamped + 1} of ${group.length}`);
-  }
-
-  function startDrag(event: React.PointerEvent<HTMLButtonElement>, task: Task) {
-    if (event.button !== 0) return;
-    const handle = event.currentTarget;
-    handle.setPointerCapture(event.pointerId);
-    const group = groupOf(task);
-    const from = group.findIndex((t) => t.id === task.id);
-    const rows = group.map((t) => container.current?.querySelector<HTMLElement>(`[data-task-id="${t.id}"]`)?.getBoundingClientRect());
-    const own = rows[from];
-    if (!own) return;
-    const startY = event.clientY;
-    const center = own.top + own.height / 2;
-    const targetFor = (dy: number) => rows.filter((r, i) => i !== from && r && r.top + r.height / 2 < center + dy).length;
-    setDrag({ id: task.id, dy: 0, target: from });
-
-    const onMoveEvent = (e: PointerEvent) => {
-      const dy = e.clientY - startY;
-      setDrag({ id: task.id, dy, target: targetFor(dy) });
-    };
-    const finish = (e: PointerEvent, commit: boolean) => {
-      handle.removeEventListener('pointermove', onMoveEvent);
-      handle.removeEventListener('pointerup', onUp);
-      handle.removeEventListener('pointercancel', onCancel);
-      if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
-      const target = targetFor(e.clientY - startY);
-      setDrag(null);
-      if (commit && target !== from) move(task, target);
-    };
-    const onUp = (e: PointerEvent) => finish(e, true);
-    const onCancel = (e: PointerEvent) => finish(e, false);
-    handle.addEventListener('pointermove', onMoveEvent);
-    handle.addEventListener('pointerup', onUp);
-    handle.addEventListener('pointercancel', onCancel);
-  }
+  const ownMarker = (taskId: string): DropMarker => {
+    if (!own.drag || own.drag.target === null || taskId === own.drag.id) return null;
+    const dragged = tasks.find((t) => t.id === own.drag?.id);
+    if (!dragged) return null;
+    const others = groupOf(dragged).filter((t) => t.id !== dragged.id);
+    if (others[own.drag.target]?.id === taskId) return 'before';
+    return own.drag.target >= others.length && others[others.length - 1]?.id === taskId ? 'after' : null;
+  };
+  const dragging = shared ? shared.dragging : own.drag;
+  const markerOf = shared ? shared.marker : ownMarker;
+  const startDrag = shared ? shared.start : own.start;
 
   function onHandleKey(event: React.KeyboardEvent, task: Task) {
     if (!event.altKey || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
@@ -249,7 +258,10 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true }: Tas
     const group = groupOf(task);
     const from = group.findIndex((t) => t.id === task.id);
     const to = from + (event.key === 'ArrowUp' ? -1 : 1);
-    if (to < 0 || to >= group.length) return;
+    if (to < 0 || to >= group.length) {
+      onMoveBeyond?.(task, event.key === 'ArrowUp' ? 'up' : 'down');
+      return;
+    }
     refocus.current = task.id;
     move(task, to);
   }
@@ -261,16 +273,14 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true }: Tas
         getKey={(task) => task.id}
         label={label}
         renderItem={(task) => {
-          const dragged = drag?.id === task.id;
-          const group = drag ? groupOf(tasks.find((t) => t.id === drag.id) as Task) : [];
-          const others = group.filter((t) => t.id !== drag?.id);
-          const dropBefore = drag && !dragged && group.some((t) => t.id === task.id) && others[drag.target]?.id === task.id;
-          const dropAfter = drag && !dragged && drag.target >= others.length && others[others.length - 1]?.id === task.id;
+          const dragged = dragging?.id === task.id;
+          const marker = markerOf(task.id);
           return (
             <div
-              className={`${styles.sortable} ${dragged ? styles.dragging : ''} ${dropBefore ? styles.dropBefore : ''} ${dropAfter ? styles.dropAfter : ''}`}
+              className={`${styles.sortable} ${dragged ? styles.dragging : ''} ${marker === 'before' ? styles.dropBefore : ''} ${marker === 'after' ? styles.dropAfter : ''}`}
               data-task-id={task.id}
-              style={dragged ? { transform: `translateY(${drag.dy}px)` } : undefined}
+              data-zone={zone}
+              style={dragged ? { transform: `translateY(${dragging.dy}px)` } : undefined}
             >
               <button
                 type="button"
@@ -278,7 +288,7 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true }: Tas
                 data-handle
                 aria-label={`Move ${task.title}`}
                 aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                onPointerDown={(e) => startDrag(e, task)}
+                onPointerDown={(e) => startDrag(e, task.id)}
                 onKeyDown={(e) => onHandleKey(e, task)}
               >
                 <GripVertical aria-hidden="true" />

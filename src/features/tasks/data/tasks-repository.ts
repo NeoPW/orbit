@@ -399,3 +399,64 @@ export async function moveTodoTask(db: Db, clock: Clock, id: string, toIndex: nu
   }
   await runBatch(db, positionWrites(db, clock, reordered, {}, 'homePosition'));
 }
+
+type Changes = Map<string, Partial<Task>>;
+
+/**
+ * The position changes for inserting `task` at index `to` of `list` (which does not contain it): only the task
+ * when every task of the list has a position and there is room between its neighbours, else the whole list numbered.
+ */
+function insertChanges(list: Task[], task: Task, to: number, column: PositionColumn): Changes {
+  const at = Math.max(0, Math.min(Math.trunc(to), list.length));
+  if (list.length > 0 && list.every((t) => t[column] != null)) {
+    const before = at > 0 ? (list[at - 1]?.[column] ?? null) : null;
+    const after = at < list.length ? (list[at]?.[column] ?? null) : null;
+    const position = positionBetween(before, after);
+    if (!positionTooClose(position, before, after)) return new Map([[task.id, { [column]: position }]]);
+  }
+  const ordered = [...list];
+  ordered.splice(at, 0, task);
+  return new Map(ordered.flatMap((t, i) => (t[column] === i ? [] : [[t.id, { [column]: i }] as const])));
+}
+
+/** One update per task for the merged changes, plus `own` for the task `id`. */
+function changeWrites(db: Db, clock: Clock, id: string, own: Partial<Task>, ...changes: Changes[]) {
+  const merged: Changes = new Map([[id, {}]]);
+  for (const map of changes) for (const [taskId, fields] of map) merged.set(taskId, { ...merged.get(taskId), ...fields });
+  merged.set(id, { ...merged.get(id), ...own });
+  return [...merged].map(([taskId, fields]) => db.update(tasks).set({ ...updateFields(clock), ...fields }).where(eq(tasks.id, taskId)));
+}
+
+/**
+ * Makes an open task of a project that is not a next step a next step and puts it at index `toIndex` of Home's To do.
+ * In a project list with a manual order it goes to the end of the next steps. One batch.
+ */
+export async function moveIntoTodo(db: Db, clock: Clock, id: string, toIndex: number): Promise<void> {
+  const task = await loadTask(db, id);
+  if (!task || !task.projectId || task.status !== 'open' || task.isNextStep) return;
+  const [todo, list] = await Promise.all([listTodoTasks(db), listOpenTasksOfProject(db, task.projectId)]);
+  const home = insertChanges(
+    todo.filter((t) => t.id !== id),
+    task,
+    toIndex,
+    'homePosition',
+  );
+  const rest = list.filter((t) => t.id !== id);
+  const project = hasManualOrder(list) ? insertChanges(rest, task, rest.filter((t) => t.isNextStep).length, 'sortOrder') : new Map();
+  await runBatch(db, changeWrites(db, clock, id, { isNextStep: true }, project, home));
+}
+
+/**
+ * Takes a next step of a project out of Home's To do: it is no longer a next step, loses its To do position and is
+ * put at index `toIndex` among the project's other open tasks (numbering the project list on its first move). One batch.
+ */
+export async function moveOutOfTodo(db: Db, clock: Clock, id: string, toIndex: number): Promise<void> {
+  const task = await loadTask(db, id);
+  if (!task || !task.projectId || task.status !== 'open' || !task.isNextStep) return;
+  const rest = (await listOpenTasksOfProject(db, task.projectId)).filter((t) => t.id !== id);
+  const steps = rest.filter((t) => t.isNextStep).length;
+  const others = rest.length - steps;
+  const at = steps + Math.max(0, Math.min(Math.trunc(toIndex), others));
+  const project = insertChanges(rest, task, at, 'sortOrder');
+  await runBatch(db, changeWrites(db, clock, id, { isNextStep: false, homePosition: null }, project));
+}

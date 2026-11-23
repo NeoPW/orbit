@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createFields } from '../../../core/db/records.ts';
 import { goals, logEntries, projects } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
@@ -11,6 +11,8 @@ import {
   listOpenTasks,
   listOpenTasksOfProject,
   listTodoTasks,
+  moveIntoTodo,
+  moveOutOfTodo,
   moveTask,
   moveTodoTask,
   reopenTask,
@@ -361,5 +363,77 @@ describe('To do order', () => {
       await moveTodoTask(db, clock, ids.A!, 1);
     }
     expect((await todo(db)).sort()).toEqual(['A', 'B', 'C']);
+  });
+});
+
+describe('moves between To do and the more tasks', () => {
+  const at = (minute: number) => () => new Date(Date.UTC(2026, 9, 13, 9, minute));
+  const todo = async (db: Db) => (await listTodoTasks(db)).map((t) => t.title);
+  const projectList = async (db: Db, projectId: string) =>
+    (await listOpenTasksOfProject(db, projectId)).map((t) => `${t.isNextStep ? '*' : ''}${t.title}`);
+
+  it('makes a more task a next step at the drop position in To do', async () => {
+    const { db } = await openTestDatabase();
+    await createTask(db, at(0), { ...base, title: 'A' });
+    await createTask(db, at(1), { ...base, title: 'B' });
+    const projectId = await addProject(db);
+    const invites = await createTask(db, at(2), { ...base, title: 'Send invites', projectId });
+    await moveIntoTodo(db, clock, invites, 1);
+    expect(await todo(db)).toEqual(['A', 'Send invites', 'B']);
+    expect((await getTask(db, invites))?.task.isNextStep).toBe(true);
+  });
+
+  it('puts the moved task at the end of the project next steps', async () => {
+    const { db } = await openTestDatabase();
+    const projectId = await addProject(db);
+    await createTask(db, at(0), { ...base, title: 'Book venue', projectId });
+    const invites = await createTask(db, at(1), { ...base, title: 'Send invites', projectId });
+    const outline = await createTask(db, at(2), { ...base, title: 'Draft outline', projectId });
+    await setNextStep(db, clock, outline, true);
+    await moveTask(db, clock, invites, 0);
+    await moveIntoTodo(db, clock, invites, 0);
+    expect(await projectList(db, projectId)).toEqual(['*Draft outline', '*Send invites', 'Book venue']);
+    expect(await todo(db)).toEqual(['Send invites', 'Draft outline']);
+  });
+
+  it('takes a next step out of To do to the drop position among the project tasks', async () => {
+    const { db } = await openTestDatabase();
+    const projectId = await addProject(db);
+    const a = await createTask(db, at(0), { ...base, title: 'A', projectId });
+    await createTask(db, at(1), { ...base, title: 'B', projectId });
+    await createTask(db, at(2), { ...base, title: 'C', projectId });
+    await setNextStep(db, clock, a, true);
+    await moveTodoTask(db, clock, a, 0);
+    await moveOutOfTodo(db, clock, a, 1);
+    expect(await todo(db)).toEqual([]);
+    expect(await projectList(db, projectId)).toEqual(['B', 'A', 'C']);
+    expect((await getTask(db, a))?.task.homePosition).toBeNull();
+  });
+
+  it('takes the only open task of a project out of To do', async () => {
+    const { db } = await openTestDatabase();
+    const projectId = await addProject(db);
+    const a = await nextStep(db, projectId, 'A');
+    await moveOutOfTodo(db, clock, a, 0);
+    expect(await projectList(db, projectId)).toEqual(['A']);
+  });
+
+  it('keeps tasks outside projects in To do', async () => {
+    const { db } = await openTestDatabase();
+    const tax = await createTask(db, at(0), { ...base, title: 'Tax return' });
+    await moveOutOfTodo(db, clock, tax, 0);
+    expect(await todo(db)).toEqual(['Tax return']);
+  });
+
+  it('writes each move in one batch', async () => {
+    const { db } = await openTestDatabase();
+    const projectId = await addProject(db);
+    const a = await nextStep(db, projectId, 'A');
+    await createTask(db, at(1), { ...base, title: 'B', projectId });
+    const batch = vi.spyOn(db, 'batch');
+    await moveOutOfTodo(db, clock, a, 1);
+    await moveIntoTodo(db, clock, a, 0);
+    expect(batch).toHaveBeenCalledTimes(2);
+    expect(await projectList(db, projectId)).toEqual(['*A', 'B']);
   });
 });

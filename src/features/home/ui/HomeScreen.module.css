@@ -319,3 +319,9 @@
   width: 14px;
   height: 14px;
 }
+
+/* A task dragged out of To do into a project group that is not listed yet. */
+.moreToggleDrop {
+  color: var(--color-text);
+  box-shadow: 0 2px 0 var(--color-primary);
+}
