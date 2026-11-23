@@ -13,6 +13,7 @@ import { sortViewsForPlan } from '../../projects/domain/projects.ts';
 import { withoutActiveGoal } from '../domain/plan.ts';
 import styles from './PlanScreen.module.css';
 import type { PlanSectionProps } from './sections.ts';
+import { areaColor } from '../../../core/ui/colors.ts';
 
 /** Active projects without a goal, and active projects whose goal is not active (with the goal's title). */
 export function ProjectsWithoutGoalSection({ onCreate }: PlanSectionProps) {
@@ -59,7 +60,7 @@ export function ProjectsWithoutGoalSection({ onCreate }: PlanSectionProps) {
               }
             >
               <div className={styles.tileMeta}>
-                {area && <Chip color={area.color}>{area.name}</Chip>}
+                {area && <Chip color={areaColor(area)}>{area.name}</Chip>}
                 {view.deadline && <DeadlineBadge deadline={view.deadline.date} inherited={view.deadline.inherited} />}
                 {view.goalTitle && <span className={styles.goalName}>{view.goalTitle}</span>}
               </div>

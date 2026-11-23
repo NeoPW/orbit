@@ -1,6 +1,6 @@
 import { localToday } from '../../../core/dates/deadline.ts';
 import { addDays } from '../../../core/dates/today.ts';
-import { goalColor, projectColor } from '../../../core/ui/colors.ts';
+import { areaColor, goalColor, projectColor } from '../../../core/ui/colors.ts';
 import { isWorkOnGoal, type WorkLinks } from '../../work-log/domain/work-log.ts';
 import { weekRange, type WeekRange } from './review-week.ts';
 import { weekStartOf } from '../../habits/domain/habits.ts';
@@ -116,7 +116,7 @@ export function groupTime(
     goalMinutes,
     byArea: items(byArea, (id) => {
       const a = areas.get(id);
-      return a && { title: a.name, color: a.color };
+      return a && { title: a.name, color: areaColor(a) };
     }),
     byGoal: items(byGoal, (id) => {
       const g = goals.get(id);

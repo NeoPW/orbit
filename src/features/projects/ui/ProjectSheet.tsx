@@ -9,11 +9,11 @@ import { SegmentedControl } from '../../../core/ui/components/SegmentedControl.t
 import { Select } from '../../../core/ui/components/Select.tsx';
 import { Sheet } from '../../../core/ui/components/Sheet.tsx';
 import { TextArea, TextField } from '../../../core/ui/components/TextField.tsx';
-import { SLOTS, colorLabel, projectColor, slotColor, cssToStored } from '../../../core/ui/colors.ts';
+import { farthestColor, projectStoredColor } from '../../../core/ui/colors.ts';
 import { ColorPicker } from '../../../core/ui/components/ColorPicker.tsx';
 import { listAreas } from '../../areas/data/areas-repository.ts';
 import { getGoal, listActiveGoals } from '../../goals/data/goals-repository.ts';
-import { createProject, deleteProject, updateProject, type Project } from '../data/projects-repository.ts';
+import { createProject, deleteProject, listProjectColorsInUse, updateProject, type Project } from '../data/projects-repository.ts';
 
 export interface ProjectSheetProps {
   /** The project to edit; a new project without it. */
@@ -32,12 +32,16 @@ const STATUS_OPTIONS: { value: ProjectStatus; label: string }[] = [
   { value: 'completed', label: 'Completed' },
 ];
 
-const SLOT_COLORS = SLOTS.map(slotColor);
 const clock = () => new Date();
 
-/** Areas, and the active goals plus the project's current goal, which may no longer be active. */
-async function loadOptions(db: Db, currentGoalId: string | null) {
-  const [areas, activeGoals, current] = await Promise.all([listAreas(db), listActiveGoals(db), currentGoalId ? getGoal(db, currentGoalId) : undefined]);
+/** Areas, the active goals plus the project's current goal (which may no longer be active), and the colours in use. */
+async function loadOptions(db: Db, currentGoalId: string | null, projectId: string | undefined) {
+  const [areas, activeGoals, current, colorsInUse] = await Promise.all([
+    listAreas(db),
+    listActiveGoals(db),
+    currentGoalId ? getGoal(db, currentGoalId) : undefined,
+    listProjectColorsInUse(db, projectId),
+  ]);
   const goals = activeGoals.map((g) => ({
     value: g.goal.id,
     label: g.goal.title,
@@ -48,7 +52,7 @@ async function loadOptions(db: Db, currentGoalId: string | null) {
       label: `${current.goal.title} (${current.goal.status})`,
     });
   }
-  return { areas: areas.map((a) => ({ value: a.id, label: a.name })), goals };
+  return { areas: areas.map((a) => ({ value: a.id, label: a.name })), goals, colorsInUse };
 }
 
 export function ProjectSheet({ project, goalId, onCreated, onClose }: ProjectSheetProps) {
@@ -61,11 +65,12 @@ export function ProjectSheet({ project, goalId, onCreated, onClose }: ProjectShe
   const [deadline, setDeadline] = useState<string | null>(project?.deadline ?? null);
   const [deadlineValid, setDeadlineValid] = useState(true);
   const [status, setStatus] = useState<ProjectStatus>(project?.status ?? 'active');
-  // A new project gets its colour from the repository unless one is picked; an older one shows its derived colour.
-  const [color, setColor] = useState<string | null>(project ? projectColor(project) : null);
+  // The picked colour; until then a project shows its own (or derived) colour and a new one the farthest from the active projects.
+  const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | undefined>();
   const [confirming, setConfirming] = useState(false);
-  const options = useLiveQuery((database) => loadOptions(database, initialGoal), [initialGoal]);
+  const options = useLiveQuery((database) => loadOptions(database, initialGoal, project?.id), [initialGoal, project?.id]);
+  const shownColor = picked ?? (project ? projectStoredColor(project) : options ? farthestColor(options.colorsInUse) : '');
 
   async function save() {
     if (title.trim() === '') {
@@ -80,7 +85,7 @@ export function ProjectSheet({ project, goalId, onCreated, onClose }: ProjectShe
       goalId: goal || null,
       deadline,
       status,
-      color: cssToStored(color),
+      color: picked ?? (project ? null : shownColor || null),
     };
     if (project) await updateProject(db, clock, project.id, input);
     else {
@@ -112,7 +117,7 @@ export function ProjectSheet({ project, goalId, onCreated, onClose }: ProjectShe
         <Select label="Area" value={areaId} onChange={setAreaId} options={[{ value: '', label: 'None' }, ...(options?.areas ?? [])]} />
         <Select label="Goal" value={goal} onChange={setGoal} options={[{ value: '', label: 'None' }, ...(options?.goals ?? [])]} />
         <DateField label="Deadline" value={deadline} onChange={setDeadline} onValidity={setDeadlineValid} />
-        <ColorPicker label="Color" colors={SLOT_COLORS} colorLabel={colorLabel} value={color} onChange={setColor} />
+        <ColorPicker label="Colour" value={shownColor} onChange={setPicked} marks={options?.colorsInUse} />
         <SegmentedControl label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />
       </Sheet>
       {confirming && project && (

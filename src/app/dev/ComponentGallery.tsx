@@ -2,8 +2,7 @@ import { Inbox, MoreHorizontal, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { daysUntil, localToday } from '../../core/dates/deadline.ts';
 import { addDays } from '../../core/dates/today.ts';
-import { SLOTS, slotColor, colorLabel } from '../../core/ui/colors.ts';
-import { AREA_COLORS } from '../../core/ui/palette.ts';
+import { SLOTS, slotColor } from '../../core/ui/colors.ts';
 import { AnimatedList } from '../../core/ui/components/AnimatedList.tsx';
 import { Button, IconButton } from '../../core/ui/components/Button.tsx';
 import { Checkbox } from '../../core/ui/components/Checkbox.tsx';
@@ -86,8 +85,7 @@ export default function ComponentGallery() {
   const [done, setDone] = useState(false);
   const [length, setLength] = useState<number>(25);
   const [days, setDays] = useState<number[]>([1, 3, 5]);
-  const [areaColor, setAreaColor] = useState<string | null>(AREA_COLORS[0]);
-  const [goalColor, setGoalColor] = useState<string | null>(null);
+  const [pickedColor, setPickedColor] = useState('h140');
   const [status, setStatus] = useState('Active');
   const [rows, setRows] = useState(['Write outline', 'Book flights', 'Call the bank']);
   const [counter, setCounter] = useState(1);
@@ -234,8 +232,7 @@ export default function ComponentGallery() {
       </Block>
 
       <Block title="Color pickers">
-        <ColorPicker label="Area color" colors={AREA_COLORS} value={areaColor} onChange={setAreaColor} />
-        <ColorPicker label="Goal color" colors={SLOTS.map(slotColor)} colorLabel={colorLabel} value={goalColor} onChange={setGoalColor} allowAuto />
+        <ColorPicker label="Colour" value={pickedColor} onChange={setPickedColor} marks={['h0', 'pc1', 'h200d', '#60A5FA']} />
       </Block>
 
       <Block title="Day timeline">

@@ -7,6 +7,7 @@ import type { Area } from '../../../core/db/schema.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { Section } from '../../../core/ui/components/Section.tsx';
 import styles from './PlanScreen.module.css';
+import { areaColor } from '../../../core/ui/colors.ts';
 
 export function AreasSection() {
   const areas = useLiveQuery(listAreas);
@@ -23,13 +24,13 @@ export function AreasSection() {
     >
       <div className={styles.areaGrid}>
         {areas?.map((area) => (
-          <button key={area.id} type="button" className={styles.areaTile} style={{ '--pc': area.color } as CSSProperties} onClick={() => setSheet({ area })}>
+          <button key={area.id} type="button" className={styles.areaTile} style={{ '--pc': areaColor(area) } as CSSProperties} onClick={() => setSheet({ area })}>
             <span className={styles.areaDot} aria-hidden="true" />
             <span className={styles.areaName}>{area.name}</span>
           </button>
         ))}
       </div>
-      {sheet && <AreaSheet area={sheet.area} count={areas?.length} onClose={() => setSheet(null)} />}
+      {sheet && <AreaSheet area={sheet.area} onClose={() => setSheet(null)} />}
     </Section>
   );
 }

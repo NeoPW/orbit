@@ -32,6 +32,7 @@ import { FocusPanel } from '../../timer/ui/FocusPanel.tsx';
 import { useStartFocus } from '../../timer/ui/useStartFocus.ts';
 import { listActiveProjects, listDoneToday, listHabitsForToday, listMoreTodo, listTodo, type HabitItem } from '../data/home-queries.ts';
 import styles from './HomeScreen.module.css';
+import { areaColor } from '../../../core/ui/colors.ts';
 
 const clock = () => new Date();
 
@@ -421,7 +422,7 @@ export function HomeScreen() {
                           {area && (
                             <span
                               className={styles.dot}
-                              style={{ '--area-color': area.color } as CSSProperties}
+                              style={{ '--area-color': areaColor(area) } as CSSProperties}
                               title={area.name}
                               aria-hidden="true"
                             />

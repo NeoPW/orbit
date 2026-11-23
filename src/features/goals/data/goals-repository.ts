@@ -1,6 +1,7 @@
 import { and, eq, gte, inArray, max } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { createFields, deleteFields, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
+import { farthestColor, itemColor } from '../../../core/ui/colors.ts';
 import { goals, habitChecks, habits, measures, projects, tasks, type Goal, type GoalStatus, type Measure } from '../../../core/db/schema.ts';
 
 export interface GoalInput {
@@ -9,7 +10,7 @@ export interface GoalInput {
   /** `yyyy-mm-dd`. */
   startDate: string;
   endDate: string;
-  /** Own color, or null for Auto. */
+  /** Own colour; null on create gives the farthest from the active goals (an update stores it as given). */
   color: string | null;
 }
 
@@ -20,7 +21,7 @@ export interface MeasureView extends Measure {
 
 export interface GoalWithMeasures {
   goal: Goal;
-  /** Position among all goals in sort order, for the Auto color. */
+  /** Position among all goals in sort order, for the colour of a goal without its own. */
   index: number;
   measures: MeasureView[];
 }
@@ -79,9 +80,19 @@ export async function getGoal(db: Db, id: string): Promise<GoalWithMeasures | un
   return (await assemble(db, [goal], all))[0];
 }
 
-/** Creates an active goal after the existing goals; returns its id. */
+/** The stored colours of the active goals (without goal `exceptId`), for picking a colour far from them. */
+export async function listGoalColorsInUse(db: Db, exceptId?: string): Promise<(string | null)[]> {
+  const rows = await db
+    .select({ id: goals.id, color: goals.color })
+    .from(goals)
+    .where(and(eq(goals.status, 'active'), notDeleted(goals)));
+  return rows.filter((r) => r.id !== exceptId).map((r) => r.color);
+}
+
+/** Creates an active goal after the existing goals; returns its id. Without a colour it gets the farthest from the active goals. */
 export async function createGoal(db: Db, clock: Clock, input: GoalInput): Promise<string> {
   const [last] = await db.select({ value: max(goals.sortOrder) }).from(goals).where(notDeleted(goals));
+  const color = itemColor(input.color) ? input.color : farthestColor(await listGoalColorsInUse(db));
   const fields = createFields(clock);
   await db.insert(goals).values({
     ...fields,
@@ -89,7 +100,7 @@ export async function createGoal(db: Db, clock: Clock, input: GoalInput): Promis
     description: input.description.trim(),
     startDate: input.startDate,
     endDate: input.endDate,
-    color: input.color,
+    color,
     status: 'active',
     sortOrder: (last?.value ?? -1) + 1,
   });

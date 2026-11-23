@@ -1,7 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
-import { listAreas } from '../../features/areas/data/areas-repository.ts';
 import { AreaSheet } from '../../features/areas/ui/AreaSheet.tsx';
-import { useLiveQuery } from '../../core/db/live.ts';
 import { GoalSheet } from '../../features/goals/ui/GoalSheet.tsx';
 import { HabitSheet } from '../../features/habits/ui/HabitSheet.tsx';
 import { ProjectSheet } from '../../features/projects/ui/ProjectSheet.tsx';
@@ -32,14 +30,9 @@ export function AppSheets({ children }: { children: ReactNode }) {
       {open === 'project' && <ProjectSheet onClose={close} />}
       {open === 'goal' && <GoalSheet onClose={close} />}
       {open === 'habit' && <HabitSheet onClose={close} />}
-      {open === 'area' && <NewAreaSheet onClose={close} />}
+      {open === 'area' && <AreaSheet onClose={close} />}
     </AppSheetsContext.Provider>
   );
 }
 
-/** A new area starts with the next palette colour, so it needs the number of areas. */
-function NewAreaSheet({ onClose }: { onClose: () => void }) {
-  const areas = useLiveQuery(listAreas);
-  if (areas === undefined) return null;
-  return <AreaSheet count={areas.length} onClose={onClose} />;
-}
+

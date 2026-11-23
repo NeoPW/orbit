@@ -6,6 +6,7 @@ import { useSettings } from '../data/settings.ts';
 import { ExampleDataSection } from './ExampleDataSection.tsx';
 import { ReminderSettings } from './ReminderSettings.tsx';
 import { ReviewSettings } from './ReviewSettings.tsx';
+import { SpreadColours } from './SpreadColours.tsx';
 import styles from './SettingsScreen.module.css';
 
 export function SettingsScreen() {
@@ -15,6 +16,7 @@ export function SettingsScreen() {
       <PageHeader title="Settings" />
       <Section tile title="Appearance">
         <ThemeSwitcher showNames value={settings.theme} onChange={(id) => void save('theme', id)} />
+        <SpreadColours />
       </Section>
       <Section tile title="Reminders">
         <ReminderSettings />

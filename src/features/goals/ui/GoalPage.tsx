@@ -117,7 +117,7 @@ export function GoalPage() {
           <SectionComponent key={i} data={loaded} color={color} />
         ))}
       </div>
-      {editing && <GoalSheet goal={goal} onClose={() => setEditing(false)} />}
+      {editing && <GoalSheet goal={goal} index={index} onClose={() => setEditing(false)} />}
       {confirming && (
         <ConfirmDialog
           title="Delete goal"
