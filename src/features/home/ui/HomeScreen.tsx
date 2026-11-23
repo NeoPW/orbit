@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ChevronUp, FolderKanban, ListTodo, NotebookPen, Play, Plus, Repeat } from 'lucide-react';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
 import { useServices } from '../../../app/services.ts';
@@ -18,10 +18,12 @@ import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
 import { PageHeader } from '../../../core/ui/components/PageHeader.tsx';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
 import { checkHabit, uncheckHabit } from '../../habits/data/habits-repository.ts';
-import { moveTodoTask, reopenTask, type Task } from '../../tasks/data/tasks-repository.ts';
+import { moveIntoTodo, moveOutOfTodo, moveTask, moveTodoTask, reopenTask, type Task } from '../../tasks/data/tasks-repository.ts';
 import { LogWorkSheet } from '../../work-log/ui/LogWorkSheet.tsx';
 import { TodayTile } from '../../timeline/ui/TodayTile.tsx';
-import { TaskList } from '../../tasks/ui/TaskRow.tsx';
+import { TaskList, type ListDrag } from '../../tasks/ui/TaskRow.tsx';
+import { insertionIndex, useRowDrag } from '../../tasks/ui/useRowDrag.ts';
+import { dropMarker, homeDrop, type DropRow, type HomeDrop } from '../domain/home-drop.ts';
 import { TaskSheet } from '../../tasks/ui/TaskSheet.tsx';
 import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
 import { useCompleteTask } from '../../tasks/ui/useCompleteTask.ts';
@@ -63,10 +65,72 @@ export function HomeScreen() {
   );
   const [creating, setCreating] = useState(false);
   const [logging, setLogging] = useState(false);
-  // "Show N more" under To do: collapsed whenever Home opens.
-  const [showMore, setShowMore] = useState(false);
+  // The more tasks under To do: listed whenever Home opens; the toggle hides them until Home is left.
+  const [showMore, setShowMore] = useState(true);
   const moreItems = data?.more ?? [];
   const expanded = showMore && moreItems.length > 0;
+
+  // One drag over To do and the more tasks (see domain/home-drop.ts).
+  const dragArea = useRef<HTMLDivElement>(null);
+  const refocus = useRef<{ id: string; zone: 'todo' | 'more' } | null>(null);
+  const rowsOf = (items: { task: Task }[]): DropRow[] => items.map(({ task }) => ({ id: task.id, projectId: task.projectId }));
+  const todoRows = rowsOf(data?.todo ?? []);
+  const moreRows = expanded ? rowsOf(moreItems) : [];
+  const homeDrag = useRowDrag<NonNullable<HomeDrop>>({
+    container: dragArea,
+    resolve: (id, y, area) => {
+      // Above the toggle is To do; without a toggle, a little below the last To do row.
+      const todoArea = area.rows.filter((r) => r.zone === 'todo');
+      const lastTodo = todoArea[todoArea.length - 1];
+      const boundary = area.boundary ?? (lastTodo ? lastTodo.bottom + 16 : Number.NEGATIVE_INFINITY);
+      const zone = y < boundary ? 'todo' : 'more';
+      const index = insertionIndex(
+        area.rows.filter((r) => r.zone === zone),
+        id,
+        y,
+      );
+      return homeDrop(id, todoRows, moreRows, { zone, index });
+    },
+    onDrop: (id, drop) => {
+      if (drop.kind === 'todo') void moveTodoTask(db, clock, id, drop.index);
+      else if (drop.kind === 'into') void moveIntoTodo(db, clock, id, drop.index);
+      else if (drop.kind === 'within') void moveTask(db, clock, id, drop.index);
+      else {
+        setShowMore(true);
+        void moveOutOfTodo(db, clock, id, drop.index);
+      }
+    },
+  });
+  const marker = homeDrag.drag ? dropMarker(homeDrag.drag.id, todoRows, moreRows, homeDrag.drag.target) : null;
+  const listDrag: ListDrag = {
+    dragging: homeDrag.drag,
+    start: homeDrag.start,
+    marker: (taskId) => (marker?.id === taskId ? marker.side : null),
+  };
+  // A drop that leaves To do for a project group not shown yet marks the toggle.
+  const dropOnToggle = homeDrag.drag?.target?.kind === 'out' && marker === null;
+
+  // Alt+↓ on the last To do task and Alt+↑ on the first task of a project group move it to the other list.
+  function moveBeyond(task: Task, direction: 'up' | 'down') {
+    if (direction === 'down' && task.projectId && task.isNextStep) {
+      refocus.current = { id: task.id, zone: 'more' };
+      setShowMore(true);
+      void moveOutOfTodo(db, clock, task.id, 0);
+    } else if (direction === 'up' && !task.isNextStep) {
+      refocus.current = { id: task.id, zone: 'todo' };
+      void moveIntoTodo(db, clock, task.id, data?.todo.length ?? 0);
+    }
+  }
+  // After such a move the row shows up in the other list (the old row may still be leaving); give its handle the focus back.
+  useEffect(() => {
+    if (!refocus.current) return;
+    const { id, zone } = refocus.current;
+    const handle = dragArea.current?.querySelector<HTMLElement>(`[data-task-id="${id}"][data-zone="${zone}"] [data-handle]`);
+    if (handle) {
+      handle.focus();
+      refocus.current = null;
+    }
+  }, [data]);
   // One keyboard highlight on Home: a To do task (the ranked ones, then the expanded ones) or a habit chip.
   const [highlight, setHighlight] = useState<{ list: 'task' | 'habit'; index: number } | null>(null);
   const todoTasks = [...(data?.todo ?? []), ...(expanded ? moreItems : [])].map((item) => item.task);
@@ -237,45 +301,60 @@ export function HomeScreen() {
           </Tile>
 
           <Tile title={<h2 className={styles.tileTitle}>To do</h2>} actions={<span className={styles.count}>{todo.length}</span>}>
-            {todo.length === 0 ? (
-              <EmptyState
-                icon={ListTodo}
-                text="Nothing to do"
-                action={
-                  <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)}>
-                    New task
-                  </Button>
-                }
-              />
-            ) : (
-              <div className={styles.todoList}>
-                <TaskList
-                  tasks={todo.map((item) => item.task)}
-                  label="To do"
-                  rowProps={todoRowProps}
-                  grouped={false}
-                  onMove={(taskId, toIndex) => void moveTodoTask(db, clock, taskId, toIndex)}
+            <div ref={dragArea}>
+              {todo.length === 0 ? (
+                <EmptyState
+                  icon={ListTodo}
+                  text="Nothing to do"
+                  action={
+                    <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)}>
+                      New task
+                    </Button>
+                  }
                 />
-              </div>
-            )}
-            {more.length > 0 && (
-              <button
-                type="button"
-                className={styles.moreToggle}
-                aria-expanded={expanded}
-                aria-label={expanded ? 'Show less' : `Show ${more.length} more`}
-                title={withShortcut(expanded ? 'Show less' : `Show ${more.length} more`, 'todo-more')}
-                onClick={() => setShowMore(!expanded)}
-              >
-                {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-                {more.length}
-              </button>
-            )}
-            {expanded && (
-              <div className={styles.todoList}>
-                <TaskList tasks={more.map((item) => item.task)} label="More tasks" rowProps={todoRowProps} />
-              </div>
-            )}
+              ) : (
+                <div className={styles.todoList}>
+                  <TaskList
+                    tasks={todo.map((item) => item.task)}
+                    label="To do"
+                    rowProps={todoRowProps}
+                    grouped={false}
+                    onMove={(taskId, toIndex) => void moveTodoTask(db, clock, taskId, toIndex)}
+                    onMoveBeyond={moveBeyond}
+                    drag={listDrag}
+                    zone="todo"
+                  />
+                </div>
+              )}
+              {more.length > 0 && (
+                <button
+                  type="button"
+                  className={`${styles.moreToggle} ${dropOnToggle ? styles.moreToggleDrop : ''}`}
+                  data-drop-boundary
+                  aria-expanded={expanded}
+                  aria-label={expanded ? 'Show less' : `Show ${more.length} more`}
+                  title={withShortcut(expanded ? 'Show less' : `Show ${more.length} more`, 'todo-more')}
+                  onClick={() => setShowMore(!expanded)}
+                >
+                  {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+                  {more.length}
+                </button>
+              )}
+              {expanded && (
+                <div className={styles.todoList}>
+                  <TaskList
+                    tasks={more.map((item) => item.task)}
+                    label="More tasks"
+                    rowProps={todoRowProps}
+                    groupOf={(task, tasks) => tasks.filter((t) => t.projectId === task.projectId)}
+                    onMove={(taskId, toIndex) => void moveTask(db, clock, taskId, toIndex)}
+                    onMoveBeyond={moveBeyond}
+                    drag={listDrag}
+                    zone="more"
+                  />
+                </div>
+              )}
+            </div>
           </Tile>
 
           {done.length > 0 && (
