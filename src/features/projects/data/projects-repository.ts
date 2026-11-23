@@ -2,7 +2,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { createFields, deleteFields, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
 import { goals, habits, projects, tasks, type GoalStatus, type ProjectStatus } from '../../../core/db/schema.ts';
-import { isSlot, pickSlot, projectColor } from '../../../core/ui/colors.ts';
+import { farthestColor, itemColor, projectColor } from '../../../core/ui/colors.ts';
 import { effectiveDeadline, type EffectiveDeadline } from '../domain/projects.ts';
 
 export type Project = typeof projects.$inferSelect;
@@ -103,11 +103,19 @@ function clean(input: ProjectInput) {
   };
 }
 
-/** Creates a project; returns its id. */
+/** The stored colours of the active projects (without project `exceptId`), for picking a colour far from them. */
+export async function listProjectColorsInUse(db: Db, exceptId?: string): Promise<(string | null)[]> {
+  const rows = await db
+    .select({ id: projects.id, color: projects.color })
+    .from(projects)
+    .where(and(eq(projects.status, 'active'), notDeleted(projects)));
+  return rows.filter((r) => r.id !== exceptId).map((r) => r.color);
+}
+
+/** Creates a project; returns its id. Without a colour in `input` it gets the farthest from the active projects. */
 export async function createProject(db: Db, clock: Clock, input: ProjectInput): Promise<string> {
   const fields = createFields(clock);
-  const used = await db.select({ color: projects.color }).from(projects).where(notDeleted(projects));
-  const color = isSlot(input.color) ? input.color : pickSlot(used.map((p) => p.color));
+  const color = itemColor(input.color) && input.color ? input.color : farthestColor(await listProjectColorsInUse(db));
   await db.insert(projects).values({
     ...fields,
     ...clean(input),
@@ -128,7 +136,7 @@ export async function updateProject(db: Db, clock: Clock, id: string, input: Pro
     .set({
       ...updateFields(clock),
       ...clean(input),
-      ...(isSlot(input.color) ? { color: input.color } : {}),
+      ...(itemColor(input.color) && input.color ? { color: input.color } : {}),
       completedAt: completedAtFor(input.status, previous, clock),
     })
     .where(eq(projects.id, id));

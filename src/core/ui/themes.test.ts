@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { HUES, SLATE_LEVELS, SLATE_SLOTS } from "./colors.ts";
 import { THEMES } from "./themes.ts";
 
 const css = readFileSync(new URL("./theme.css", import.meta.url), "utf8");
@@ -17,6 +18,31 @@ function block(selector: string): Record<string, string> {
 
 function themeVars(id: string): Record<string, string> {
   return block(id === "slate" ? ":root" : `[data-theme='${id}']`);
+}
+
+/** The numeric `--hue-*` tokens of a theme block (lightness and chroma of the item colour levels). */
+function levelVars(id: string): Record<string, number> {
+  const selector = id === "slate" ? ":root" : `[data-theme='${id}']`;
+  const start = css.indexOf(`${selector} {`);
+  const body = css.slice(start, css.indexOf("\n}", start));
+  const vars: Record<string, number> = {};
+  for (const match of body.matchAll(/(--hue-[\w-]+):\s*([\d.]+);/g))
+    vars[match[1] ?? ""] = Number(match[2]);
+  return vars;
+}
+
+/** Linear sRGB of an OKLCH colour (channels outside 0–1 are out of gamut). */
+function oklchToLinearRgb(l: number, c: number, hue: number): number[] {
+  const a = c * Math.cos((hue * Math.PI) / 180);
+  const b = c * Math.sin((hue * Math.PI) / 180);
+  const l3 = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m3 = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s3 = (l - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [
+    4.0767416621 * l3 - 3.3077115913 * m3 + 0.2309699292 * s3,
+    -1.2684380046 * l3 + 2.6097574011 * m3 - 0.3413193965 * s3,
+    -0.0041960863 * l3 - 0.7034186147 * m3 + 1.707614701 * s3,
+  ];
 }
 
 /** The colour of a token; fails the test when it is missing. */
@@ -95,6 +121,30 @@ describe("themes", () => {
       }
     });
 
+    // Scenario "Contrast in every theme": every hue at both levels, inside sRGB so no browser clips it.
+    it("has item colours in gamut and of at least 3:1 on its surfaces", () => {
+      const levels = levelVars(id);
+      for (const [l, c] of [
+        [levels["--hue-l"], levels["--hue-c"]],
+        [levels["--hue-deep-l"], levels["--hue-deep-c"]],
+      ]) {
+        expect(l, "level lightness").toBeDefined();
+        expect(c, "level chroma").toBeDefined();
+        for (const hue of HUES) {
+          const rgb = oklchToLinearRgb(l ?? 0, c ?? 0, hue);
+          for (const channel of rgb) {
+            expect(channel, `hue ${hue} in gamut`).toBeGreaterThanOrEqual(-1e-4);
+            expect(channel, `hue ${hue} in gamut`).toBeLessThanOrEqual(1 + 1e-4);
+          }
+          const lum = 0.2126 * (rgb[0] ?? 0) + 0.7152 * (rgb[1] ?? 0) + 0.0722 * (rgb[2] ?? 0);
+          for (const surface of ["--color-bg", "--color-surface", "--color-surface-raised"]) {
+            const ls = luminance(hexOf(vars, surface));
+            expect((lum + 0.05) / (ls + 0.05), `hue ${hue} on ${surface}`).toBeGreaterThanOrEqual(3);
+          }
+        }
+      }
+    });
+
     it("has text on the accent and on the overdue and soon tints", () => {
       expect(
         contrast(
@@ -109,5 +159,16 @@ describe("themes", () => {
         contrast(hexOf(vars, "--color-amber"), hexOf(vars, "--color-soon-bg")),
       ).toBeGreaterThanOrEqual(4.5);
     });
+  });
+});
+
+// colors.ts measures distances with Slate's values; they must match the CSS.
+describe("Slate distance constants", () => {
+  it("match theme.css", () => {
+    const levels = levelVars("slate");
+    expect(SLATE_LEVELS.regular).toEqual({ l: levels["--hue-l"], c: levels["--hue-c"] });
+    expect(SLATE_LEVELS.deep).toEqual({ l: levels["--hue-deep-l"], c: levels["--hue-deep-c"] });
+    const vars = themeVars("slate");
+    for (const [slot, hex] of Object.entries(SLATE_SLOTS)) expect(hexOf(vars, `--${slot}`)).toBe(hex);
   });
 });

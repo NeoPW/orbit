@@ -68,14 +68,15 @@ All synced tables share these columns:
 The server stores the same tables with the same columns, plus a server-set change number (`server_seq`) used to find changes since the last pull (§7).
 
 ### Area
-- `name`, `color`, `sort_order`
+- `name`, `sort_order`
+- `color`: an item colour (§6.7); a new area gets the farthest colour from the other areas (older areas keep their `#RRGGBB`)
 
 ### Goal
 - `title`, `description`
 - `start_date`, `end_date`
 - `status`: `active | completed | archived`
 - `sort_order`
-- `color` nullable (`#RRGGBB`; when null, one of the palette by `sort_order`)
+- `color` nullable: an item colour (§6.7); a new goal gets the farthest colour from the active goals. Older goals may hold a palette slot or `#RRGGBB`; a goal without a colour shows the palette slot of its position by `sort_order`
 
 ### Measure
 - `goal_id`
@@ -93,7 +94,7 @@ The server stores the same tables with the same columns, plus a server-set chang
 - `status`: `active | backlog | paused | completed`
 - `importance`: deprecated and unused (kept in the database so older builds can still sync it)
 - `deadline` nullable
-- `color` nullable: a palette slot (`pc0`…`pc7`) of the colour theme (§6.7); a new project gets the least used slot, and a project without one shows a slot derived from its id
+- `color` nullable: an item colour (§6.7); a new project gets the farthest colour from the active projects. Older projects may hold a palette slot (`pc0`…`pc7`), and a project without a colour shows a slot derived from its id
 - `completed_at` nullable (set when the status becomes `completed`, cleared when it changes away from it)
 
 A project's next steps are its tasks with `is_next_step` set (see Task); the project itself stores no next step.
@@ -366,9 +367,10 @@ The app should feel calm, clear and quick. These guidelines hold for every scree
 - **Command palette** (`Ctrl+K`): a search field over a list of commands, filtered by every typed word: create a task, project, goal, habit or area and log work; go to Home, Plan, Review, Stats, Settings or any project, goal or open task; start focus on any open task, active habit or active project, or on the typed text as Home's focus field reads it (`title # project`); while a session exists pause/resume, complete and set the time limit; switch the theme; sync now (when connected). Each entry shows its kind and shortcut; arrows move, Enter or a click runs, Esc closes.
 - **Name and icon:** Orbit; the icon is two crossed, tapered rings woven over and under each other, in the app's indigo and off-white on a tile in the colours of the app's ground, drawn by `scripts/make-icons.mjs` (`npm run icons`) for the desktop, web and Android.
 - **Visual identity:** dark only, clean and modular: tiles (14–20 px radii, 1 px borders) on a calm ground, no textures or illustrations. All text is **Inter** (bundled), with tabular numerals for timers.
-- **Colour themes:** five dark themes (Slate, Forest, Ember, Plum, Graphite), switchable live from the sidebar and Settings; only colours change. Each theme has a ground, surfaces, one accent, red for overdue, amber for soon and eight project colours. The choice is a local setting.
-- **Slate cards:** in the default theme the tiles have the colour of the ground and are set apart by their outline (inner surfaces one step lighter); its eight project colours are vivid (orange, blue, green, purple, pink, teal, lime, sand); project headers keep their tint, and To do rows are outlined clearly in their project colour.
-- **Colour coding:** every project has its own colour (a slot of the theme palette), shown the same everywhere it appears: a rail and tint on its tile and page, a chip with its name on its tasks and habits, a rail on its next steps. Goals use the same palette; areas stay small chips with a dot. The name always accompanies the colour. Body text meets 4.5:1 contrast. Keyboard focus shows a visible ring; pointer clicks do not.
+- **Colour themes:** five dark themes (Slate, Forest, Ember, Plum, Graphite), switchable live from the sidebar and Settings; only colours change. Each theme has a ground, surfaces, one accent, red for overdue, amber for soon, the lightness and strength of the two item colour levels, and the eight older project colours. The choice is a local setting.
+- **Slate cards:** in the default theme the tiles have the colour of the ground and are set apart by their outline (inner surfaces one step lighter); its item colours are vivid; project headers keep their tint, and To do rows are outlined clearly in their project colour.
+- **Item colours:** a project, goal or area colour is a hue (0–355° in steps of 5) at a regular or deep level, stored as `h<hue>` or `h<hue>d`; each theme decides how the two levels look, so colours follow the theme and keep 3:1 contrast. A new item gets the candidate colour farthest (perceptually, in Slate's colours) from those in use by its kind: active projects, active goals, all areas. The forms pick a colour with a hue strip (ticks for the hues in use) and a Regular/Deep switch, the farthest colour pre-selected; a colour never changes by itself. Settings → Appearance offers **Spread colours**, which after a confirmation gives the active projects, the active goals and the areas well-separated colours in one synced change. Older slot and `#RRGGBB` values keep showing as before.
+- **Colour coding:** every project has its own colour (an item colour), shown the same everywhere it appears: a rail and tint on its tile and page, a chip with its name on its tasks and habits, a rail on its next steps. Goals use the same palette; areas stay small chips with a dot. The name always accompanies the colour. Body text meets 4.5:1 contrast. Keyboard focus shows a visible ring; pointer clicks do not.
 - **Phone layout:** below 640 px width (the Android app and narrow browser windows) the app is one column with a bottom navigation (Home, Today, Workouts, Settings) instead of the sidebar, clear of the system bars, with touch targets of at least 44 px and no hover-only controls. Home drops the timeline and the active projects (the timeline is the Today screen, one day at a time with previous/next and swipe); Plan, Review and Stats are desktop screens, and Workouts (below) is a phone screen.
 - **Dropdowns:** a field that picks one value from a list is a styled dropdown (a field-like button and a popup list on the app's own surface), not the browser's native select. It supports groups, optional colour dots (project colours), the keyboard (arrows, Enter, Escape, type-ahead) and works inside sheets.
 - **Less text, more structure:** metadata as chips, icons and badges instead of text lines: status as a colored chip, deadlines as a badge colored by urgency ("Overdue" in red; "Today", "Tomorrow" or "In N days" in amber within the lead time; otherwise the date). Absent values are left out instead of written out ("No area", "No deadline").

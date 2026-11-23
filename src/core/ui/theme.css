@@ -54,6 +54,11 @@
   --pc5: #22c7cc;
   --pc6: #b6e04a;
   --pc7: #e0b878;
+  /* Item colours (colors.ts): lightness and chroma of the two levels, for oklch(L C hue). */
+  --hue-l: 0.76;
+  --hue-c: 0.12;
+  --hue-deep-l: 0.62;
+  --hue-deep-c: 0.1;
 
   /* Derived from the theme's base tokens above, so every theme gets them. */
   --color-surface-hover: color-mix(in srgb, var(--color-surface-raised) 88%, var(--color-text));
@@ -127,6 +132,10 @@
   --pc5: #62d5c4;
   --pc6: #c4d776;
   --pc7: #d0bf9d;
+  --hue-l: 0.78;
+  --hue-c: 0.09;
+  --hue-deep-l: 0.64;
+  --hue-deep-c: 0.08;
 }
 
 /* Ember */
@@ -152,6 +161,10 @@
   --pc5: #62cbc6;
   --pc6: #c9d46e;
   --pc7: #d6c09a;
+  --hue-l: 0.78;
+  --hue-c: 0.09;
+  --hue-deep-l: 0.64;
+  --hue-deep-c: 0.08;
 }
 
 /* Plum */
@@ -177,6 +190,10 @@
   --pc5: #60d0d2;
   --pc6: #bfd673;
   --pc7: #d2bfa4;
+  --hue-l: 0.78;
+  --hue-c: 0.09;
+  --hue-deep-l: 0.64;
+  --hue-deep-c: 0.08;
 }
 
 /* Graphite */
@@ -202,6 +219,10 @@
   --pc5: #66cdd0;
   --pc6: #c0d278;
   --pc7: #cbbca3;
+  --hue-l: 0.78;
+  --hue-c: 0.09;
+  --hue-deep-l: 0.64;
+  --hue-deep-c: 0.08;
 }
 
 @media (prefers-reduced-motion: reduce) {

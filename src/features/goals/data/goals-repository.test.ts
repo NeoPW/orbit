@@ -2,13 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { createFields } from '../../../core/db/records.ts';
 import { habitChecks, habits, projects, tasks } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
-import { createGoal, deleteGoal, getGoal, listActiveGoals, listArchivedGoals, setGoalStatus, type GoalInput } from './goals-repository.ts';
+import { farthestColor } from '../../../core/ui/colors.ts';
+import { createGoal, deleteGoal, getGoal, listActiveGoals, listArchivedGoals, listGoalColorsInUse, setGoalStatus, type GoalInput } from './goals-repository.ts';
 import { addMeasure } from './measures-repository.ts';
 
 const clock = () => new Date('2026-10-07T10:00:00Z');
 const input: GoalInput = { title: 'Get fit', description: '', startDate: '2026-10-01', endDate: '2026-12-31', color: null };
 
 describe('goals repository', () => {
+  it('gives a new goal the farthest colour from the active goals (New goal)', async () => {
+    const { db } = await openTestDatabase();
+    const first = await createGoal(db, clock, { ...input, color: 'h40' });
+    const archived = await createGoal(db, clock, { ...input, color: 'h220' });
+    await setGoalStatus(db, clock, archived, 'archived');
+    expect(await listGoalColorsInUse(db)).toEqual(['h40']);
+    const second = await createGoal(db, clock, input);
+    expect((await getGoal(db, second))?.goal.color).toBe(farthestColor(['h40']));
+    expect((await getGoal(db, first))?.goal.color).toBe('h40');
+  });
+
   it('creates an active goal after the existing goals', async () => {
     const { db } = await openTestDatabase();
     await createGoal(db, clock, { ...input, title: 'First' });

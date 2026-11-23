@@ -99,6 +99,21 @@ The Appearance section SHALL show the five themes (see visual-design, "Colour th
 - **WHEN** the user chooses Plum on the desktop
 - **THEN** the browser on another device keeps its own theme after syncing
 
+### Requirement: Spread colours
+The Appearance section SHALL offer "Spread colours". After the user confirms, it SHALL give new colours to the active projects, the active goals and all areas, in one change that syncs. Within each kind, the items SHALL be coloured in the order they were created, each getting the farthest colour from those given before it (see visual-design, "Farthest colour for a new item"). The same items SHALL get the same colours on every device. Other projects and goals SHALL keep their colours.
+
+#### Scenario: Shared colours split up
+- **WHEN** 15 active projects share 8 colours and the user spreads colours and confirms
+- **THEN** no two active projects share a colour
+
+#### Scenario: Inactive projects kept
+- **WHEN** a completed project has a colour and the user spreads colours
+- **THEN** the completed project keeps its colour
+
+#### Scenario: Cancel
+- **WHEN** the user chooses "Spread colours" and cancels the confirmation
+- **THEN** no colour changes
+
 ### Requirement: Weekly hour target
 The user SHALL be able to set a weekly hour target as a whole number of hours from 1 to 168, or leave it empty for no target. It SHALL be empty by default and stored locally like the other settings. The week summary uses it (see week-summary, "Time worked in the week").
 

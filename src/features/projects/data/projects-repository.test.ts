@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createFields } from '../../../core/db/records.ts';
 import { goals, habits, tasks } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
+import { farthestColor } from '../../../core/ui/colors.ts';
 import {
   createProject,
   deleteProject,
   getProject,
   listProjectsByGoal,
+  listProjectColorsInUse,
   listProjectsByStatus,
   setProjectStatus,
   updateProject,
@@ -30,27 +32,43 @@ async function addGoal(db: Awaited<ReturnType<typeof openTestDatabase>>['db'], t
 }
 
 describe('projects repository', () => {
-  it('gives projects created in a row different colours and takes a freed one next', async () => {
+  it('gives projects created in a row different colours (Colours differ)', async () => {
     const { db } = await openTestDatabase();
     const ids: string[] = [];
-    for (let i = 0; i < 8; i++) ids.push(await createProject(db, clock, input));
+    for (let i = 0; i < 3; i++) ids.push(await createProject(db, clock, input));
     const colors = await Promise.all(ids.map(async (id) => (await getProject(db, id))?.project.color));
-    expect(new Set(colors).size).toBe(8);
-    expect((await getProject(db, ids[0]!))?.color).toBe('var(--pc0)');
-    await deleteProject(db, clock, ids[4]!);
+    expect(new Set(colors).size).toBe(3);
+    expect(colors[0]).toBe('h0');
+    expect(colors[1]).toBe(farthestColor(['h0']));
+  });
+
+  it('counts only active projects as in use (Only active projects count)', async () => {
+    const { db } = await openTestDatabase();
+    const done = await createProject(db, clock, { ...input, status: 'completed', color: 'h0' });
+    expect(await listProjectColorsInUse(db)).toEqual([]);
     const next = await createProject(db, clock, input);
-    expect((await getProject(db, next))?.project.color).toBe(colors[4]);
+    expect((await getProject(db, next))?.project.color).toBe('h0');
+    expect((await getProject(db, done))?.project.color).toBe('h0');
+  });
+
+  it('keeps a picked colour when other projects come and go (Kept)', async () => {
+    const { db } = await openTestDatabase();
+    const first = await createProject(db, clock, { ...input, color: 'h140d' });
+    const second = await createProject(db, clock, input);
+    await setProjectStatus(db, clock, second, 'completed');
+    await createProject(db, clock, input);
+    expect((await getProject(db, first))?.project.color).toBe('h140d');
   });
 
   it('saves a chosen colour and keeps it when none is given', async () => {
     const { db } = await openTestDatabase();
     const id = await createProject(db, clock, input);
-    await updateProject(db, clock, id, { ...input, color: 'pc6' });
-    expect((await getProject(db, id))?.color).toBe('var(--pc6)');
+    await updateProject(db, clock, id, { ...input, color: 'h210d' });
+    expect((await getProject(db, id))?.color).toBe('oklch(var(--hue-deep-l) var(--hue-deep-c) 210)');
     await updateProject(db, clock, id, { ...input, title: 'Renamed' });
     expect((await getProject(db, id))?.project).toMatchObject({
       title: 'Renamed',
-      color: 'pc6',
+      color: 'h210d',
     });
   });
 
