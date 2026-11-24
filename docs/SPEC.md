@@ -47,7 +47,7 @@ Desktop-only features (native SQLite, tray, global hotkey, notifications) are re
 - **Project:** a body of work, optionally serving one goal. Has an optional deadline, a status and any number of **next steps**.
 - **Task:** a concrete to-do with its own page, a small project of its own. It can stand alone or be assigned to exactly one project or goal, has an optional deadline and notes, and work can be logged on it. Tasks of a project can be marked as its next steps; tasks are not only next steps.
 - **Habit:** a recurring task belonging to a project, a goal, both or neither, with a schedule. Checking it off logs work automatically. A measure can count a habit's check-ins.
-- **Exercise:** something you train, of a type: strength (sets of reps and weight), bodyweight (sets of reps) or endurance (distance and duration, with a distance unit of km or m). Workouts are a phone feature.
+- **Exercise:** something you train, of a type: strength (sets of reps and weight), bodyweight (sets of reps), endurance (distance and duration, with a distance unit of km or m) or timed (sets of a duration, run as hold × rounds with a switch between holds, for stretching). Workouts are a phone feature.
 - **Workout:** a named, ordered list of exercises with an optional project, goal and habit; the starting point of a workout session.
 - **Workout session:** doing a workout on the phone: started from a workout or empty, with the sets logged per exercise. At most one runs at a time; finishing it logs its whole length as work and checks its habit.
 - **Log entry:** a record of work done (when, optionally how long, what, for which project, goal or task).
@@ -170,8 +170,10 @@ A project's next steps are its tasks with `is_next_step` set (see Task); the pro
 
 ### Exercise
 - `name` (required; unique ignoring case among the exercises that are not deleted, checked when saving, not by the database)
-- `kind`: `strength | bodyweight | endurance`
+- `kind`: `strength | bodyweight | endurance | timed`
 - `distance_unit` nullable: `km | m`, set (default km) for `endurance` only
+- `rest_seconds` nullable: the rest after a set (default 90, kept within 15 s and 10 min); changed by the rest bar's −15/+15
+- `hold_seconds`, `rounds`, `switch_seconds` nullable: a `timed` exercise's run (defaults 30, 3 and 10)
 
 ### Workout
 - `name` (required)
@@ -242,8 +244,13 @@ A project's next steps are its tasks with `is_next_step` set (see Task); the pro
 
 ### Workout sessions
 - **Start:** from a workout (its name, exercises in order and links) or empty ("Workout", no links); not while another session runs.
-- **Last time** for an exercise: its sets in the most recently started finished session (other than this one) that has sets for it, in any workout. The next set's inputs are last time's set at the same position, else this session's last set of the exercise, else last time's last set.
-- **Sets:** strength = reps (whole, ≥ 1) and weight in kg (≥ 0); bodyweight = reps; endurance = distance (> 0, the exercise's unit) and a time as `m:ss` or `h:mm:ss`, with the pace per km (km) or per 100 m (m).
+- **Screen:** a header that stays at the top with the name (tap to rename), the running time counting seconds, Finish and a menu with Discard; one card per exercise with a stripe in its type's colour (strength, bodyweight, endurance and timed each have one); "Add exercise" opens a sheet with a search. The phone's screen stays on while a running session is open.
+- **Last time** for an exercise: its sets in the most recently started finished session (other than this one) that has sets for it, in any workout, shown with that session's date.
+- **Set rows:** each exercise lists its sets as rows (number, last time's set at that position, the values, a check): logged sets as done (tap to edit or delete), then last time's further sets as planned rows, then always one open row. A planned row suggests last time's set at its position, the open row this session's last set, else last time's last set; suggestions look muted until changed, and the check logs the shown values with one tap.
+- **Sets:** strength = reps (whole, ≥ 1) and weight in kg (≥ 0); bodyweight = reps; endurance = distance (> 0, the exercise's unit) and a time as `m:ss` or `h:mm:ss`, with the pace per km (km) or per 100 m (m); timed = a time as seconds or `m:ss`.
+- **Rest timer:** logging a set of a non-timed exercise starts its rest countdown in a bar above the bottom navigation (−15 s, +15 s, Skip; a change is kept as the exercise's rest). At zero: a sound and a vibration.
+- **Timed run:** a timed exercise's Start runs hold, switch, hold … (Pause, Stop), showing the phase, round and time left large, with a sound and vibration at each change and a chime at the end; each finished hold is logged as a set.
+- **Timers** (rest and run) belong to the device, are not synced, are computed from their start (so they are right after the app was in the background) and stop when the session is finished or discarded. On Android their end and phase changes are also scheduled as system notifications while the app is hidden (locked or in the background).
 - **Finish:** sets the end and writes one log entry (`source = workout`): it starts at the session's start, lasts its length in whole minutes (rounded, at least 1), has the session's name as note and its project and goal; then the session's habit is checked for today. **Discard** removes a running session without an entry.
 - **A finished session** can be edited (name, exercises, sets, start and end; the end after the start), which updates its entry, or deleted with its entry (a habit check stays). Workout entries are not deleted from log entry lists.
 - An exercise's type and unit are fixed once it has sets.

@@ -1,6 +1,7 @@
 //! The `reminders` plugin on Android: forwards each command to the Kotlin `RemindersPlugin`
 //! (src-tauri/gen/android/.../reminders), which schedules reminders with the alarm service,
-//! checks them with the sync server when due, and shows the ongoing focus notification.
+//! checks them with the sync server when due, shows the ongoing focus notification, and keeps the
+//! screen on during a workout session.
 
 use serde_json::Value;
 use tauri::{
@@ -32,6 +33,11 @@ async fn clear_ongoing(state: State<'_, Reminders>) -> Result<Value, String> {
 }
 
 #[tauri::command]
+async fn keep_screen_on(state: State<'_, Reminders>, payload: Value) -> Result<Value, String> {
+    forward(&state, "keepScreenOn", payload).await
+}
+
+#[tauri::command]
 async fn take_launch_route(state: State<'_, Reminders>) -> Result<Value, String> {
     forward(&state, "takeLaunchRoute", Value::Null).await
 }
@@ -52,6 +58,7 @@ pub fn init() -> TauriPlugin<Wry> {
             schedule,
             show_ongoing,
             clear_ongoing,
+            keep_screen_on,
             take_launch_route,
             permission_state,
             request_permission

@@ -9,6 +9,7 @@ fn main() {
                     "schedule",
                     "show_ongoing",
                     "clear_ongoing",
+                    "keep_screen_on",
                     "take_launch_route",
                     "permission_state",
                     "request_permission",

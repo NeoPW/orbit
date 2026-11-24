@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { createFields } from '../../../core/db/records.ts';
 import { workouts } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
-import { createExercise, deleteExercise, exerciseHasSets, listExercises, updateExercise } from './exercises-repository.ts';
+import { timingOf } from '../domain/workouts.ts';
+import { createExercise, deleteExercise, exerciseHasSets, listExercises, setRestSeconds, updateExercise } from './exercises-repository.ts';
 import { addSessionExercise, getSession, logSet, startSession } from './sessions-repository.ts';
 
 const clock = () => new Date('2026-11-10T10:00:00Z');
@@ -73,5 +74,42 @@ describe('exercises repository', () => {
       { name: 'Easy run', kind: 'endurance', distanceUnit: 'km' },
       { name: 'Swim', kind: 'bodyweight', distanceUnit: null },
     ]);
+  });
+
+  it('creates a timed exercise with the default run (Create a timed exercise)', async () => {
+    const { db } = await openTestDatabase();
+    await ok(createExercise(db, clock, { name: 'Hamstring stretch', kind: 'timed', distanceUnit: null }));
+    const [stretch] = await listExercises(db);
+    expect(stretch?.kind).toBe('timed');
+    expect(timingOf(stretch!)).toEqual({ holdSeconds: 30, rounds: 3, switchSeconds: 10 });
+  });
+
+  it('changes the run of a timed exercise, also once it has sets (Change the rounds)', async () => {
+    const { db } = await openTestDatabase();
+    const id = await ok(createExercise(db, clock, { name: 'Hamstring stretch', kind: 'timed', distanceUnit: null }));
+    const session = await startSession(db, clock, null);
+    await addSessionExercise(db, clock, session, id);
+    const view = await getSession(db, session);
+    await logSet(db, clock, view!.exercises[0]!.id, { reps: '', weight: '', distance: '', duration: '30' });
+    const timing = { holdSeconds: 45, rounds: 4, switchSeconds: 10 };
+    await ok(updateExercise(db, clock, id, { name: 'Hamstring stretch', kind: 'timed', distanceUnit: null, timing }));
+    expect(timingOf((await listExercises(db))[0]!)).toEqual(timing);
+  });
+
+  it('stores no run for other types', async () => {
+    const { db } = await openTestDatabase();
+    await ok(createExercise(db, clock, { name: 'Dips', kind: 'bodyweight', distanceUnit: null, timing: { holdSeconds: 45, rounds: 4, switchSeconds: 10 } }));
+    expect((await listExercises(db))[0]).toMatchObject({ holdSeconds: null, rounds: null, switchSeconds: null });
+  });
+
+  it('stores a rest time within 15 seconds and 10 minutes', async () => {
+    const { db } = await openTestDatabase();
+    const id = await ok(createExercise(db, clock, { name: 'Bench press', kind: 'strength', distanceUnit: null }));
+    await setRestSeconds(db, clock, id, 120);
+    expect((await listExercises(db))[0]?.restSeconds).toBe(120);
+    await setRestSeconds(db, clock, id, 5);
+    expect((await listExercises(db))[0]?.restSeconds).toBe(15);
+    await setRestSeconds(db, clock, id, 900);
+    expect((await listExercises(db))[0]?.restSeconds).toBe(600);
   });
 });

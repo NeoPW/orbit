@@ -15,12 +15,18 @@ export type SessionSet = typeof sessionSets.$inferSelect;
 export interface SessionExerciseView {
   /** The session exercise's id. */
   id: string;
+  sessionId: string;
   exerciseId: string;
   name: string;
   kind: ExerciseKind;
   distanceUnit: DistanceUnit | null;
   /** The exercise was deleted after it was added; the session still shows it. */
   deleted: boolean;
+  /** The exercise's stored rest and run settings (null for the defaults, see domain/workouts.ts). */
+  restSeconds: number | null;
+  holdSeconds: number | null;
+  rounds: number | null;
+  switchSeconds: number | null;
   sets: SessionSet[];
 }
 
@@ -116,11 +122,16 @@ export async function getSession(db: Db, id: string): Promise<SessionView | unde
       const exercise = exerciseById.get(row.exerciseId);
       return {
         id: row.id,
+        sessionId: session.id,
         exerciseId: row.exerciseId,
         name: exercise?.name ?? 'Exercise',
         kind: exercise?.kind ?? 'strength',
         distanceUnit: exercise?.distanceUnit ?? null,
         deleted: !exercise || exercise.deletedAt !== null,
+        restSeconds: exercise?.restSeconds ?? null,
+        holdSeconds: exercise?.holdSeconds ?? null,
+        rounds: exercise?.rounds ?? null,
+        switchSeconds: exercise?.switchSeconds ?? null,
         sets: setRows.filter((s) => s.sessionExerciseId === row.id).sort(byPosition),
       };
     }),

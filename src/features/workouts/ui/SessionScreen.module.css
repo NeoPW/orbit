@@ -4,9 +4,47 @@
   gap: var(--space-4);
 }
 
-.status {
-  margin: 0;
+/* The header stays at the top of the scrolling content, across the content's side padding. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: calc(var(--space-4) * -1) calc(var(--space-4) * -1) 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.headerName {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.headerTitle {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clock {
   color: var(--color-text-muted);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -50,22 +88,27 @@
   font-size: var(--text-sm);
 }
 
-.sets {
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--space-2);
+}
+
+/* Set rows: number, last time, the value fields and the check. */
+.rows {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.set {
-  display: flex;
+.row {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1.3fr) repeat(var(--fields), minmax(0, 1fr)) 44px;
   align-items: center;
-  gap: var(--space-3);
-  width: 100%;
+  gap: var(--space-2);
   min-height: 44px;
-  padding: 0 var(--space-2);
+  margin: 0;
+  padding: 0 0 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
@@ -73,42 +116,273 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   text-align: left;
+}
+
+.rowHead {
+  min-height: 0;
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rowDone {
+  background: color-mix(in srgb, var(--kind, var(--color-primary)) 10%, transparent);
   cursor: pointer;
 }
 
-.set:hover,
-.set:focus-visible {
+.rowDone:hover,
+.rowDone:focus-visible {
+  background: color-mix(in srgb, var(--kind, var(--color-primary)) 16%, transparent);
+}
+
+.rowNumber {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.rowLast {
+  overflow: hidden;
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowValue {
+  padding: 0 var(--space-2);
+  font-weight: 600;
+}
+
+.rowInput {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowInput:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.rowInput[aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+/* A value still as suggested (from last time or the last set): muted until the user changes it. */
+.suggested {
+  color: var(--color-text-faint);
+  font-weight: 500;
+}
+
+.rowError {
+  margin: 2px 0 var(--space-1) calc(1.75rem + var(--space-3));
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.check svg {
+  width: 20px;
+  height: 20px;
+}
+
+.check:hover,
+.check:focus-visible {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.checkDone {
+  border-color: transparent;
+  background: var(--kind, var(--color-primary));
+  color: var(--color-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rowDone {
+    animation: done-in var(--motion-fast) var(--ease-out);
+  }
+}
+
+@keyframes done-in {
+  from {
+    transform: scale(0.98);
+    opacity: 0.6;
+  }
+}
+
+.addExercise {
+  min-height: 48px;
+  border-style: dashed;
+}
+
+/* The add-exercise sheet's list. */
+.pickList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:hover,
+.pick:focus-visible {
   background: var(--color-surface-hover);
 }
 
-.setNumber {
-  min-width: 1.5em;
-  color: var(--color-text-muted);
+.kindDot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--kind);
 }
 
-.next {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.fields {
+/* The rest countdown, kept at the bottom of the scrolling content, just above the bottom navigation. */
+.restBar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 calc(var(--space-4) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+}
+
+.restInfo {
+  display: flex;
+  align-items: baseline;
   gap: var(--space-2);
 }
 
-.logButton {
-  min-height: 44px;
+.restLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 
-.footer {
+.restTime {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.restProgress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.restProgress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-primary);
+  transform: scaleX(var(--done));
+  transform-origin: left;
+}
+
+.restActions {
   display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+
+.restActions > button {
+  flex: 1;
+}
+
+/* A timed exercise's run. */
+.runnerIdle {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding-bottom: var(--space-4);
 }
 
-.footer > button {
-  min-height: 44px;
+.runner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--kind, var(--color-primary)) 16%, var(--color-surface));
+}
+
+.runnerSwitch {
+  background: var(--color-surface-raised);
+}
+
+.runnerPhase {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.runnerRound {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.runnerTime {
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.runnerActions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space-2);
+}
+
+.runnerActions > button {
+  flex: 1;
 }

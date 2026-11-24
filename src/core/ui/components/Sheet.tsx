@@ -7,8 +7,8 @@ export interface SheetProps {
   title: string;
   /** Closing without saving: the close button, Escape or a click beside the sheet. The changes are discarded. */
   onClose: () => void;
-  /** Save, also by Enter in a single-line field. The caller closes the sheet when saving succeeded. */
-  onSave: () => void;
+  /** Save, also by Enter in a single-line field. The caller closes the sheet when saving succeeded. Without it the sheet has no Save button (a sheet that acts on a tap). */
+  onSave?: () => void;
   /** Shown only when editing. */
   onDelete?: () => void;
   saveLabel?: string;
@@ -34,7 +34,7 @@ export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', sa
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!saveDisabled) onSave();
+    if (!saveDisabled) onSave?.();
   }
 
   return (
@@ -57,16 +57,20 @@ export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', sa
           <IconButton label="Close" icon={<X />} tooltip="none" onClick={onClose} />
         </header>
         <div className={styles.body}>{children}</div>
-        <footer className={styles.footer}>
-          {onDelete && (
-            <Button variant="danger" onClick={onDelete}>
-              Delete
-            </Button>
-          )}
-          <Button type="submit" variant="primary" disabled={saveDisabled} className={styles.save}>
-            {saveLabel}
-          </Button>
-        </footer>
+        {(onDelete || onSave) && (
+          <footer className={styles.footer}>
+            {onDelete && (
+              <Button variant="danger" onClick={onDelete}>
+                Delete
+              </Button>
+            )}
+            {onSave && (
+              <Button type="submit" variant="primary" disabled={saveDisabled} className={styles.save}>
+                {saveLabel}
+              </Button>
+            )}
+          </footer>
+        )}
       </form>
     </dialog>
   );
