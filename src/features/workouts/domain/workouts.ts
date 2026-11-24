@@ -1,6 +1,74 @@
+import type { ExerciseKind } from '../../../core/db/schema.ts';
+import { parseSeconds } from './sessions.ts';
+
 export interface ExerciseErrors {
   name?: string;
+  hold?: string;
+  rounds?: string;
+  switchTime?: string;
 }
+
+/** Rest after a set when the exercise has none stored, and the range a stored rest is kept in (seconds). */
+export const DEFAULT_REST_SECONDS = 90;
+export const MIN_REST_SECONDS = 15;
+export const MAX_REST_SECONDS = 600;
+
+/** A timed exercise's run: hold time, rounds and switch time between holds. */
+export interface Timing {
+  holdSeconds: number;
+  rounds: number;
+  switchSeconds: number;
+}
+
+export const DEFAULT_TIMING: Timing = { holdSeconds: 30, rounds: 3, switchSeconds: 10 };
+
+/** The exercise's rest time, the default when none is stored. */
+export function restSecondsOf(exercise: { restSeconds: number | null }): number {
+  return exercise.restSeconds ?? DEFAULT_REST_SECONDS;
+}
+
+/** A rest time kept within 15 seconds and 10 minutes. */
+export function clampRest(seconds: number): number {
+  return Math.min(MAX_REST_SECONDS, Math.max(MIN_REST_SECONDS, Math.round(seconds)));
+}
+
+/** A timed exercise's run settings, the defaults for those not stored. */
+export function timingOf(exercise: { holdSeconds: number | null; rounds: number | null; switchSeconds: number | null }): Timing {
+  return {
+    holdSeconds: exercise.holdSeconds ?? DEFAULT_TIMING.holdSeconds,
+    rounds: exercise.rounds ?? DEFAULT_TIMING.rounds,
+    switchSeconds: exercise.switchSeconds ?? DEFAULT_TIMING.switchSeconds,
+  };
+}
+
+/** The timing as typed in the exercise form. */
+export interface TimingInput {
+  hold: string;
+  rounds: string;
+  switchTime: string;
+}
+
+/** The timing of the form, or the errors of its fields. */
+export function parseTiming(input: TimingInput): { ok: true; timing: Timing } | { ok: false; errors: ExerciseErrors } {
+  const hold = parseSeconds(input.hold);
+  const rounds = /^\d+$/.test(input.rounds.trim()) ? Number(input.rounds.trim()) : NaN;
+  const switchSeconds = parseSeconds(input.switchTime);
+  const errors: ExerciseErrors = {
+    ...(hold === null || hold < 1 ? { hold: 'Enter the hold as seconds or m:ss' } : {}),
+    ...(!(rounds >= 1 && rounds <= 20) ? { rounds: 'Enter 1 to 20 rounds' } : {}),
+    ...(switchSeconds === null ? { switchTime: 'Enter the switch as seconds or m:ss' } : {}),
+  };
+  if (Object.keys(errors).length > 0 || hold === null || switchSeconds === null) return { ok: false, errors };
+  return { ok: true, timing: { holdSeconds: hold, rounds, switchSeconds } };
+}
+
+/** The colour of each exercise type (a hue item colour, see core/ui/colors.ts). */
+export const KIND_COLORS: Record<ExerciseKind, string> = {
+  strength: 'h255',
+  bodyweight: 'h140',
+  endurance: 'h25',
+  timed: 'h300',
+};
 
 export interface WorkoutErrors {
   name?: string;

@@ -2,6 +2,7 @@ package dev.neopw.orbit.reminders
 
 import android.Manifest
 import android.app.Activity
+import android.view.WindowManager
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -45,6 +46,11 @@ class ScheduleArgs {
 }
 
 @InvokeArg
+class ScreenArgs {
+  var on: Boolean = false
+}
+
+@InvokeArg
 class OngoingArgs {
   var title: String = ""
   var body: String = ""
@@ -72,6 +78,17 @@ class RemindersPlugin(private val activity: Activity) : Plugin(activity) {
     val args = invoke.parseArgs(OngoingArgs::class.java)
     Notifier.showOngoing(activity, args.title, args.body)
     invoke.resolve()
+  }
+
+  /** Keeps the screen on while a workout session is open (or lets it turn off again). */
+  @Command
+  fun keepScreenOn(invoke: Invoke) {
+    val args = invoke.parseArgs(ScreenArgs::class.java)
+    activity.runOnUiThread {
+      if (args.on) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+      invoke.resolve()
+    }
   }
 
   @Command

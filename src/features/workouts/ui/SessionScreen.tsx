@@ -1,9 +1,8 @@
-import { ArrowDown, ArrowUp, Check, Dumbbell, EllipsisVertical, Flag, Replace, Trash2, X } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowDown, ArrowUp, Dumbbell, Plus, EllipsisVertical, Replace, X } from 'lucide-react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
 import { formatDate } from '../../../core/dates/format.ts';
-import { useNow } from '../../../core/dates/today.ts';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
@@ -14,32 +13,36 @@ import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
 import { Menu } from '../../../core/ui/components/Menu.tsx';
 import { Select } from '../../../core/ui/components/Select.tsx';
 import { Sheet } from '../../../core/ui/components/Sheet.tsx';
-import { TextField } from '../../../core/ui/components/TextField.tsx';
 import fieldStyles from '../../../core/ui/components/TextField.module.css';
 import { TimeField } from '../../../core/ui/components/TimeField.tsx';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
-import { formatDuration } from '../../work-log/domain/work-log.ts';
 import { listExercises, type Exercise } from '../data/exercises-repository.ts';
 import {
   addSessionExercise,
   deleteSession,
-  deleteSet,
   discardSession,
   finishSession,
   getSession,
   loadLastTimeRows,
-  logSet,
   moveSessionExercise,
   removeSessionExercise,
-  renameSession,
   replaceSessionExercise,
   updateFinishedSession,
-  updateSet,
   type SessionExerciseView,
-  type SessionSet,
   type WorkoutSession,
 } from '../data/sessions-repository.ts';
-import { clockTime, formatSet, lastTime, localInstant, pace, prefill, runningMinutes, toInput, type LastTime, type SetInput } from '../domain/sessions.ts';
+import { clockTime, lastTime, localInstant, type LastTime } from '../domain/sessions.ts';
+import { itemColor } from '../../../core/ui/colors.ts';
+import { KIND_COLORS, restSecondsOf } from '../domain/workouts.ts';
+import { AddExerciseSheet } from './AddExerciseSheet.tsx';
+import { SessionHeader } from './SessionHeader.tsx';
+import { SetRows } from './SetRows.tsx';
+import { clearExerciseTimers, clearSessionTimers, setRest } from './workout-timers.ts';
+import { setLoggedFeedback } from './feedback.ts';
+import { keepScreenOn } from '../../../platform/notify.ts';
+import { RestBar } from './RestBar.tsx';
+import { TimedRunner } from './TimedRunner.tsx';
+import { startRest } from '../domain/timers.ts';
 import styles from './SessionScreen.module.css';
 
 const clock = () => new Date();
@@ -59,100 +62,10 @@ async function loadSession(db: Db, id: string) {
   return { view, lastRows, exercises };
 }
 
-/** One set as text, with the pace for endurance. */
-function setText(exercise: SessionExerciseView, set: SessionSet | LastTime['sets'][number]): string {
-  const text = formatSet(exercise.kind, set, exercise.distanceUnit);
-  if (exercise.kind !== 'endurance' || !set.distance || !set.durationSeconds) return text;
-  return `${text} · ${pace(set.distance, set.durationSeconds, exercise.distanceUnit ?? 'km')}`;
-}
-
-/** The inputs of one set for the exercise's kind. */
-function SetFields({ exercise, value, onChange }: { exercise: SessionExerciseView; value: SetInput; onChange: (value: SetInput) => void }) {
-  if (exercise.kind === 'endurance') {
-    return (
-      <>
-        <TextField
-          label={`Distance (${exercise.distanceUnit ?? 'km'})`}
-          inputMode="decimal"
-          value={value.distance}
-          onChange={(e) => onChange({ ...value, distance: e.target.value })}
-        />
-        <TextField label="Time" placeholder="m:ss" inputMode="numeric" value={value.duration} onChange={(e) => onChange({ ...value, duration: e.target.value })} />
-      </>
-    );
-  }
-  return (
-    <>
-      <TextField label="Reps" inputMode="numeric" value={value.reps} onChange={(e) => onChange({ ...value, reps: e.target.value })} />
-      {exercise.kind === 'strength' && (
-        <TextField label="Weight (kg)" inputMode="decimal" value={value.weight} onChange={(e) => onChange({ ...value, weight: e.target.value })} />
-      )}
-    </>
-  );
-}
-
-/** The input row of the next set, filled in from last time or the last logged set. Remounted after each logged set. */
-function NextSet({ exercise, last }: { exercise: SessionExerciseView; last: LastTime | null }) {
-  const { db } = useServices();
-  const [value, setValue] = useState<SetInput>(() => toInput(prefill(last?.sets ?? [], exercise.sets)));
-  const [error, setError] = useState<string | null>(null);
-
-  async function log() {
-    const result = await logSet(db, clock, exercise.id, value);
-    if (!result.ok) setError(result.error);
-  }
-
-  return (
-    <form
-      className={styles.next}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void log();
-      }}
-    >
-      <div className={styles.fields}>
-        <SetFields
-          exercise={exercise}
-          value={value}
-          onChange={(v) => {
-            setValue(v);
-            setError(null);
-          }}
-        />
-      </div>
-      {error && <p className={fieldStyles.error}>{error}</p>}
-      <Button type="submit" icon={<Check />} className={styles.logButton}>
-        Log set
-      </Button>
-    </form>
-  );
-}
-
-/** Edits or deletes one logged set. */
-function SetSheet({ exercise, set, onClose }: { exercise: SessionExerciseView; set: SessionSet; onClose: () => void }) {
-  const { db } = useServices();
-  const [value, setValue] = useState<SetInput>(() => toInput(set));
-  const [error, setError] = useState<string | null>(null);
-
-  async function save() {
-    const result = await updateSet(db, clock, set.id, value);
-    if (!result.ok) return setError(result.error);
-    onClose();
-  }
-
-  return (
-    <Sheet title={`Set of ${exercise.name}`} onClose={onClose} onSave={() => void save()} onDelete={() => void deleteSet(db, clock, set.id).then(onClose)}>
-      <SetFields
-        exercise={exercise}
-        value={value}
-        onChange={(v) => {
-          setValue(v);
-          setError(null);
-        }}
-      />
-      {error && <p className={fieldStyles.error}>{error}</p>}
-    </Sheet>
-  );
+/** After a set was checked off: a short tap, and the rest countdown for exercises that are not timed. */
+function afterSet(exercise: SessionExerciseView) {
+  setLoggedFeedback();
+  if (exercise.kind !== 'timed') setRest(startRest(exercise.sessionId, exercise.exerciseId, restSecondsOf(exercise), Date.now()));
 }
 
 interface CardProps {
@@ -162,20 +75,24 @@ interface CardProps {
   lastInList: boolean;
   /** Exercises that can take this one's place (or be added). */
   others: Exercise[];
+  /** The session runs (a finished one has no timers). */
+  running: boolean;
 }
 
-function ExerciseCard({ exercise, last, first, lastInList, others }: CardProps) {
+function ExerciseCard({ exercise, last, first, lastInList, others, running }: CardProps) {
   const { db } = useServices();
-  const [editing, setEditing] = useState<SessionSet | null>(null);
   const [replacing, setReplacing] = useState(false);
   const [replacement, setReplacement] = useState('');
   const [removing, setRemoving] = useState(false);
-  const remove = () => void removeSessionExercise(db, clock, exercise.id);
+  const remove = () => {
+    clearExerciseTimers(exercise.sessionId, exercise.id, exercise.exerciseId);
+    void removeSessionExercise(db, clock, exercise.id);
+  };
   const canReplace = exercise.sets.length === 0 && others.length > 0;
 
   return (
-    <Tile aria-label={exercise.name}>
-      <div className={styles.card}>
+    <Tile aria-label={exercise.name} color={itemColor(KIND_COLORS[exercise.kind]) ?? undefined}>
+      <div className={styles.card} style={{ '--kind': itemColor(KIND_COLORS[exercise.kind]) } as CSSProperties}>
         <header className={styles.cardHeader}>
           <h2 className={styles.cardTitle}>{exercise.name}</h2>
           <Menu
@@ -189,25 +106,9 @@ function ExerciseCard({ exercise, last, first, lastInList, others }: CardProps) 
             ]}
           />
         </header>
-        {last && (
-          <p className={styles.last}>
-            Last time {formatDate(localToday(new Date(last.startedAt)))}: {last.sets.map((s) => setText(exercise, s)).join(', ')}
-          </p>
-        )}
-        {exercise.sets.length > 0 && (
-          <ol className={styles.sets}>
-            {exercise.sets.map((set, index) => (
-              <li key={set.id}>
-                <button type="button" className={styles.set} onClick={() => setEditing(set)}>
-                  <span className={styles.setNumber}>{index + 1}</span>
-                  <span>{setText(exercise, set)}</span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
-        {!exercise.deleted && <NextSet key={exercise.sets.length} exercise={exercise} last={last} />}
-        {editing && <SetSheet exercise={exercise} set={editing} onClose={() => setEditing(null)} />}
+        {last && <p className={styles.last}>Last time {formatDate(localToday(new Date(last.startedAt)))}</p>}
+        {exercise.kind === 'timed' && !exercise.deleted && running && <TimedRunner exercise={exercise} />}
+        <SetRows exercise={exercise} last={last} onLogged={() => afterSet(exercise)} />
         {replacing && (
           <Sheet
             title={`Replace ${exercise.name}`}
@@ -237,16 +138,6 @@ function ExerciseCard({ exercise, last, first, lastInList, others }: CardProps) 
         )}
       </div>
     </Tile>
-  );
-}
-
-/** The running time, counting live. */
-function RunningTime({ startedAt }: { startedAt: string }) {
-  const now = useNow(15000);
-  return (
-    <p className={styles.status}>
-      Running since {clockTime(startedAt)} · {formatDuration(runningMinutes(startedAt, now))}
-    </p>
   );
 }
 
@@ -290,9 +181,16 @@ export function SessionScreen() {
   const id = route.name === 'workout-session' ? route.id : '';
   const { db } = useServices();
   const data = useLiveQuery((database) => loadSession(database, id), [id]);
-  const [name, setName] = useState<string | null>(null);
-  const [adding, setAdding] = useState('');
+  const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<'finish' | 'discard' | 'delete' | null>(null);
+  const runningSession = data?.view?.session.endedAt === null;
+
+  // The screen stays on while a running session is open (see openspec workouts, "Screen stays on during a session").
+  useEffect(() => {
+    if (!runningSession) return;
+    void keepScreenOn(true).catch(() => {});
+    return () => void keepScreenOn(false).catch(() => {});
+  }, [runningSession]);
 
   if (!data) return null;
   const { view } = data;
@@ -316,16 +214,14 @@ export function SessionScreen() {
 
   return (
     <div className={styles.screen}>
-      <TextField
-        label="Name"
-        value={name ?? session.name}
-        onChange={(e) => setName(e.target.value)}
-        onBlur={() => {
-          if (name !== null) void renameSession(db, clock, session.id, name);
-          setName(null);
-        }}
+      <SessionHeader
+        session={session}
+        onFinish={() => setConfirm('finish')}
+        onDiscard={() => setConfirm('discard')}
+        onDelete={() => setConfirm('delete')}
+        onDone={toWorkouts}
       />
-      {running ? <RunningTime startedAt={session.startedAt} /> : <FinishedTimes key={`${session.startedAt}-${session.endedAt}`} session={session} />}
+      {!running && <FinishedTimes key={`${session.startedAt}-${session.endedAt}`} session={session} />}
 
       {view.exercises.map((exercise, index) => (
         <ExerciseCard
@@ -335,38 +231,18 @@ export function SessionScreen() {
           first={index === 0}
           lastInList={index === view.exercises.length - 1}
           others={addable}
+          running={running}
         />
       ))}
 
-      <Select
-        label="Add exercise"
-        value={adding}
-        onChange={(exerciseId) => {
-          setAdding('');
-          if (exerciseId) void addSessionExercise(db, clock, session.id, exerciseId);
-        }}
-        options={[{ value: '', label: addable.length === 0 ? 'No more exercises' : 'Choose…' }, ...addable.map((e) => ({ value: e.id, label: e.name }))]}
-      />
+      <Button icon={<Plus />} onClick={() => setAdding(true)} className={styles.addExercise}>
+        Add exercise
+      </Button>
+      {adding && (
+        <AddExerciseSheet exercises={addable} onAdd={(exerciseId) => void addSessionExercise(db, clock, session.id, exerciseId)} onClose={() => setAdding(false)} />
+      )}
 
-      <div className={styles.footer}>
-        {running ? (
-          <>
-            <Button variant="ghost" icon={<Trash2 />} onClick={() => setConfirm('discard')}>
-              Discard
-            </Button>
-            <Button variant="primary" icon={<Flag />} onClick={() => setConfirm('finish')}>
-              Finish
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button variant="ghost" icon={<Trash2 />} onClick={() => setConfirm('delete')}>
-              Delete
-            </Button>
-            <Button onClick={toWorkouts}>Done</Button>
-          </>
-        )}
-      </div>
+      {running && <RestBar sessionId={session.id} />}
 
       {confirm === 'finish' && (
         <ConfirmDialog
@@ -376,6 +252,7 @@ export function SessionScreen() {
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             setConfirm(null);
+            clearSessionTimers(session.id);
             void finishSession(db, clock, session.id).then(toWorkouts);
           }}
         />
@@ -389,6 +266,7 @@ export function SessionScreen() {
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             setConfirm(null);
+            clearSessionTimers(session.id);
             void discardSession(db, clock, session.id).then(toWorkouts);
           }}
         />
@@ -402,6 +280,7 @@ export function SessionScreen() {
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             setConfirm(null);
+            clearSessionTimers(session.id);
             void deleteSession(db, clock, session.id).then(toWorkouts);
           }}
         />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockTime, formatSet, lastTime, localInstant, runningMinutes, pace, parseSetDuration, prefill, sessionMinutes, toInput, validateSet, type PastSetRow, type SetValues } from './sessions.ts';
+import { clockTime, formatSet, lastTime, localInstant, runningMinutes, pace, parseSetDuration, prefill, sessionMinutes, setRows, toInput, validateSet, type PastSetRow, type SetValues } from './sessions.ts';
 
 const input = (over: Partial<Record<'reps' | 'weight' | 'distance' | 'duration', string>>) => ({ reps: '', weight: '', distance: '', duration: '', ...over });
 const strength = (reps: number, weightKg: number): SetValues => ({ reps, weightKg, distance: null, durationSeconds: null });
@@ -91,5 +91,44 @@ describe('times', () => {
     const iso = localInstant('2026-11-10', '18:05');
     expect(clockTime(iso)).toBe('18:05');
     expect(runningMinutes(iso, new Date(new Date(iso).getTime() + 35 * 60000 + 20000))).toBe(35);
+  });
+});
+
+describe('timed sets', () => {
+  it('takes seconds or m:ss and shows m:ss (Timed set)', () => {
+    const result = validateSet('timed', input({ duration: '45' }));
+    expect(result).toEqual({ ok: true, values: { reps: null, weightKg: null, distance: null, durationSeconds: 45 } });
+    if (result.ok) expect(formatSet('timed', result.values, null)).toBe('0:45');
+    expect(validateSet('timed', input({ duration: '1:30' }))).toMatchObject({ values: { durationSeconds: 90 } });
+    expect(validateSet('timed', input({ duration: 'abc' }))).toEqual({ ok: false, error: 'Enter the time as seconds or m:ss' });
+    expect(validateSet('timed', input({ duration: '0' }))).toEqual({ ok: false, error: 'Enter a time above 0:00' });
+  });
+});
+
+describe('setRows', () => {
+  const last = [strength(8, 60), strength(6, 62.5)];
+
+  it('plans last time\'s sets, then one open row (Prefill the first set)', () => {
+    const rows = setRows(last, []);
+    expect(rows.map((r) => r.kind)).toEqual(['planned', 'planned', 'open']);
+    expect(rows[0]).toMatchObject({ suggestion: strength(8, 60), last: strength(8, 60) });
+    expect(rows[1]).toMatchObject({ suggestion: strength(6, 62.5), last: strength(6, 62.5) });
+    expect(rows[2]).toMatchObject({ index: 2, suggestion: strength(6, 62.5), last: null });
+  });
+
+  it('shows logged sets as done with last time beside them', () => {
+    const rows = setRows(last, [strength(8, 62.5)]);
+    expect(rows.map((r) => r.kind)).toEqual(['done', 'planned', 'open']);
+    expect(rows[0]).toMatchObject({ set: strength(8, 62.5), last: strength(8, 60) });
+  });
+
+  it('suggests this session\'s last set past last time\'s sets (Prefill past last time\'s sets, More sets than last time)', () => {
+    const rows = setRows(last, [strength(8, 60), strength(8, 60), strength(8, 60)]);
+    expect(rows.map((r) => r.kind)).toEqual(['done', 'done', 'done', 'open']);
+    expect(rows[3]).toMatchObject({ index: 3, suggestion: strength(8, 60) });
+  });
+
+  it('has one empty open row for a new exercise (Never done)', () => {
+    expect(setRows([], [])).toEqual([{ kind: 'open', index: 0, suggestion: null, last: null }]);
   });
 });

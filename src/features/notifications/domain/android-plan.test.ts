@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ongoingText, phoneReminders, reminderId } from './android-plan.ts';
+import { ongoingText, phoneReminders, reminderId, timerReminders } from './android-plan.ts';
 import { planReminders, type ReminderInput, type ReminderSettings } from './plan-reminders.ts';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -88,5 +88,38 @@ describe('ongoingText', () => {
       title: 'Thesis',
       body: 'Paused · 25 min',
     });
+  });
+});
+
+describe('workout timer alerts', () => {
+  const t = (h: number, m: number, s: number) => new Date(2026, 10, 24, h, m, s).getTime();
+  const none = { rest: null, run: null, changes: [] };
+
+  it('alerts at the end of the rest (Locked during rest)', () => {
+    const list = timerReminders({ ...none, rest: { sessionId: 's1', endsAt: t(18, 6, 30) } }, t(18, 5, 0));
+    expect(list).toEqual([
+      { id: expect.any(Number), at: t(18, 6, 30), title: 'Rest over', body: 'Time for the next set', route: '/workouts/sessions/s1', check: null },
+    ]);
+  });
+
+  it('has nothing for a skipped or ended rest (Skipped)', () => {
+    expect(timerReminders(none, t(18, 5, 0))).toEqual([]);
+    expect(timerReminders({ ...none, rest: { sessionId: 's1', endsAt: t(18, 4, 0) } }, t(18, 5, 0))).toEqual([]);
+  });
+
+  it('alerts at each phase change of a run (Stretching in the pocket)', () => {
+    const run = { sessionId: 's1', name: 'Hamstring stretch', rounds: 2 };
+    const changes = [
+      { at: t(10, 0, 30), to: 'switch' as const, round: 1 },
+      { at: t(10, 0, 40), to: 'hold' as const, round: 2 },
+      { at: t(10, 1, 10), to: 'done' as const, round: 2 },
+    ];
+    const list = timerReminders({ rest: null, run, changes }, t(10, 0, 0));
+    expect(list.map((r) => [new Date(r.at).toTimeString().slice(0, 8), r.title])).toEqual([
+      ['10:00:30', 'Switch'],
+      ['10:00:40', 'Hold'],
+      ['10:01:10', 'Hamstring stretch done'],
+    ]);
+    expect(new Set(list.map((r) => r.id)).size).toBe(3);
   });
 });

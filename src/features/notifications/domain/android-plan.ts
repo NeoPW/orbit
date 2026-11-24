@@ -46,3 +46,38 @@ export function ongoingText(session: { title: string; startedAt: string; pausedA
   const start = new Date(session.startedAt);
   return { title: session.title, body: `Running since ${pad(start.getHours())}:${pad(start.getMinutes())}` };
 }
+
+/** The device's workout timers as the plan needs them (see workouts, domain/timers.ts). */
+export interface TimerInput {
+  rest: { sessionId: string; endsAt: number } | null;
+  run: { sessionId: string; name: string; rounds: number } | null;
+  /** The run's phase changes still to come. */
+  changes: { at: number; to: 'hold' | 'switch' | 'done'; round: number }[];
+}
+
+/**
+ * The workout timer alerts (see notifications, "Workout timer alerts on Android"): the end of the rest countdown and
+ * each phase change of a timed run still to come, shown without asking the server.
+ */
+export function timerReminders(timers: TimerInput, now: number): PhoneReminder[] {
+  const list: PhoneReminder[] = [];
+  if (timers.rest && timers.rest.endsAt > now) {
+    const route = `/workouts/sessions/${timers.rest.sessionId}`;
+    list.push({ id: reminderId('timer:rest'), at: timers.rest.endsAt, title: 'Rest over', body: 'Time for the next set', route, check: null });
+  }
+  if (timers.run) {
+    const { sessionId, name, rounds } = timers.run;
+    for (const change of timers.changes) {
+      if (change.at <= now) continue;
+      list.push({
+        id: reminderId(`timer:run:${change.at}`),
+        at: change.at,
+        title: change.to === 'done' ? `${name} done` : change.to === 'hold' ? 'Hold' : 'Switch',
+        body: change.to === 'done' ? `${rounds} rounds` : `Round ${change.round} of ${rounds}`,
+        route: `/workouts/sessions/${sessionId}`,
+        check: null,
+      });
+    }
+  }
+  return list;
+}

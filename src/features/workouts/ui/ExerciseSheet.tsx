@@ -8,12 +8,14 @@ import { Sheet } from '../../../core/ui/components/Sheet.tsx';
 import { TextField } from '../../../core/ui/components/TextField.tsx';
 import { createExercise, deleteExercise, exerciseHasSets, updateExercise, type Exercise } from '../data/exercises-repository.ts';
 import styles from './ExerciseSheet.module.css';
-import type { ExerciseErrors } from '../domain/workouts.ts';
+import { formatSetDuration } from '../domain/sessions.ts';
+import { parseTiming, timingOf, type ExerciseErrors } from '../domain/workouts.ts';
 
 export const KIND_OPTIONS: { value: ExerciseKind; label: string }[] = [
   { value: 'strength', label: 'Strength' },
   { value: 'bodyweight', label: 'Bodyweight' },
   { value: 'endurance', label: 'Endurance' },
+  { value: 'timed', label: 'Timed' },
 ];
 
 const UNIT_OPTIONS: { value: DistanceUnit; label: string }[] = [
@@ -34,12 +36,18 @@ export function ExerciseSheet({ exercise, onClose }: ExerciseSheetProps) {
   const [name, setName] = useState(exercise?.name ?? '');
   const [kind, setKind] = useState<ExerciseKind>(exercise?.kind ?? 'strength');
   const [unit, setUnit] = useState<DistanceUnit>(exercise?.distanceUnit ?? 'km');
+  const initialTiming = timingOf(exercise ?? { holdSeconds: null, rounds: null, switchSeconds: null });
+  const [hold, setHold] = useState(formatSetDuration(initialTiming.holdSeconds));
+  const [rounds, setRounds] = useState(String(initialTiming.rounds));
+  const [switchTime, setSwitchTime] = useState(formatSetDuration(initialTiming.switchSeconds));
   const [errors, setErrors] = useState<ExerciseErrors>({});
   const [confirming, setConfirming] = useState(false);
   const locked = useLiveQuery(async (database) => (exercise ? exerciseHasSets(database, exercise.id) : false), [exercise?.id]) ?? false;
 
   async function save() {
-    const input = { name, kind, distanceUnit: kind === 'endurance' ? unit : null };
+    const timing = kind === 'timed' ? parseTiming({ hold, rounds, switchTime }) : null;
+    if (timing && !timing.ok) return setErrors(timing.errors);
+    const input = { name, kind, distanceUnit: kind === 'endurance' ? unit : null, timing: timing?.timing ?? null };
     const result = exercise ? await updateExercise(db, clock, exercise.id, input) : await createExercise(db, clock, input);
     if (!result.ok) {
       setErrors(result.errors);
@@ -65,6 +73,13 @@ export function ExerciseSheet({ exercise, onClose }: ExerciseSheetProps) {
           {kind === 'endurance' && <SegmentedControl label="Distance unit" options={UNIT_OPTIONS} value={unit} onChange={setUnit} />}
           {locked && <p className={styles.note}>The type is fixed once the exercise has sets</p>}
         </fieldset>
+        {kind === 'timed' && (
+          <div className={styles.timing}>
+            <TextField label="Hold" inputMode="numeric" value={hold} error={errors.hold} onChange={(e) => setHold(e.target.value)} />
+            <TextField label="Rounds" inputMode="numeric" value={rounds} error={errors.rounds} onChange={(e) => setRounds(e.target.value)} />
+            <TextField label="Switch" inputMode="numeric" value={switchTime} error={errors.switchTime} onChange={(e) => setSwitchTime(e.target.value)} />
+          </div>
+        )}
       </Sheet>
       {confirming && exercise && (
         <ConfirmDialog

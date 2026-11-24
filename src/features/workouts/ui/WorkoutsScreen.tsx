@@ -1,5 +1,5 @@
 import { Dumbbell, History, ListChecks, Play, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
 import { formatDate } from '../../../core/dates/format.ts';
@@ -20,6 +20,9 @@ import { clockTime, runningMinutes, sessionMinutes } from '../domain/sessions.ts
 import { ExerciseSheet, KIND_OPTIONS } from './ExerciseSheet.tsx';
 import { WorkoutSheet } from './WorkoutSheet.tsx';
 import styles from './WorkoutsScreen.module.css';
+import sessionStyles from './SessionScreen.module.css';
+import { itemColor } from '../../../core/ui/colors.ts';
+import { KIND_COLORS } from '../domain/workouts.ts';
 
 const clock = () => new Date();
 
@@ -165,7 +168,13 @@ export function WorkoutsScreen() {
           <Tile>
             <div className={styles.list}>
               {data.exercises.map((exercise) => (
-                <ListRow key={exercise.id} title={exercise.name} meta={kindLabel(exercise)} onOpen={() => setExerciseSheet({ exercise })} />
+                <ListRow
+                  key={exercise.id}
+                  leading={<span className={sessionStyles.kindDot} style={{ '--kind': itemColor(KIND_COLORS[exercise.kind]) } as CSSProperties} aria-hidden="true" />}
+                  title={exercise.name}
+                  meta={kindLabel(exercise)}
+                  onOpen={() => setExerciseSheet({ exercise })}
+                />
               ))}
             </div>
           </Tile>

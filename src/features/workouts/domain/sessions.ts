@@ -34,7 +34,19 @@ export function parseSetDuration(text: string): number | null {
   return Number(match[3]) * 3600 + Number(match[4]) * 60 + Number(match[5]);
 }
 
+/** Seconds as typed for a timed value: whole seconds ("45") or `m:ss` / `h:mm:ss`; null for another form. */
+export function parseSeconds(text: string): number | null {
+  const clean = text.trim();
+  return /^\d+$/.test(clean) ? Number(clean) : parseSetDuration(clean);
+}
+
 export function validateSet(kind: ExerciseKind, input: SetInput): SetResult {
+  if (kind === 'timed') {
+    const seconds = parseSeconds(input.duration);
+    if (seconds === null) return { ok: false, error: 'Enter the time as seconds or m:ss' };
+    if (seconds <= 0) return { ok: false, error: 'Enter a time above 0:00' };
+    return { ok: true, values: { reps: null, weightKg: null, distance: null, durationSeconds: seconds } };
+  }
   if (kind === 'endurance') {
     const distance = parseDecimal(input.distance);
     if (!(distance > 0)) return { ok: false, error: 'Enter a distance above 0' };
@@ -66,8 +78,9 @@ export function formatSetDuration(seconds: number): string {
   return h > 0 ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`;
 }
 
-/** The set as one short text: "8 × 60 kg", "12 reps", "5.2 km in 28:40". */
+/** The set as one short text: "8 × 60 kg", "12 reps", "5.2 km in 28:40", "0:45". */
 export function formatSet(kind: ExerciseKind, set: SetValues, unit: DistanceUnit | null): string {
+  if (kind === 'timed') return formatSetDuration(set.durationSeconds ?? 0);
   if (kind === 'endurance') return `${num(set.distance ?? 0)} ${unit ?? 'km'} in ${formatSetDuration(set.durationSeconds ?? 0)}`;
   const reps = set.reps ?? 0;
   if (kind === 'bodyweight') return `${reps} ${reps === 1 ? 'rep' : 'reps'}`;
@@ -114,6 +127,30 @@ export function lastTime(exerciseId: string, rows: readonly PastSetRow[]): LastT
 /** The values for the next set: last time's set at that position, else this session's last set, else last time's last set. */
 export function prefill(lastSets: readonly SetValues[], logged: readonly SetValues[]): SetValues | null {
   return lastSets[logged.length] ?? logged.at(-1) ?? lastSets.at(-1) ?? null;
+}
+
+/** One row of an exercise's set list (see openspec workouts, "Set rows"). */
+export type SetRow<T extends SetValues = SetValues> =
+  | { kind: 'done'; index: number; set: T; last: SetValues | null }
+  | { kind: 'planned' | 'open'; index: number; suggestion: SetValues | null; last: SetValues | null };
+
+/**
+ * The rows of an exercise: its logged sets (done), then last time's sets beyond them (planned, each suggesting
+ * last time's set at its position), then one open row suggesting `prefill`. Each row carries last time's set at its index.
+ */
+export function setRows<T extends SetValues>(lastSets: readonly SetValues[], logged: readonly T[]): SetRow<T>[] {
+  const done = logged.map((set, index): SetRow<T> => ({ kind: 'done', index, set, last: lastSets[index] ?? null }));
+  const planned = lastSets
+    .slice(logged.length)
+    .map((set, i): SetRow<T> => ({ kind: 'planned', index: logged.length + i, suggestion: set, last: set }));
+  const openIndex = Math.max(lastSets.length, logged.length);
+  const open: SetRow<T> = {
+    kind: 'open',
+    index: openIndex,
+    suggestion: logged.at(-1) ?? lastSets.at(-1) ?? null,
+    last: lastSets[openIndex] ?? null,
+  };
+  return [...done, ...planned, open];
 }
 
 /** Set values as input texts, for filling in the inputs. */

@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { createFields, deleteFields, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
 import { exercises, sessionExercises, sessionSets, workoutSessions, workouts, type DistanceUnit, type ExerciseKind } from '../../../core/db/schema.ts';
-import { validateExercise, type ExerciseErrors } from '../domain/workouts.ts';
+import { clampRest, validateExercise, type ExerciseErrors, type Timing } from '../domain/workouts.ts';
 
 export type Exercise = typeof exercises.$inferSelect;
 
@@ -11,6 +11,8 @@ export interface ExerciseInput {
   kind: ExerciseKind;
   /** Used for `endurance` only; defaults to km. */
   distanceUnit: DistanceUnit | null;
+  /** Used for `timed` only; the defaults when missing. */
+  timing?: Timing | null;
 }
 
 export type ExerciseResult = { ok: true; id: string } | { ok: false; errors: ExerciseErrors };
@@ -26,7 +28,14 @@ function valuesOf(input: ExerciseInput) {
     name: input.name.trim(),
     kind: input.kind,
     distanceUnit: input.kind === 'endurance' ? (input.distanceUnit ?? 'km') : null,
+    ...timingValues(input),
   };
+}
+
+/** The stored run settings: the input's for a timed exercise (null for the defaults), none for other types. */
+function timingValues(input: ExerciseInput) {
+  const timing = input.kind === 'timed' ? input.timing : null;
+  return { holdSeconds: timing?.holdSeconds ?? null, rounds: timing?.rounds ?? null, switchSeconds: timing?.switchSeconds ?? null };
 }
 
 async function errorsOf(db: Db, input: ExerciseInput, ownId?: string): Promise<ExerciseErrors> {
@@ -54,7 +63,7 @@ export async function exerciseHasSets(db: Db, exerciseId: string): Promise<boole
   return row !== undefined;
 }
 
-/** Updates the exercise; once it has sets, its stored type and unit are kept whatever the input says. */
+/** Updates the exercise; once it has sets, its stored type and unit are kept whatever the input says (its run settings stay editable). */
 export async function updateExercise(db: Db, clock: Clock, id: string, input: ExerciseInput): Promise<ExerciseResult> {
   const errors = await errorsOf(db, input, id);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
@@ -62,9 +71,23 @@ export async function updateExercise(db: Db, clock: Clock, id: string, input: Ex
   const locked = await exerciseHasSets(db, id);
   await db
     .update(exercises)
-    .set({ ...updateFields(clock), ...(locked ? { name: values.name } : values) })
+    .set({ ...updateFields(clock), ...(locked ? { name: values.name, ...(await lockedTiming(db, id, input)) } : values) })
     .where(and(eq(exercises.id, id), notDeleted(exercises)));
   return { ok: true, id };
+}
+
+/** For an exercise whose type is fixed: the input's run settings when it is a timed exercise, else nothing. */
+async function lockedTiming(db: Db, id: string, input: ExerciseInput) {
+  const [row] = await db.select({ kind: exercises.kind }).from(exercises).where(eq(exercises.id, id));
+  return row?.kind === 'timed' ? timingValues({ ...input, kind: 'timed' }) : {};
+}
+
+/** Stores the exercise's rest time, kept within 15 seconds and 10 minutes. */
+export async function setRestSeconds(db: Db, clock: Clock, id: string, seconds: number): Promise<void> {
+  await db
+    .update(exercises)
+    .set({ ...updateFields(clock), restSeconds: clampRest(seconds) })
+    .where(and(eq(exercises.id, id), notDeleted(exercises)));
 }
 
 /** Soft-deletes the exercise and removes it from every workout that contains it, in one batch. */

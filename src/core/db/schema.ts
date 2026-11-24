@@ -15,7 +15,7 @@ export const TASK_STATUSES = ['open', 'done'] as const;
 export const SCHEDULE_TYPES = ['daily', 'weekdays', 'times_per_week'] as const;
 export const LOG_SOURCES = ['manual', 'habit', 'task', 'timer', 'workout'] as const;
 export const NOTE_TARGET_TYPES = ['project', 'goal'] as const;
-export const EXERCISE_KINDS = ['strength', 'bodyweight', 'endurance'] as const;
+export const EXERCISE_KINDS = ['strength', 'bodyweight', 'endurance', 'timed'] as const;
 export const DISTANCE_UNITS = ['km', 'm'] as const;
 
 export type GoalStatus = (typeof GOAL_STATUSES)[number];
@@ -170,6 +170,12 @@ export const columns = {
     kind: text('kind', { enum: EXERCISE_KINDS }).notNull(),
     /** Only for `endurance`; null otherwise. */
     distanceUnit: text('distance_unit', { enum: DISTANCE_UNITS }),
+    /** Rest after a set, in seconds; null for the default (domain/workouts.ts). */
+    restSeconds: integer('rest_seconds'),
+    /** Only for `timed`: hold time, rounds and switch time between holds; null for the defaults. */
+    holdSeconds: integer('hold_seconds'),
+    rounds: integer('rounds'),
+    switchSeconds: integer('switch_seconds'),
   }),
   workouts: () => ({
     ...shared(),

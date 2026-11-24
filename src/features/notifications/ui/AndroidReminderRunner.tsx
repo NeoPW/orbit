@@ -16,12 +16,22 @@ import { readState } from '../../sync/data/state.ts';
 import { useSync } from '../../sync/ui/SyncRunner.tsx';
 import { getTimerView } from '../../timer/data/timer-view.ts';
 import { loadReminderInput } from '../data/reminder-input.ts';
-import { ANDROID_PLAN_DAYS, ongoingText, phoneReminders } from '../domain/android-plan.ts';
+import { ANDROID_PLAN_DAYS, ongoingText, phoneReminders, timerReminders, type TimerInput } from '../domain/android-plan.ts';
+import { phaseChanges } from '../../workouts/domain/timers.ts';
+import { getTimers, subscribeTimers } from '../../workouts/ui/workout-timers.ts';
 import { planReminders } from '../domain/plan-reminders.ts';
 import { notifyPermissionChanged } from './notification-permission.ts';
 
 const DEBOUNCE_MS = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The workout timer alerts, only while the app is hidden: an open app sounds them itself (see workouts design §4). */
+function timerAlerts(now: number) {
+  if (typeof document === 'undefined' || document.visibilityState !== 'hidden') return [];
+  const { rest, run } = getTimers();
+  const input: TimerInput = { rest, run, changes: run ? phaseChanges(run, now) : [] };
+  return timerReminders(input, now);
+}
 
 /**
  * On Android: hands the reminders of the next 7 days to the system (replacing the earlier ones) whenever something
@@ -33,6 +43,8 @@ export function AndroidReminderRunner(): null {
   const { settings, loaded } = useSettings();
   const { dataVersion } = useSync();
   const run = useRef<() => void>(() => {});
+  /** Plans at once, without waiting: when the app is hidden, so the timer alerts are set before it sleeps. */
+  const planNow = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!loaded) return;
@@ -43,12 +55,18 @@ export function AndroidReminderRunner(): null {
       const [input, sync, allowed] = await Promise.all([loadReminderInput(db, localToday(now)), readState(driver), notificationsAllowed()]);
       if (!active) return;
       const server = sync.url && sync.token ? { url: sync.url, token: sync.token, schemaVersion: SCHEMA_VERSION } : null;
-      const list = allowed ? phoneReminders(planReminders(input, settings, now, new Date(now.getTime() + ANDROID_PLAN_DAYS * DAY_MS))) : [];
+      const list = allowed
+        ? [...phoneReminders(planReminders(input, settings, now, new Date(now.getTime() + ANDROID_PLAN_DAYS * DAY_MS))), ...timerAlerts(now.getTime())]
+        : [];
       await scheduleAndroidReminders(list, server);
     };
     run.current = () => {
       clearTimeout(timer);
       timer = setTimeout(() => void plan().catch(() => {}), DEBOUNCE_MS);
+    };
+    planNow.current = () => {
+      clearTimeout(timer);
+      void plan().catch(() => {});
     };
     run.current();
     return () => {
@@ -71,8 +89,10 @@ export function AndroidReminderRunner(): null {
 
   useEffect(() => {
     const stopWrites = onWrite(() => run.current());
+    const stopTimers = subscribeTimers(() => run.current());
     const onVisible = () => {
       if (document.visibilityState === 'visible') run.current();
+      else planNow.current();
     };
     document.addEventListener('visibilitychange', onVisible);
     let midnight: ReturnType<typeof setTimeout>;
@@ -88,6 +108,7 @@ export function AndroidReminderRunner(): null {
     armMidnight();
     return () => {
       stopWrites();
+      stopTimers();
       document.removeEventListener('visibilitychange', onVisible);
       clearTimeout(midnight);
     };

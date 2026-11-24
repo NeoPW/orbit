@@ -77,6 +77,41 @@ export async function clearOngoingNotification(): Promise<void> {
   await reminders('clear_ongoing');
 }
 
+let wakeLock: { release: () => Promise<void> } | null = null;
+let wantScreenOn = false;
+
+/** Asks the browser for a screen wake lock (where the Screen Wake Lock API exists); it is lost when the page hides. */
+async function requestWakeLock(): Promise<void> {
+  const api = (navigator as unknown as { wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+  if (!api || document.visibilityState !== 'visible') return;
+  try {
+    wakeLock = await api.request('screen');
+  } catch {
+    wakeLock = null;
+  }
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (wantScreenOn && platform !== 'android' && document.visibilityState === 'visible') void requestWakeLock();
+  });
+}
+
+/** Keeps the screen on (a workout session is open) or lets it turn off again: the window flag on Android, a wake lock in the browser, nothing on the desktop. */
+export async function keepScreenOn(on: boolean): Promise<void> {
+  wantScreenOn = on;
+  if (platform === 'android') {
+    await reminders('keep_screen_on', { on });
+    return;
+  }
+  if (platform === 'desktop') return;
+  if (on) await requestWakeLock();
+  else {
+    await wakeLock?.release().catch(() => {});
+    wakeLock = null;
+  }
+}
+
 /** Whether the phone may show notifications (always true elsewhere). */
 export async function notificationsAllowed(): Promise<boolean> {
   if (platform !== 'android') return true;
