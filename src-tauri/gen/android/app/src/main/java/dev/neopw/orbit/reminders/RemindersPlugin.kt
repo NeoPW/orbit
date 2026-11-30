@@ -2,6 +2,12 @@ package dev.neopw.orbit.reminders
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
+import android.media.AudioAttributes
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.view.WindowManager
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
@@ -51,6 +57,12 @@ class ScreenArgs {
 }
 
 @InvokeArg
+class VibrateArgs {
+  /** Like navigator.vibrate: on, off, on, … in milliseconds. */
+  var pattern: List<Long> = emptyList()
+}
+
+@InvokeArg
 class OngoingArgs {
   var title: String = ""
   var body: String = ""
@@ -89,6 +101,31 @@ class RemindersPlugin(private val activity: Activity) : Plugin(activity) {
       else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
       invoke.resolve()
     }
+  }
+
+  /** Vibrates for the workout timers. The WebView's navigator.vibrate does not reliably reach the motor, so the app vibrates natively. */
+  @Command
+  fun vibrate(invoke: Invoke) {
+    val pattern = invoke.parseArgs(VibrateArgs::class.java).pattern.filter { it >= 0 }
+    val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      (activity.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+    } else {
+      @Suppress("DEPRECATION")
+      activity.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+    }
+    if (pattern.isNotEmpty() && vibrator.hasVibrator()) {
+      // A waveform starts with a pause; alarm usage keeps it working when touch vibration is turned off.
+      val timings = (listOf(0L) + pattern).toLongArray()
+      val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(VibrationEffect.createWaveform(timings, -1), attributes)
+      } else {
+        @Suppress("DEPRECATION")
+        vibrator.vibrate(timings, -1, attributes)
+      }
+    }
+    invoke.resolve()
   }
 
   @Command

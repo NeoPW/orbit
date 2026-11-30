@@ -112,6 +112,19 @@ export async function keepScreenOn(on: boolean): Promise<void> {
   }
 }
 
+/** Vibrates with a pattern of on, off, on, … milliseconds: natively on Android (the WebView's own vibration is unreliable), through the browser elsewhere. Silent where there is no vibration. */
+export async function vibrate(pattern: number | number[]): Promise<void> {
+  if (platform === 'android') {
+    await reminders('vibrate', { pattern: typeof pattern === 'number' ? [pattern] : pattern });
+    return;
+  }
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    // No vibration here.
+  }
+}
+
 /** Whether the phone may show notifications (always true elsewhere). */
 export async function notificationsAllowed(): Promise<boolean> {
   if (platform !== 'android') return true;

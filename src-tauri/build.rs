@@ -10,6 +10,7 @@ fn main() {
                     "show_ongoing",
                     "clear_ongoing",
                     "keep_screen_on",
+                    "vibrate",
                     "take_launch_route",
                     "permission_state",
                     "request_permission",

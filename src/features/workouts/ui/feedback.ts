@@ -1,5 +1,7 @@
 // Sound and vibration for the workout timers. Both stay silent where the platform has no support or blocks them.
 
+import { vibrate as platformVibrate } from '../../../platform/notify.ts';
+
 let context: AudioContext | null = null;
 
 /** One audio context for the app, created on first use (the first check or Start is a user gesture). */
@@ -36,11 +38,7 @@ function tones(list: [number, number, number][], volume = 0.25): void {
 }
 
 function vibrate(pattern: number | number[]): void {
-  try {
-    navigator.vibrate?.(pattern);
-  } catch {
-    // No vibration here.
-  }
+  void platformVibrate(pattern).catch(() => {});
 }
 
 /** A short tap when a set is checked off. */
