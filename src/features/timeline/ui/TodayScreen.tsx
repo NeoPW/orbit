@@ -61,7 +61,9 @@ export function TodayScreen() {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <IconButton label="Previous day" tooltip="none" icon={<ChevronLeft />} onClick={() => go(-1)} />
+        <div className={styles.side}>
+          <IconButton label="Previous day" tooltip="none" icon={<ChevronLeft />} onClick={() => go(-1)} />
+        </div>
         <h1 className={styles.title}>
           <span>{isToday ? 'Today' : weekday(day)}</span>
           <span className={styles.date}>
@@ -69,7 +71,11 @@ export function TodayScreen() {
             {formatDay(day)}
           </span>
         </h1>
-        <IconButton label="Next day" tooltip="none" icon={<ChevronRight />} disabled={isToday} onClick={() => go(1)} />
+        <div className={`${styles.side} ${styles.end}`}>
+          {/* Only today: the log takes a start time of today, not another day. */}
+          {isToday && <IconButton label="Log work" tooltip="none" icon={<NotebookPen />} onClick={() => setLogging(true)} />}
+          <IconButton label="Next day" tooltip="none" icon={<ChevronRight />} disabled={isToday} onClick={() => go(1)} />
+        </div>
       </header>
       <div
         className={styles.swipe}
