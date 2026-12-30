@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockTime, formatSet, lastTime, localInstant, runningMinutes, pace, parseSetDuration, prefill, sessionMinutes, setRows, toInput, validateSet, type PastSetRow, type SetValues } from './sessions.ts';
+import { clockTime, formatSet, lastTime, localInstant, runningMinutes, pace, parseSetDuration, plannedSets, progressOf, sessionMinutes, sessionProgress, setRows, warmupRows, toInput, validateSet, type PastSetRow, type SetValues } from './sessions.ts';
 
 const input = (over: Partial<Record<'reps' | 'weight' | 'distance' | 'duration', string>>) => ({ reps: '', weight: '', distance: '', duration: '', ...over });
 const strength = (reps: number, weightKg: number): SetValues => ({ reps, weightKg, distance: null, durationSeconds: null });
@@ -67,21 +67,13 @@ describe('last time', () => {
     expect(lastTime('bench', rows)).toEqual({ sessionId: 'full-body', startedAt: '2026-11-08T17:00:00Z', sets: [strength(8, 60), strength(6, 62.5)] });
   });
 
-  it('prefills the first set from last time', () => {
-    const last = lastTime('bench', rows)?.sets ?? [];
-    expect(prefill(last, [])).toEqual(strength(8, 60));
-    expect(toInput(prefill(last, []))).toEqual({ reps: '8', weight: '60', distance: '', duration: '' });
-  });
-
-  it("prefills past last time's sets with this session's last set", () => {
-    const last = [strength(8, 60), strength(6, 62.5)];
-    expect(prefill(last, [strength(8, 60), strength(8, 60), strength(8, 61)])).toEqual(strength(8, 61));
-    expect(prefill([strength(8, 60)], [])).toEqual(strength(8, 60));
+  it('suggests last time in the first rows', () => {
+    const first = setRows(lastTime('bench', rows)?.sets ?? [], [])[0]!;
+    expect(first.kind !== 'done' && toInput(first.suggestion)).toEqual({ reps: '8', weight: '60', distance: '', duration: '' });
   });
 
   it('is empty when never done', () => {
     expect(lastTime('squat', rows)).toBeNull();
-    expect(prefill([], [])).toBeNull();
     expect(toInput(null)).toEqual({ reps: '', weight: '', distance: '', duration: '' });
   });
 });
@@ -130,5 +122,97 @@ describe('setRows', () => {
 
   it('has one empty open row for a new exercise (Never done)', () => {
     expect(setRows([], [])).toEqual([{ kind: 'open', index: 0, suggestion: null, last: null }]);
+  });
+});
+
+describe('added weight', () => {
+  const bodyweight = (weight: string, reps = '12') => validateSet('bodyweight', { reps, weight, distance: '', duration: '' });
+  const text = (weight: string, reps: string) => {
+    const result = bodyweight(weight, reps);
+    return result.ok ? formatSet('bodyweight', result.values, null) : result.error;
+  };
+
+  it('logs a bodyweight set without added weight', () => {
+    expect(text('', '12')).toBe('12 reps');
+    expect(bodyweight('0')).toMatchObject({ values: { weightKg: null } });
+  });
+
+  it('logs a weighted set', () => {
+    expect(text('10', '11')).toBe('11 reps at +10 kg');
+    expect(text('+10', '11')).toBe('11 reps at +10 kg');
+  });
+
+  it('logs an assisted set, with either minus sign', () => {
+    expect(text('-15', '10')).toBe('10 reps at −15 kg');
+    expect(text('−15', '10')).toBe('10 reps at −15 kg');
+  });
+
+  it('rejects an added weight out of range', () => {
+    expect(text('250', '10')).toBe('Enter an added weight from −200 to 200 kg');
+    expect(bodyweight('abc')).toMatchObject({ ok: false });
+  });
+
+  it('fills the input with the signed value', () => {
+    expect(toInput({ reps: 10, weightKg: -15, distance: null, durationSeconds: null }).weight).toBe('-15');
+  });
+});
+
+describe('rows with a target', () => {
+  const set = (reps: number, weightKg: number | null = null, warmup = false) => ({ reps, weightKg, distance: null, durationSeconds: null, warmup });
+  const target = { sets: 3, repMin: 8, repMax: 12, toFailure: false, warmups: 0, progression: false, stepKg: 2.5 };
+
+  it('plans as many rows as the target has sets', () => {
+    const rows = setRows([set(10), set(9)], [], { target, suggested: null });
+    expect(rows.map((r) => r.kind)).toEqual(['planned', 'planned', 'planned', 'open']);
+  });
+
+  it('carries the added weight over', () => {
+    const [first] = setRows([set(10, 10)], []);
+    expect(first).toMatchObject({ kind: 'planned', suggestion: { reps: 10, weightKg: 10 } });
+  });
+
+  it('puts two warm-ups first, rounded down to 2.5 kg', () => {
+    const bench = { ...target, sets: 4, repMin: 6, repMax: 8, warmups: 2 };
+    const suggested = Array.from({ length: 4 }, () => set(6, 62.5));
+    expect(warmupRows(62.5, 2, 6).map((r) => [r.reps, r.weightKg])).toEqual([
+      [6, 30],
+      [6, 45],
+    ]);
+    const rows = setRows([set(8, 60)], [set(6, 30, true)], { target: bench, suggested });
+    expect(rows.slice(0, 3)).toMatchObject([
+      { kind: 'done', warmup: true, index: 0 },
+      { kind: 'planned', warmup: true, index: 1, suggestion: { weightKg: 45 } },
+      { kind: 'planned', index: 0, suggestion: { weightKg: 62.5 } },
+    ]);
+    expect(rows[2]?.warmup).toBeUndefined();
+  });
+
+  it('does not count warm-ups as work', () => {
+    expect(progressOf([set(6, 30, true)], 4)).toEqual({ logged: 0, planned: 4, done: false });
+  });
+
+  it('marks an exercise done when the planned sets are logged', () => {
+    const sets = Array.from({ length: 4 }, () => set(8, 60));
+    expect(progressOf(sets, plannedSets('strength', { ...target, sets: 4 }, [], 0))).toEqual({ logged: 4, planned: 4, done: true });
+  });
+
+  it('is never done without a plan or last time', () => {
+    expect(progressOf([set(8, 60)], plannedSets('strength', null, [], 3))).toMatchObject({ planned: 0, done: false });
+    expect(plannedSets('timed', null, [], 3)).toBe(3);
+  });
+
+  it('counts all sets of the session', () => {
+    expect(
+      sessionProgress([
+        { logged: 4, planned: 4, done: true },
+        { logged: 0, planned: 12, done: false },
+      ]),
+    ).toEqual({ logged: 4, planned: 16 });
+  });
+
+  it('ignores warm-ups in last time', () => {
+    const row = (position: number, reps: number, weightKg: number, warmup: boolean) => ({ ...set(reps, weightKg, warmup), exerciseId: 'b', sessionId: 's1', startedAt: '2026-11-01T10:00:00Z', position });
+    const rows = [row(0, 8, 30, true), row(1, 8, 45, true), row(2, 8, 60, false)];
+    expect(lastTime('b', rows)?.sets).toEqual([{ reps: 8, weightKg: 60, distance: null, durationSeconds: null }]);
   });
 });

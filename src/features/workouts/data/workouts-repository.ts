@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { createFields, deleteFields, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
-import { exercises, goals, habits, projects, workouts } from '../../../core/db/schema.ts';
+import { exercises, goals, habits, projects, workouts, type PlanEntry } from '../../../core/db/schema.ts';
 import { validateWorkout, type WorkoutErrors } from '../domain/workouts.ts';
 import type { Exercise } from './exercises-repository.ts';
 
@@ -9,6 +9,10 @@ export interface WorkoutInput {
   name: string;
   /** The exercises in the workout's order. */
   exerciseIds: string[];
+  /** Plan entries by exercise id; those of other exercises are dropped. */
+  plan?: Record<string, PlanEntry>;
+  /** Training days, 1 = Monday ... 7 = Sunday. */
+  days?: number[];
   projectId: string | null;
   goalId: string | null;
   habitId: string | null;
@@ -21,13 +25,33 @@ export interface WorkoutView {
   id: string;
   name: string;
   exercises: Exercise[];
+  /** The plan entries of `exercises`, by exercise id. */
+  plan: Record<string, PlanEntry>;
+  /** Training days in week order. */
+  days: number[];
   projectId: string | null;
   goalId: string | null;
   habitId: string | null;
 }
 
+/** The plan entries of the listed exercises that say something; the last exercise links with none. */
+function planOf(ids: string[], plan: Record<string, PlanEntry> | null | undefined): Record<string, PlanEntry> {
+  return Object.fromEntries(
+    ids.flatMap((id, index) => {
+      const entry = plan?.[id];
+      if (!entry) return [];
+      const supersetNext = entry.supersetNext && index < ids.length - 1;
+      return entry.target || supersetNext ? [[id, { target: entry.target, supersetNext }]] : [];
+    }),
+  );
+}
+
 function valuesOf(input: WorkoutInput) {
+  const plan = planOf(input.exerciseIds, input.plan);
+  const days = [...new Set(input.days ?? [])].sort((a, b) => a - b);
   return {
+    plan: Object.keys(plan).length > 0 ? plan : null,
+    days: days.length > 0 ? days : null,
     name: input.name.trim(),
     exerciseIds: input.exerciseIds,
     projectId: input.projectId,
@@ -54,10 +78,16 @@ async function existingIds(db: Db): Promise<{ projects: Set<string>; goals: Set<
 type Row = typeof workouts.$inferSelect;
 
 function viewOf(row: Row, known: Awaited<ReturnType<typeof existingIds>>): WorkoutView {
+  const list = row.exerciseIds.flatMap((id) => known.exercises.get(id) ?? []);
   return {
     id: row.id,
     name: row.name,
-    exercises: row.exerciseIds.flatMap((id) => known.exercises.get(id) ?? []),
+    exercises: list,
+    plan: planOf(
+      list.map((e) => e.id),
+      row.plan,
+    ),
+    days: row.days ?? [],
     projectId: row.projectId && known.projects.has(row.projectId) ? row.projectId : null,
     goalId: row.goalId && known.goals.has(row.goalId) ? row.goalId : null,
     habitId: row.habitId && known.habits.has(row.habitId) ? row.habitId : null,

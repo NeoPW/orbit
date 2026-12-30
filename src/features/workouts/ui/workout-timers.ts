@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { NO_TIMERS, withoutExercise, withoutSession, type RestTimer, type RunTimer, type WorkoutTimers } from '../domain/timers.ts';
+import { NO_TIMERS, restAfterAction, restLength, withoutExercise, withoutSession, type RestTimer, type RunTimer, type WorkoutTimers } from '../domain/timers.ts';
 
 // The device's workout timers (see openspec workouts, "Timers kept on the device"): kept in memory and in
 // localStorage so a reload keeps them, never synced. Listeners are told about every change.
@@ -46,6 +46,31 @@ export function setRest(rest: RestTimer | null): void {
 
 export function setRun(run: RunTimer | null): void {
   set({ ...timers, run });
+}
+
+/** A tap on the ongoing workout notification: +15 s or Skip, with the countdown it showed (as JSON). */
+export interface RestAction {
+  action: 'more' | 'skip';
+  timer: string;
+}
+
+/**
+ * Applies the notification's taps, in order, to the rest countdown. Returns the rest times that +15 s changed, to be
+ * kept for their exercises as in the app.
+ */
+export function applyRestActions(actions: readonly RestAction[], now: number): { exerciseId: string; seconds: number }[] {
+  const longer = new Map<string, number>();
+  for (const { action, timer } of actions) {
+    const before = JSON.parse(timer) as RestTimer;
+    const next = restAfterAction(timers.rest, action, before, now);
+    // A countdown that already ran out still changes the exercise's rest time by this tap.
+    if (action === 'more') {
+      const seconds = (longer.get(before.exerciseId) ?? restLength(before)) + 15;
+      longer.set(before.exerciseId, seconds);
+    }
+    if (next !== timers.rest) setRest(next);
+  }
+  return [...longer].map(([exerciseId, seconds]) => ({ exerciseId, seconds }));
 }
 
 /** Stops the timers of a finished, discarded or deleted session. */

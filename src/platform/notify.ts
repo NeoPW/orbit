@@ -1,4 +1,4 @@
-import { invoke } from '@tauri-apps/api/core';
+import { addPluginListener, invoke } from '@tauri-apps/api/core';
 import { platform } from './platform.ts';
 
 export interface DesktopNotification {
@@ -48,6 +48,8 @@ export interface AndroidReminder {
   route: string;
   /** Null shows it without asking (the end of a focus session). */
   check: ReminderCheck | null;
+  /** The notification channel; the reminders channel without one. */
+  channel?: 'workout';
 }
 
 export interface ReminderServer {
@@ -135,6 +137,58 @@ export async function notificationsAllowed(): Promise<boolean> {
 export async function requestNotificationPermission(): Promise<boolean> {
   if (platform !== 'android') return true;
   return (await reminders<{ granted: boolean }>('request_permission')).granted;
+}
+
+export interface WorkoutNotification {
+  /** The session's name. */
+  title: string;
+  /** Epoch milliseconds. */
+  startedAt: number;
+  /** App path opened by a tap. */
+  route: string;
+  /** The running rest countdown: its end, what comes next, its alert's id and the countdown itself, handed back with an action. */
+  rest: { endsAt: number; next: string; reminderId: number; timer: string } | null;
+}
+
+/** A tap on +15 s or Skip of the workout notification, with the countdown it showed. */
+export interface WorkoutAction {
+  action: 'more' | 'skip';
+  timer: string;
+}
+
+/** Shows or updates the ongoing workout notification on the phone. Does nothing elsewhere. */
+export async function showWorkoutNotification(notification: WorkoutNotification): Promise<void> {
+  if (platform !== 'android') return;
+  await reminders('show_workout', notification);
+}
+
+export async function clearWorkoutNotification(): Promise<void> {
+  if (platform !== 'android') return;
+  await reminders('clear_workout');
+}
+
+/** The workout notification's taps since the last call, in order; none elsewhere. */
+export async function takeWorkoutActions(): Promise<WorkoutAction[]> {
+  if (platform !== 'android') return [];
+  return (await reminders<{ actions: WorkoutAction[] }>('take_workout_actions')).actions;
+}
+
+/** Calls `handler` when a workout notification action waits to be taken. Returns the unsubscribe function. */
+export function onWorkoutAction(handler: () => void): () => void {
+  if (platform !== 'android') return () => {};
+  let active = true;
+  let stop: (() => void) | undefined;
+  void addPluginListener('reminders', 'workoutAction', handler)
+    .then((listener) => {
+      const unregister = () => void listener.unregister().catch(() => {});
+      if (active) stop = unregister;
+      else unregister();
+    })
+    .catch(() => {});
+  return () => {
+    active = false;
+    stop?.();
+  };
 }
 
 /** The listener that gets a tapped route: the latest one (React mounts effects twice in development). */

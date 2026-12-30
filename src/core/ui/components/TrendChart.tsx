@@ -1,13 +1,13 @@
-import { Section } from '../../../core/ui/components/Section.tsx';
-import styles from './StatsScreen.module.css';
+import { Section } from './Section.tsx';
+import styles from './TrendChart.module.css';
 
 export interface ChartPoint {
-  /** Axis label of the week or month. */
+  /** Axis label of the point, such as its week, month or date. */
   label: string;
   /** Null: no point, and the line breaks there. */
   value: number | null;
-  /** The current, unfinished week or month. */
-  soFar: boolean;
+  /** An unfinished period, such as the current week or month. */
+  soFar?: boolean;
   /** Hover text. */
   title: string;
 }
@@ -33,7 +33,7 @@ function segments(points: { x: number; y: number | null }[]): { x: number; y: nu
   return runs;
 }
 
-/** A small line chart over weeks or months: gaps break the line, the current week or month is marked "so far". */
+/** A small line chart over points in order: gaps break the line, an unfinished period is marked "so far". */
 export function TrendChart({
   title,
   points,

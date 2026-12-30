@@ -6,12 +6,33 @@ export interface ExerciseErrors {
   hold?: string;
   rounds?: string;
   switchTime?: string;
+  bar?: string;
 }
 
 /** Rest after a set when the exercise has none stored, and the range a stored rest is kept in (seconds). */
 export const DEFAULT_REST_SECONDS = 90;
 export const MIN_REST_SECONDS = 15;
 export const MAX_REST_SECONDS = 600;
+
+/** A barbell's weight in kg: until changed, and the range it must be in. */
+export const DEFAULT_BAR_KG = 20;
+export const MIN_BAR_KG = 5;
+export const MAX_BAR_KG = 50;
+
+const BAR_ERROR = `Enter a bar weight from ${MIN_BAR_KG} to ${MAX_BAR_KG} kg`;
+
+/** The bar weight as typed, empty for the default; a comma counts as the decimal point. */
+export function parseBar(text: string): { ok: true; barKg: number } | { ok: false; error: string } {
+  const clean = text.trim().replace(',', '.');
+  if (clean === '') return { ok: true, barKg: DEFAULT_BAR_KG };
+  const barKg = /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : NaN;
+  return barKg >= MIN_BAR_KG && barKg <= MAX_BAR_KG ? { ok: true, barKg } : { ok: false, error: BAR_ERROR };
+}
+
+/** The error of a barbell's weight, if any. */
+export function validateBar(barKg: number): ExerciseErrors {
+  return barKg >= MIN_BAR_KG && barKg <= MAX_BAR_KG ? {} : { bar: BAR_ERROR };
+}
 
 /** A timed exercise's run: hold time, rounds and switch time between holds. */
 export interface Timing {

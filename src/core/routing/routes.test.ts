@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePath, pathOf, sectionOf, type Route } from './routes.ts';
+import { isPhoneOnly, parsePath, pathOf, sectionOf, type Route } from './routes.ts';
 
 describe('parsePath', () => {
   it('opens a destination at its own path without redirect', () => {
@@ -34,6 +34,9 @@ const DETAIL_ROUTES: Route[] = [
   { name: 'project', id: 'p-1' },
   { name: 'task', id: 't-1' },
   { name: 'workout-session', id: 's-1' },
+  { name: 'workout-exercise', id: 's-1', entry: 'e-1' },
+  { name: 'workout-summary', id: 's-1' },
+  { name: 'exercise-history', id: 'x-1' },
   { name: 'review-history', id: 'r-1' },
   { name: 'review-flow' },
   { name: 'review-flow', step: 'goals' },
@@ -41,6 +44,23 @@ const DETAIL_ROUTES: Route[] = [
   { name: 'stats', period: '2026-Q3' },
   { name: 'focus' },
 ];
+
+describe('workout paths', () => {
+  it('uses the session address for the focus view and the summary', () => {
+    expect(pathOf({ name: 'workout-exercise', id: 's-1', entry: 'e-1' })).toBe('/workouts/sessions/s-1/e-1');
+    expect(pathOf({ name: 'workout-summary', id: 's-1' })).toBe('/workouts/sessions/s-1/summary');
+    expect(pathOf({ name: 'exercise-history', id: 'x-1' })).toBe('/workouts/exercises/x-1');
+    expect(parsePath('/workouts/sessions/s-1/e-1/more').route).toEqual({ name: 'home' });
+    expect(parsePath('/workouts/exercises/x-1/more').route).toEqual({ name: 'home' });
+  });
+
+  it('has them only in the phone layout, so a wide window shows Home', () => {
+    expect(isPhoneOnly({ name: 'exercise-history', id: 'x-1' })).toBe(true);
+    expect(isPhoneOnly({ name: 'workout-summary', id: 's-1' })).toBe(true);
+    expect(isPhoneOnly({ name: 'workout-exercise', id: 's-1', entry: 'e-1' })).toBe(true);
+    expect(isPhoneOnly({ name: 'plan' })).toBe(false);
+  });
+});
 
 describe('detail paths', () => {
   it('uses /goals/<id>, /projects/<id>, /tasks/<id> and the review and focus paths', () => {

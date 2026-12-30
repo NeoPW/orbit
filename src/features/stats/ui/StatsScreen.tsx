@@ -24,7 +24,7 @@ import { GoalsPanel } from './GoalsPanel.tsx';
 import { HabitsPanel } from './HabitsPanel.tsx';
 import { TasksPanel } from './TasksPanel.tsx';
 import { TimePanels } from './TimePanels.tsx';
-import { TrendChart, type ChartPoint } from './TrendChart.tsx';
+import { TrendChart, type ChartPoint } from '../../../core/ui/components/TrendChart.tsx';
 import { usePeriodStats } from './usePeriodStats.ts';
 import { useStatsDetail } from './useStatsDetail.ts';
 import { HeatmapPanel, WorkCalendarPanel } from './WorkPanels.tsx';

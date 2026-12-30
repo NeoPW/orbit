@@ -1,0 +1,47 @@
+.chart {
+  width: 100%;
+  height: auto;
+}
+
+.axis {
+  stroke: var(--color-border);
+}
+
+.grid {
+  stroke: var(--color-border);
+  stroke-dasharray: 3 4;
+  opacity: 0.6;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.dot {
+  fill: var(--color-primary);
+}
+
+.dotSoFar {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+}
+
+.label {
+  font-size: 11px;
+  fill: var(--color-text-muted);
+}
+
+.labelFaint {
+  font-size: 10px;
+  fill: var(--color-text-faint);
+}
+
+.chartEmpty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-faint);
+}

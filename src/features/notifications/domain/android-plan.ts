@@ -26,6 +26,8 @@ export interface PhoneReminder {
   route: string;
   /** Asked of the server before showing; null shows it without asking (the end of a focus session). */
   check: ReminderTarget | null;
+  /** The workout timers alert on their own channel, with sound and vibration; others on the reminders channel. */
+  channel?: 'workout';
 }
 
 /** The planned reminders as the phone schedules them: without the weekly review (not on the phone). */
@@ -47,9 +49,13 @@ export function ongoingText(session: { title: string; startedAt: string; pausedA
   return { title: session.title, body: `Running since ${pad(start.getHours())}:${pad(start.getMinutes())}` };
 }
 
+/** The rest alert's id, also what the ongoing workout notification's actions change. */
+export const REST_REMINDER_ID = reminderId('timer:rest');
+
 /** The device's workout timers as the plan needs them (see workouts, domain/timers.ts). */
 export interface TimerInput {
-  rest: { sessionId: string; endsAt: number } | null;
+  /** `next` is the session exercise the rest alert opens; `title` and `body` say what comes next. */
+  rest: { sessionId: string; endsAt: number; next?: string | null; title?: string; body?: string } | null;
   run: { sessionId: string; name: string; rounds: number } | null;
   /** The run's phase changes still to come. */
   changes: { at: number; to: 'hold' | 'switch' | 'done'; round: number }[];
@@ -62,8 +68,9 @@ export interface TimerInput {
 export function timerReminders(timers: TimerInput, now: number): PhoneReminder[] {
   const list: PhoneReminder[] = [];
   if (timers.rest && timers.rest.endsAt > now) {
-    const route = `/workouts/sessions/${timers.rest.sessionId}`;
-    list.push({ id: reminderId('timer:rest'), at: timers.rest.endsAt, title: 'Rest over', body: 'Time for the next set', route, check: null });
+    const { sessionId, endsAt, next, title = 'Rest over', body = 'Time for the next set' } = timers.rest;
+    const route = `/workouts/sessions/${sessionId}${next ? `/${next}` : ''}`;
+    list.push({ id: REST_REMINDER_ID, at: endsAt, title, body, route, check: null, channel: 'workout' });
   }
   if (timers.run) {
     const { sessionId, name, rounds } = timers.run;
@@ -76,8 +83,32 @@ export function timerReminders(timers: TimerInput, now: number): PhoneReminder[]
         body: change.to === 'done' ? `${rounds} rounds` : `Round ${change.round} of ${rounds}`,
         route: `/workouts/sessions/${sessionId}`,
         check: null,
+        channel: 'workout',
       });
     }
   }
   return list;
+}
+
+/**
+ * The ongoing workout notification of the running session (see notifications, "Ongoing workout notification"): its
+ * name and start, and while a rest of this session counts down what comes next.
+ */
+export function workoutNotification(
+  session: { id: string; name: string; startedAt: string },
+  rest: { sessionId: string; endsAt: number; nextName?: string } | null,
+  now: number,
+) {
+  const resting = rest && rest.sessionId === session.id && rest.endsAt > now ? rest : null;
+  return {
+    title: session.name,
+    startedAt: new Date(session.startedAt).getTime(),
+    route: `/workouts/sessions/${session.id}`,
+    rest: resting && {
+      endsAt: resting.endsAt,
+      next: resting.nextName ? `${resting.nextName} next` : 'Rest',
+      reminderId: REST_REMINDER_ID,
+      timer: JSON.stringify(resting),
+    },
+  };
 }

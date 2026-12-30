@@ -1,4 +1,4 @@
-import { EllipsisVertical, Flag, Trash2 } from 'lucide-react';
+import { EllipsisVertical, Flag, List, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
@@ -19,7 +19,7 @@ function LiveClock({ startedAt }: { startedAt: string }) {
   const now = useNow(1000);
   const seconds = Math.max(0, Math.floor((now.getTime() - new Date(startedAt).getTime()) / 1000));
   return (
-    <span className={styles.clock} aria-label={`Running for ${formatSetDuration(seconds)}`}>
+    <span aria-label={`Running for ${formatSetDuration(seconds)}`}>
       {formatSetDuration(seconds)}
     </span>
   );
@@ -45,6 +45,10 @@ function RenameSheet({ session, onClose }: { session: WorkoutSession; onClose: (
 
 export interface SessionHeaderProps {
   session: WorkoutSession;
+  /** Logged against planned work sets; the count is left out without any planned. */
+  progress: { logged: number; planned: number };
+  /** In the focus view: back to the exercise list. */
+  onList?: () => void;
   onFinish: () => void;
   onDiscard: () => void;
   onDelete: () => void;
@@ -55,14 +59,18 @@ export interface SessionHeaderProps {
  * The session's header, kept at the top while scrolling: its name (tap to rename) and, while it runs, the live time,
  * Finish and Discard in the menu; a finished session shows its date, Done and Delete in the menu.
  */
-export function SessionHeader({ session, onFinish, onDiscard, onDelete, onDone }: SessionHeaderProps) {
+export function SessionHeader({ session, progress, onList, onFinish, onDiscard, onDelete, onDone }: SessionHeaderProps) {
   const [renaming, setRenaming] = useState(false);
   const running = session.endedAt === null;
   return (
     <header className={styles.header}>
+      {onList && <IconButton label="All exercises" tooltip="none" icon={<List />} className={styles.touch} onClick={onList} />}
       <button type="button" className={styles.headerName} onClick={() => setRenaming(true)} aria-label={`Rename ${session.name}`}>
         <span className={styles.headerTitle}>{session.name}</span>
-        {running ? <LiveClock startedAt={session.startedAt} /> : <span className={styles.clock}>{formatDate(localToday(new Date(session.startedAt)))}</span>}
+        <span className={styles.clock}>
+          {running ? <LiveClock startedAt={session.startedAt} /> : formatDate(localToday(new Date(session.startedAt)))}
+          {progress.planned > 0 && ` · ${progress.logged} of ${progress.planned} sets`}
+        </span>
       </button>
       {running ? (
         <Button variant="primary" icon={<Flag />} onClick={onFinish} className={styles.touch}>

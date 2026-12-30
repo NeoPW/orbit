@@ -9,15 +9,38 @@ export interface RestTimer {
   exerciseId: string;
   startedAt: number;
   endsAt: number;
+  /** What comes after the rest, for the alert: the session exercise (null when nothing is left) and its texts. */
+  next?: string | null;
+  title?: string;
+  body?: string;
+  /** The next exercise's name, for the ongoing workout notification. */
+  nextName?: string;
 }
 
-export function startRest(sessionId: string, exerciseId: string, seconds: number, now: number): RestTimer {
-  return { sessionId, exerciseId, startedAt: now, endsAt: now + seconds * 1000 };
+export function startRest(
+  sessionId: string,
+  exerciseId: string,
+  seconds: number,
+  now: number,
+  alert?: Pick<RestTimer, 'next' | 'title' | 'body' | 'nextName'>,
+): RestTimer {
+  return { sessionId, exerciseId, startedAt: now, endsAt: now + seconds * 1000, ...alert };
 }
 
 /** The countdown moved by `deltaSeconds` (−15 or +15), never ending before it started. */
 export function adjustRest(timer: RestTimer, deltaSeconds: number): RestTimer {
   return { ...timer, endsAt: Math.max(timer.startedAt, timer.endsAt + deltaSeconds * 1000) };
+}
+
+/**
+ * The countdown after +15 s ("more") or Skip was tapped on the ongoing workout notification, `before` being the
+ * countdown the notification showed. The app may have closed it meanwhile; another, newer one is left alone.
+ */
+export function restAfterAction(current: RestTimer | null, action: 'more' | 'skip', before: RestTimer, now: number): RestTimer | null {
+  if (current && current.startedAt !== before.startedAt) return current;
+  if (action === 'skip') return null;
+  const next = adjustRest(current ?? before, 15);
+  return next.endsAt > now ? next : null;
 }
 
 /** The countdown's whole length in seconds: what becomes the exercise's rest time after a change. */

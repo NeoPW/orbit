@@ -13,6 +13,8 @@ data class StoredReminder(
   val route: String,
   /** `{ kind, id, date? }` for the server check; null shows without asking (the end of a focus session). */
   val check: JSONObject?,
+  /** "workout" for the workout timers' alerts; null for the reminders channel. */
+  val channel: String? = null,
 )
 
 data class ServerSettings(val url: String, val token: String, val schemaVersion: Int)
@@ -34,7 +36,8 @@ object ReminderStore {
           .put("title", r.title)
           .put("body", r.body)
           .put("route", r.route)
-          .put("check", r.check ?: JSONObject.NULL),
+          .put("check", r.check ?: JSONObject.NULL)
+          .put("channel", r.channel ?: JSONObject.NULL),
       )
     }
     val serverJson = server?.let { JSONObject().put("url", it.url).put("token", it.token).put("schemaVersion", it.schemaVersion) }
@@ -53,6 +56,7 @@ object ReminderStore {
         body = o.getString("body"),
         route = o.getString("route"),
         check = o.optJSONObject("check"),
+        channel = if (o.isNull("channel")) null else o.getString("channel"),
       )
     }
   }

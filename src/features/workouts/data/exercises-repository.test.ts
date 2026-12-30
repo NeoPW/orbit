@@ -57,6 +57,33 @@ describe('exercises repository', () => {
     expect(rows.find((w) => w.id === 'w2')?.exerciseIds).toEqual(['x']);
   });
 
+  it('stores a barbell with a 20 kg bar by default', async () => {
+    const { db } = await openTestDatabase();
+    await ok(createExercise(db, clock, { name: 'Bench press', kind: 'strength', distanceUnit: null, equipment: 'barbell' }));
+    expect((await listExercises(db))[0]).toMatchObject({ equipment: 'barbell', barKg: 20 });
+    expect(await createExercise(db, clock, { name: 'Squat', kind: 'strength', distanceUnit: null, equipment: 'barbell', barKg: 60 })).toMatchObject({
+      ok: false,
+      errors: { bar: expect.any(String) },
+    });
+  });
+
+  it('stores dumbbells without a bar, also once the exercise has sets', async () => {
+    const { db } = await openTestDatabase();
+    const id = await ok(createExercise(db, clock, { name: 'Incline press', kind: 'strength', distanceUnit: null }));
+    const session = await startSession(db, clock, null);
+    await addSessionExercise(db, clock, session, id);
+    const entry = (await getSession(db, session))!.exercises[0]!;
+    await logSet(db, clock, entry.id, { reps: '8', weight: '22.5', distance: '', duration: '' });
+    await updateExercise(db, clock, id, { name: 'Incline press', kind: 'strength', distanceUnit: null, equipment: 'dumbbell', barKg: 20 });
+    expect((await listExercises(db))[0]).toMatchObject({ equipment: 'dumbbell', barKg: null });
+  });
+
+  it('stores no equipment for a bodyweight exercise', async () => {
+    const { db } = await openTestDatabase();
+    await ok(createExercise(db, clock, { name: 'Pull-ups', kind: 'bodyweight', distanceUnit: null, equipment: 'barbell', barKg: 20 }));
+    expect((await listExercises(db))[0]).toMatchObject({ equipment: null, barKg: null });
+  });
+
   it('keeps the type and unit once the exercise has sets', async () => {
     const { db } = await openTestDatabase();
     const run = await ok(createExercise(db, clock, { name: 'Run', kind: 'endurance', distanceUnit: 'km' }));

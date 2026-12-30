@@ -96,8 +96,13 @@ describe('pull', () => {
       hold_seconds: null,
       rounds: null,
       switch_seconds: null,
+      equipment: 'barbell',
+      bar_kg: 20,
     };
-    const workout: WireRow = { id: 'w1', ...base, name: 'Pool', exercise_ids: '["a","b"]', project_id: null, goal_id: null, habit_id: null };
+    const workout: WireRow = {
+      id: 'w1', ...base, name: 'Pool', exercise_ids: '["a","b"]', plan: '{"a":{"target":null,"supersetNext":true}}', days: '[1,4]',
+      project_id: null, goal_id: null, habit_id: null,
+    };
     await push(driver, { rows: { exercises: [swim], workouts: [workout] } });
     const { rows } = await pull(driver, 0);
     expect(rows.exercises).toEqual([swim]);
@@ -111,8 +116,8 @@ describe('pull', () => {
       id: 's1', ...base, workout_id: 'w1', name: 'Push day', started_at: '2026-11-10T17:05:00.000Z', ended_at: '2026-11-10T18:10:00.000Z',
       project_id: null, goal_id: null, habit_id: 'h1', log_entry_id: 'l1',
     };
-    const sessionExercise: WireRow = { id: 'se1', ...base, session_id: 's1', exercise_id: 'e1', position: 0 };
-    const set: WireRow = { id: 'x1', ...base, session_exercise_id: 'se1', position: 0, reps: 8, weight_kg: 62.5, distance: null, duration_seconds: null };
+    const sessionExercise: WireRow = { id: 'se1', ...base, session_id: 's1', exercise_id: 'e1', position: 0, plan: null };
+    const set: WireRow = { id: 'x1', ...base, session_exercise_id: 'se1', position: 0, reps: 8, weight_kg: 62.5, distance: null, duration_seconds: null, warmup: 1 };
     await push(driver, { rows: { workout_sessions: [session], session_exercises: [sessionExercise], session_sets: [set] } });
     const { rows } = await pull(driver, 0);
     expect(rows.workout_sessions).toEqual([session]);
