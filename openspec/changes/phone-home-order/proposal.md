@@ -17,6 +17,7 @@ Out of scope:
 
 ### Modified Capabilities
 - `mobile-layout`
+- `daily-notes`
 
 ## Impact
 

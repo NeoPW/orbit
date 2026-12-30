@@ -161,9 +161,93 @@
   font-weight: 700;
 }
 
-/* Phone: the field takes the whole width; lengths and Start go below it. */
+/* Phone: the field and Start share one line; a session's buttons share one row. */
 @media (max-width: 639px) {
+  .panel {
+    padding: var(--space-3);
+  }
+
+  .row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
   .choose {
+    flex: 1;
+    min-width: 0;
+  }
+
+  button.go {
+    flex-shrink: 0;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .running {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+  }
+
+  .what {
+    flex: 1;
+  }
+
+  .tags {
+    flex-wrap: wrap;
+  }
+
+  .readout [role='timer'] {
+    font-size: 32px;
+  }
+
+  .buttons,
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .buttons .actions {
+    flex: 1;
+  }
+
+  .buttons .actions > button {
+    flex: 1;
+  }
+
+  button.focusMode {
+    flex-shrink: 0;
+    border: 1px solid var(--color-border);
+    color: var(--color-text);
+  }
+
+  .pausedWhat {
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .pausedTitle {
+    max-width: 100%;
+  }
+
+  .paused .actions {
     flex-basis: 100%;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  button.go:active:not(:disabled) {
+    background: var(--color-pressed-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+/* A narrow window with a mouse keeps Start filled on hover. */
+@media (hover: hover) and (max-width: 639px) {
+  button.go:hover:not(:disabled) {
+    background: var(--color-primary-strong);
+    color: var(--color-on-primary);
   }
 }

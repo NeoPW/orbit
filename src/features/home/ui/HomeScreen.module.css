@@ -27,6 +27,21 @@
   }
 }
 
+/* Phone: tighter gaps and tiles, so To do starts on the first screen. */
+@media (max-width: 639px) {
+  .layout .main {
+    gap: 10px;
+  }
+
+  .layout .main > section > header {
+    padding: 10px var(--space-3) var(--space-2);
+  }
+
+  .layout .main > section > header + div {
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+}
+
 .tileTitle {
   margin: 0;
   font-size: 14px;

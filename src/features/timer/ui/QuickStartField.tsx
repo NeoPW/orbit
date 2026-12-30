@@ -29,13 +29,15 @@ export interface QuickStartFieldProps {
   /** Enter with no suggestion highlighted. */
   onSubmit: () => void;
   error?: string | null;
+  /** One line: the question is the placeholder instead of a visible label. */
+  compact?: boolean;
 }
 
 /**
  * A text field for "what are you working on": suggests open tasks, habits and then projects while typing,
  * and the active projects after a `#`.
  */
-export function QuickStartField({ value, onChange, tasks, projects, onPickTask, onPickProject, onSubmit, error }: QuickStartFieldProps) {
+export function QuickStartField({ value, onChange, tasks, projects, onPickTask, onPickProject, onSubmit, error, compact }: QuickStartFieldProps) {
   const parsed = parseQuickStart(value);
   const suggestions: Suggestion[] = parsed.hasHash
     ? (parsed.projectQuery === null ? projects.slice(0, 8) : matchProjects(parsed.projectQuery, projects)).map((p) => ({
@@ -62,6 +64,15 @@ export function QuickStartField({ value, onChange, tasks, projects, onPickTask, 
         })),
       ];
   return (
-    <SuggestionField label="What are you working on?" value={value} onChange={onChange} suggestions={suggestions} onSubmit={onSubmit} error={error} />
+    <SuggestionField
+      label="What are you working on?"
+      labelHidden={compact}
+      placeholder={compact ? 'What are you working on?' : undefined}
+      value={value}
+      onChange={onChange}
+      suggestions={suggestions}
+      onSubmit={onSubmit}
+      error={error}
+    />
   );
 }
