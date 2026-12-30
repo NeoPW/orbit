@@ -1,11 +1,11 @@
-import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { useContext, useRef, useState, type RefObject } from 'react';
 import { formatDate } from '../../dates/format.ts';
 import { parseDate } from '../../dates/parse.ts';
-import { addDays, useToday } from '../../dates/today.ts';
 import { useIsPhone } from '../useIsPhone.ts';
 import { BottomSheet } from './BottomSheet.tsx';
 import { IconButton } from './Button.tsx';
+import { Calendar } from './Calendar.tsx';
 import { FormContext } from './form-context.ts';
 import { ParsedTextField } from './ParsedTextField.tsx';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
@@ -21,84 +21,34 @@ export interface DateFieldProps {
   error?: string | null;
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-
-/** First day of the month of `date`, and the same month moved by `months`, as `yyyy-mm-01`. */
-function monthStart(date: string, months = 0): string {
-  const [y, m] = date.split('-').map(Number) as [number, number];
-  const index = y * 12 + (m - 1) + months;
-  return `${String(Math.floor(index / 12)).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}-01`;
-}
-
-/** The 6 weeks (Monday first) that show the month starting at `first`. */
-function monthGrid(first: string): string[] {
-  const [y, m] = first.split('-').map(Number) as [number, number];
-  const weekday = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // 0 = Monday
-  const start = addDays(first, -weekday);
-  return Array.from({ length: 42 }, (_, i) => addDays(start, i));
-}
-
-function Calendar({ value, onPick, onClose, anchor }: { value: string | null; onPick: (date: string) => void; onClose: () => void; anchor: RefObject<HTMLElement | null> }) {
-  const today = useToday();
-  const [shown, setShown] = useState(() => monthStart(value ?? today));
+function CalendarPopover({ value, onPick, onClose, anchor }: { value: string | null; onPick: (date: string) => void; onClose: () => void; anchor: RefObject<HTMLElement | null> }) {
   const popup = useRef<HTMLDivElement>(null);
   const isPhone = useIsPhone();
   usePopoverPlacement(!isPhone, anchor, popup);
   useOutsidePress(!isPhone, [popup, anchor], onClose);
-  const [year, month] = shown.split('-').map(Number) as [number, number];
 
-  const calendar = (
-    <div
+  if (isPhone) {
+    return (
+      <BottomSheet label="Calendar" onClose={onClose}>
+        <Calendar value={value} onPick={onPick} />
+      </BottomSheet>
+    );
+  }
+  return (
+    <Calendar
       ref={popup}
-      className={isPhone ? fieldStyles.calendarSheet : fieldStyles.calendar}
-      role={isPhone ? undefined : 'dialog'}
-      aria-label={isPhone ? undefined : 'Calendar'}
+      className={fieldStyles.calendar}
+      role="dialog"
+      aria-label="Calendar"
+      value={value}
+      onPick={onPick}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
         onClose();
       }}
-    >
-      <div className={fieldStyles.calendarHead}>
-        <IconButton label="Previous month" icon={<ChevronLeft />} tooltip="none" onClick={() => setShown(monthStart(shown, -1))} />
-        <span aria-live="polite">
-          {MONTHS[month - 1]} {year}
-        </span>
-        <IconButton label="Next month" icon={<ChevronRight />} tooltip="none" onClick={() => setShown(monthStart(shown, 1))} />
-      </div>
-      <div className={fieldStyles.grid}>
-        {WEEKDAYS.map((name) => (
-          <span key={name} className={fieldStyles.weekday} aria-hidden="true">
-            {name}
-          </span>
-        ))}
-        {monthGrid(shown).map((date) => {
-          const inMonth = date.slice(0, 7) === shown.slice(0, 7);
-          return (
-            <button
-              key={date}
-              type="button"
-              className={fieldStyles.day}
-              style={inMonth ? undefined : { opacity: 0.4 }}
-              data-today={date === today}
-              aria-pressed={date === value}
-              aria-label={formatDate(date)}
-              onClick={() => onPick(date)}
-            >
-              {Number(date.slice(8, 10))}
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-  if (!isPhone) return calendar;
-  return (
-    <BottomSheet label="Calendar" onClose={onClose}>
-      {calendar}
-    </BottomSheet>
+    />
   );
 }
 
@@ -122,7 +72,7 @@ export function DateField({ label, value, onChange, onValidity, error }: DateFie
           <span ref={anchor} className={fieldStyles.anchorButton}>
             <IconButton label="Pick from calendar" icon={<CalendarDays />} tooltip="none" onClick={() => setOpen(!open)} aria-expanded={open} />
             {open && (
-              <Calendar
+              <CalendarPopover
                 anchor={anchor}
                 value={value}
                 onClose={() => setOpen(false)}

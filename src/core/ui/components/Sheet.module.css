@@ -24,6 +24,11 @@
   height: 100%;
 }
 
+.panel:focus,
+.panel:focus-visible {
+  outline: none;
+}
+
 .grab {
   display: none;
 }
@@ -93,6 +98,10 @@
     flex: 0 0 auto;
     touch-action: none;
     user-select: none;
+  }
+
+  .bare {
+    min-height: 24px;
   }
 
   .grab {

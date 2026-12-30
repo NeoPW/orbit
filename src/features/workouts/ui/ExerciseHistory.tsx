@@ -2,6 +2,9 @@ import { Dumbbell, History, Pencil } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { localToday } from '../../../core/dates/deadline.ts';
 import { formatDate } from '../../../core/dates/format.ts';
+import { dayMonth } from '../../../core/dates/friendly.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
 import { itemColor } from '../../../core/ui/colors.ts';
@@ -18,7 +21,7 @@ import styles from './ExerciseHistory.module.css';
 import { ExerciseSheet, KIND_OPTIONS } from './ExerciseSheet.tsx';
 
 const toWorkouts = () => navigate({ name: 'workouts' });
-const dateOf = (instant: string) => formatDate(localToday(new Date(instant)));
+const dayOf = (instant: string) => localToday(new Date(instant));
 
 function Figure({ label, value }: { label: string; value: string | number }) {
   return (
@@ -33,12 +36,14 @@ function Figure({ label, value }: { label: string; value: string | number }) {
 function Trend({ data }: { data: ExerciseHistoryData }) {
   const metrics = METRICS[data.exercise.kind] ?? [];
   const [metric, setMetric] = useState<Metric>(metrics[0]?.value ?? 'best');
+  const isPhone = useIsPhone();
+  const format = useFormatDate();
   const label = metrics.find((m) => m.value === metric)?.label ?? '';
   const unit = metric === 'best' || metric === 'reps' ? 'reps' : 'kg';
   const points = trend(data.sessions, metric).map(({ session, value }) => ({
-    label: dateOf(session.startedAt).slice(0, 5),
+    label: isPhone ? dayMonth(dayOf(session.startedAt)) : formatDate(dayOf(session.startedAt)).slice(0, 5),
     value,
-    title: `${dateOf(session.startedAt)}: ${value} ${unit}`,
+    title: `${format(dayOf(session.startedAt))}: ${value} ${unit}`,
   }));
   return (
     <section className={styles.trend} aria-label="Trend">
@@ -51,6 +56,7 @@ function Trend({ data }: { data: ExerciseHistoryData }) {
 function Body({ data }: { data: ExerciseHistoryData }) {
   const { exercise, sessions, bests } = data;
   const { kind, distanceUnit } = exercise;
+  const formatDate = useFormatDate();
   const lead = figures(kind, sessions);
   if (lead.sessions === 0) return <EmptyState icon={History} text="No sets yet" />;
   return (
@@ -68,7 +74,7 @@ function Body({ data }: { data: ExerciseHistoryData }) {
           <li key={session.id}>
             <button type="button" onClick={() => navigate({ name: 'workout-summary', id: session.id })}>
               <span className={styles.when}>
-                <span>{dateOf(session.startedAt)}</span>
+                <span>{formatDate(dayOf(session.startedAt))}</span>
                 <span>{session.name}</span>
               </span>
               <span className={styles.sets}>{session.sets.map((s) => formatSet(kind, s, distanceUnit)).join(', ')}</span>

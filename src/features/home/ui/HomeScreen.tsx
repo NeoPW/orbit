@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
 import { useServices } from '../../../app/services.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDay } from '../../../core/dates/useFormatDate.ts';
 import { useToday } from '../../../core/dates/today.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
@@ -49,6 +49,7 @@ export function HomeScreen() {
   const { db } = useServices();
   const today = useToday();
   const isPhone = useIsPhone();
+  const formatDay = useFormatDay();
   const complete = useCompleteTask();
   const openTask = useOpenTask();
   const { start } = useStartFocus();
@@ -220,7 +221,7 @@ export function HomeScreen() {
   return (
     <>
       <PageHeader
-        title={`${weekday(today)} ${formatDate(today)}`}
+        title={`${weekday(today)} ${formatDay(today)}`}
         actions={
           isPhone ? (
             <IconButton label="New task" tooltip="none" icon={<Plus />} className={styles.quickAdd} onClick={() => setCreating(true)} />

@@ -32,8 +32,9 @@ export function formatWeek(weekStart: string): string {
 }
 
 /** "CW 45 · 02-11-2026 – 08-11-2026". */
-export function formatWeekFull(weekStart: string): string {
-  return `${formatWeek(weekStart)} · ${formatWeekRange(weekStart)}`;
+export function formatWeekFull(weekStart: string, formatDay?: (date: string) => string): string {
+  const range = formatDay ? `${formatDay(weekStart)} – ${formatDay(weekEnd(weekStart))}` : formatWeekRange(weekStart);
+  return `${formatWeek(weekStart)} · ${range}`;
 }
 
 /** "05-10-2026 – 11-10-2026". */

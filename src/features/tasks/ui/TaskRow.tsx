@@ -8,6 +8,7 @@ import { deadlineBadge } from '../../../core/dates/deadline.ts';
 import { useToday } from '../../../core/dates/today.ts';
 import { useSettings } from '../../settings/data/settings.ts';
 import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import type { CSSProperties } from 'react';
@@ -137,7 +138,8 @@ function CompactTags({
 }) {
   const today = useToday();
   const { settings } = useSettings();
-  const badge = task.dueDate ? deadlineBadge(task.dueDate, today, settings.leadDays) : null;
+  const formatDate = useFormatDate();
+  const badge = task.dueDate ? deadlineBadge(task.dueDate, today, settings.leadDays, formatDate) : null;
   const label = projectColor ? projectName : context;
   if (!label && !badge) return null;
   return (

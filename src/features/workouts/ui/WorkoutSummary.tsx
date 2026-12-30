@@ -1,7 +1,7 @@
 import { X } from 'lucide-react';
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { localToday } from '../../../core/dates/deadline.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { pathOf } from '../../../core/routing/routes.ts';
 import { useRoute } from '../../../core/routing/useRoute.ts';
@@ -38,6 +38,7 @@ export function WorkoutSummaryProvider({ children }: { children: ReactNode }) {
 
 function WorkoutSummary({ id, onClose }: { id: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const formatDate = useFormatDate();
   useBackLayer(true, onClose);
   // Wrapped, so that `undefined` means loading and `view: null` means the session is gone.
   const data = useLiveQuery(async (db) => ({ view: (await getSession(db, id)) ?? null }), [id]);

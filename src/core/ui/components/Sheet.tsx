@@ -22,6 +22,10 @@ export interface SheetProps {
   guard?: boolean;
   /** Changes the sheet cannot see itself (for example a reordered list); either counts. */
   dirty?: boolean;
+  /** Starts in the first field. Off where the on-screen keyboard would cover what the sheet asks. */
+  autoFocus?: boolean;
+  /** No header and no footer; the content brings its own buttons, and `title` only names the sheet. */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -29,7 +33,19 @@ export interface SheetProps {
  * A form in a side sheet, on the phone in a bottom sheet. Render it only while it is open: unmounting drops
  * the children's state, so closing without saving discards the changes.
  */
-export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', saveDisabled = false, guard, dirty = false, children }: SheetProps) {
+export function Sheet({
+  title,
+  onClose,
+  onSave,
+  onDelete,
+  saveLabel = 'Save',
+  saveDisabled = false,
+  guard,
+  dirty = false,
+  autoFocus = true,
+  bare = false,
+  children,
+}: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const isPhone = useIsPhone();
   const guarded = isPhone && (guard ?? onSave !== undefined);
@@ -55,8 +71,12 @@ export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', sa
     if (!dialog) return;
     dialog.showModal();
     // showModal() focuses the first focusable element (the close button); a form starts in its first field.
-    dialog.querySelector<HTMLElement>(`.${styles.body} :is(input, textarea, select)`)?.focus();
+    if (autoFocus) dialog.querySelector<HTMLElement>(`.${styles.body} :is(input, textarea, select)`)?.focus();
+    // Not the close button either: a focus ring would light up.
+    else dialog.querySelector<HTMLElement>('form')?.focus({ preventScroll: true });
     return () => dialog.close();
+    // Only on opening.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function submit(event: FormEvent) {
@@ -85,6 +105,7 @@ export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', sa
       >
         <form
           className={styles.panel}
+          tabIndex={autoFocus ? undefined : -1}
           onSubmit={submit}
           onChange={(event) => {
             const field = event.target as Element;
@@ -93,17 +114,19 @@ export function Sheet({ title, onClose, onSave, onDelete, saveLabel = 'Save', sa
           }}
           noValidate
         >
-          <div className={styles.top} {...(isPhone ? drag : {})}>
+          <div className={bare ? `${styles.top} ${styles.bare}` : styles.top} {...(isPhone ? drag : {})}>
             <div className={styles.grab} aria-hidden="true" />
-            <header className={styles.header}>
-              <h2>{title}</h2>
-              <IconButton label="Close" icon={<X />} tooltip="none" onClick={requestClose} />
-            </header>
+            {!bare && (
+              <header className={styles.header}>
+                <h2>{title}</h2>
+                <IconButton label="Close" icon={<X />} tooltip="none" onClick={requestClose} />
+              </header>
+            )}
           </div>
           <FormContext.Provider value={form}>
             <div className={styles.body}>{children}</div>
           </FormContext.Provider>
-          {(onDelete || onSave) && (
+          {!bare && (onDelete || onSave) && (
             <footer className={styles.footer}>
               {onDelete && (
                 <Button variant="danger" onClick={onDelete}>

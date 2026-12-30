@@ -1,7 +1,7 @@
 import { CalendarCheck, Dumbbell, ListChecks, Pencil, Repeat, Timer, Trash2, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { useServices } from '../../../app/services.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import type { LogSource } from '../../../core/db/schema.ts';
 import { IconButton } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
@@ -20,11 +20,11 @@ const SOURCES: Record<LogSource, { icon: LucideIcon; label: string }> = {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Local `dd-mm-yyyy` and `HH:mm` of an ISO instant. */
+/** Local `yyyy-mm-dd` and `HH:mm` of an ISO instant. */
 function when(occurredAt: string): { date: string; time: string } {
   const d = new Date(occurredAt);
   return {
-    date: formatDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`),
+    date: `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
     time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
   };
 }
@@ -41,6 +41,7 @@ export interface LogEntryListProps {
 export function LogEntryList({ entries, label = 'Log entries' }: LogEntryListProps) {
   const { db } = useServices();
   const [deleting, setDeleting] = useState<LogEntry | null>(null);
+  const formatDate = useFormatDate();
 
   return (
     <div role="list" aria-label={label}>
@@ -60,7 +61,7 @@ export function LogEntryList({ entries, label = 'Log entries' }: LogEntryListPro
               meta={
                 <>
                   <span className={styles.when}>
-                    <CalendarCheck aria-hidden="true" /> {date} {time}
+                    <CalendarCheck aria-hidden="true" /> {formatDate(date)} {time}
                   </span>
                   {entry.durationMinutes !== null && entry.note && <span>{formatDuration(entry.durationMinutes)}</span>}
                 </>

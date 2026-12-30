@@ -2,7 +2,7 @@ import { Dumbbell, History, ListChecks, Play, Plus } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useNow, useToday } from '../../../core/dates/today.ts';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
@@ -86,6 +86,7 @@ function RunningTile({ session }: { session: WorkoutSession }) {
 export function WorkoutsScreen() {
   const { db } = useServices();
   const today = useToday();
+  const formatDate = useFormatDate();
   const data = useLiveQuery((database) => loadScreen(database, today), [today]);
   const [workoutSheet, setWorkoutSheet] = useState<{ workout?: WorkoutView } | null>(null);
   const [exerciseSheet, setExerciseSheet] = useState(false);

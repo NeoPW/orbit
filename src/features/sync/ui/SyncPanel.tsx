@@ -10,6 +10,8 @@ import { SyncError } from '../data/api.ts';
 import { checkServer, disconnect, saveConnection } from '../data/connect.ts';
 import type { FailureReason } from '../data/types.ts';
 import { suggestedAddress } from '../domain/address.ts';
+import { midSentence } from '../../../core/dates/friendly.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { formatDateTime } from '../domain/format.ts';
 import styles from './SyncPanel.module.css';
 import { useSync } from './SyncRunner.tsx';
@@ -34,6 +36,7 @@ function connectError(error: unknown): string {
 export function SyncPanel() {
   const { driver } = useServices();
   const sync = useSync();
+  const formatDate = useFormatDate();
   const [address, setAddress] = useState(() => suggestedAddress(platform, window.location));
   const [token, setToken] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -125,10 +128,10 @@ export function SyncPanel() {
         </Chip>
         <span className={styles.url}>{state.url}</span>
       </div>
-      {state.lastSuccess && <p className={styles.muted}>Last synced {formatDateTime(state.lastSuccess)}</p>}
+      {state.lastSuccess && <p className={styles.muted}>Last synced {formatDateTime(state.lastSuccess, (date) => midSentence(formatDate(date)))}</p>}
       {state.lastFailure && (
         <p className={styles.failure}>
-          Last sync failed: {REASONS[state.lastFailure.reason]} ({formatDateTime(state.lastFailure.at)})
+          Last sync failed: {REASONS[state.lastFailure.reason]} ({formatDateTime(state.lastFailure.at, (date) => midSentence(formatDate(date)))})
         </p>
       )}
       <div className={styles.actions}>

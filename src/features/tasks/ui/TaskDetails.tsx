@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
@@ -31,6 +31,7 @@ export interface TaskDetailsProps {
 /** The content of a task, in the task page and in the task popup. */
 export function TaskDetails({ id, onDeleted, missing }: TaskDetailsProps) {
   const { db } = useServices();
+  const formatDate = useFormatDate();
   const messages = useMessages();
   const complete = useCompleteTask();
   const loaded = useLiveQuery(async (database) => (await getTask(database, id)) ?? null, [id]);
