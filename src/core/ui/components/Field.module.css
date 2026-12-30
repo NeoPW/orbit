@@ -133,9 +133,11 @@ input:focus-visible + .box {
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.segment:hover {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+@media (hover: hover) {
+  .segment:hover {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
 }
 
 .segment[aria-checked='true'],
@@ -188,8 +190,10 @@ input:focus-visible + .box {
   cursor: pointer;
 }
 
-.day:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .day:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .day[data-today='true'] {
@@ -213,5 +217,19 @@ input:focus-visible + .box {
 @media (max-width: 639px) {
   .segment {
     min-height: 44px;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .segment:active,
+  .day:active {
+    transition: none;
+    background: var(--color-pressed);
+  }
+
+  .toggle input:not(:disabled):active ~ *,
+  .toggle:active input:not(:disabled) ~ * {
+    filter: brightness(1.4);
   }
 }

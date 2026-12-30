@@ -37,8 +37,10 @@
   cursor: pointer;
 }
 
-.link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+  }
 }
 
 .track {
@@ -119,4 +121,11 @@
 .labelFaint {
   fill: var(--color-text-faint);
   font-size: 10px;
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .link:active {
+    opacity: 0.6;
+  }
 }

@@ -21,8 +21,10 @@
   cursor: pointer;
 }
 
-.choice:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .choice:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .none {
@@ -31,4 +33,12 @@
 
 .child {
   margin-left: var(--space-4);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .choice:active {
+    background: var(--color-pressed);
+    scale: 0.98;
+  }
 }

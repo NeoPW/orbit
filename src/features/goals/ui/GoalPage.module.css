@@ -52,8 +52,10 @@
   cursor: text;
 }
 
-.value:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .value:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .valueInput {
@@ -77,4 +79,11 @@
   padding: 0 var(--space-3);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .value:active {
+    background: var(--color-pressed);
+  }
 }

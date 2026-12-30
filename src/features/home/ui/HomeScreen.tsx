@@ -9,6 +9,7 @@ import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
 import { AnimatedList } from '../../../core/ui/components/AnimatedList.tsx';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
+import { tapFeedback } from '../../../core/ui/haptics.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
 import { ListRow } from '../../../core/ui/components/ListRow.tsx';
@@ -212,6 +213,7 @@ export function HomeScreen() {
   });
 
   function toggleHabit(habit: HabitItem) {
+    if (!habit.checked) tapFeedback();
     void (habit.checked ? uncheckHabit(db, clock, habit.id, today) : checkHabit(db, clock, habit.id, today));
   }
 

@@ -79,3 +79,10 @@
     opacity: 0;
   }
 }
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .row:active {
+    background: var(--color-pressed);
+  }
+}

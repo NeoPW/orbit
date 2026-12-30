@@ -32,8 +32,10 @@
   color: var(--color-on-primary);
 }
 
-.primary:hover:not(:disabled) {
-  background: var(--color-primary-strong);
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--color-primary-strong);
+  }
 }
 
 .secondary {
@@ -41,8 +43,10 @@
   border-color: var(--color-border);
 }
 
-.secondary:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
 }
 
 .ghost {
@@ -50,9 +54,11 @@
   color: var(--color-text-muted);
 }
 
-.ghost:hover:not(:disabled) {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+@media (hover: hover) {
+  .ghost:hover:not(:disabled) {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
 }
 
 .danger {
@@ -61,8 +67,10 @@
   color: var(--color-red);
 }
 
-.danger:hover:not(:disabled) {
-  background: var(--color-red-soft);
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    background: var(--color-red-soft);
+  }
 }
 
 .iconButton {
@@ -80,9 +88,11 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.iconButton:hover:not(:disabled) {
-  background: var(--color-surface-raised);
-  color: var(--color-text);
+@media (hover: hover) {
+  .iconButton:hover:not(:disabled) {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
 }
 
 .iconButton:disabled {
@@ -95,43 +105,45 @@
   height: 18px;
 }
 
-/* Tooltip from data-tooltip, on hover and keyboard focus. */
-.iconButton[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  z-index: 10;
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-hover);
-  color: var(--color-text);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--motion-fast) var(--ease-out);
-}
+/* Tooltip from data-tooltip, on hover and keyboard focus; none on touch devices, where a tap would leave it open. */
+@media (hover: hover) {
+  .iconButton[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    z-index: 10;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--ease-out);
+  }
 
-.iconButton[data-tooltip-side='below']::after {
-  top: calc(100% + 6px);
-  left: 50%;
-  translate: -50% 0;
-}
+  .iconButton[data-tooltip-side='below']::after {
+    top: calc(100% + 6px);
+    left: 50%;
+    translate: -50% 0;
+  }
 
-.iconButton[data-tooltip-side='right']::after {
-  top: 50%;
-  left: calc(100% + 8px);
-  translate: 0 -50%;
-}
+  .iconButton[data-tooltip-side='right']::after {
+    top: 50%;
+    left: calc(100% + 8px);
+    translate: 0 -50%;
+  }
 
-.iconButton[data-tooltip]:hover::after,
-.iconButton[data-tooltip]:focus-visible::after {
-  opacity: 1;
-  transition-delay: 300ms;
-}
+  .iconButton[data-tooltip]:hover::after,
+  .iconButton[data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transition-delay: 300ms;
+  }
 
-.iconButton[data-tooltip]:focus-visible::after {
-  transition-delay: 0ms;
+  .iconButton[data-tooltip]:focus-visible::after {
+    transition-delay: 0ms;
+  }
 }
 
 /* Touch targets on the phone: at least 44 px. */
@@ -143,5 +155,43 @@
   .iconButton {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .button {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      scale var(--motion-fast) var(--ease-out);
+  }
+
+  .iconButton {
+    transition:
+      background-color var(--motion-fast) var(--ease-out),
+      scale var(--motion-fast) var(--ease-out);
+  }
+
+  .primary:active:not(:disabled) {
+    background: var(--color-pressed-primary);
+    scale: 0.98;
+  }
+
+  .secondary:active:not(:disabled),
+  .ghost:active:not(:disabled) {
+    background: var(--color-pressed);
+    scale: 0.98;
+    color: var(--color-text);
+  }
+
+  .danger:active:not(:disabled) {
+    background: var(--color-red-soft);
+    scale: 0.98;
+  }
+
+  .iconButton:active:not(:disabled) {
+    background: var(--color-pressed);
+    scale: 0.98;
+    color: var(--color-text);
   }
 }

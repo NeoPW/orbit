@@ -48,8 +48,13 @@
   touch-action: manipulation;
 }
 
-.key:hover,
-.key:focus-visible {
+@media (hover: hover) {
+  .key:hover {
+    background: var(--color-surface-hover);
+  }
+}
+
+:where(html:not([data-input='touch'])) .key:focus-visible {
   background: var(--color-surface-hover);
 }
 

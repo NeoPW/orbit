@@ -93,3 +93,15 @@
   color: var(--color-text-faint);
   font-size: var(--text-xs);
 }
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .button:active {
+    transition: none;
+    background: var(--color-pressed);
+  }
+
+  .option:active:not([aria-disabled='true']) {
+    background: var(--color-pressed);
+  }
+}

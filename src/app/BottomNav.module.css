@@ -40,3 +40,11 @@
 .link[aria-current='page'] .icon {
   background: var(--color-primary-soft);
 }
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .link:active .icon {
+    transition: none;
+    background: var(--color-pressed);
+  }
+}

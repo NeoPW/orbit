@@ -72,8 +72,14 @@
   height: 14px;
 }
 
-.habitStart:hover,
-.habitStart:focus-visible {
+@media (hover: hover) {
+  .habitStart:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+:where(html:not([data-input='touch'])) .habitStart:focus-visible {
   background: var(--color-surface-hover);
   color: var(--color-text);
 }
@@ -93,8 +99,10 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.habit:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .habit:hover {
+    background: var(--color-surface-raised);
+  }
 }
 
 .habitBox {
@@ -181,8 +189,10 @@
   cursor: pointer;
 }
 
-.projectTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .projectTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .dot {
@@ -225,8 +235,10 @@
   cursor: pointer;
 }
 
-.stepOpen:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .stepOpen:hover {
+    text-decoration: underline;
+  }
 }
 
 /* "+N more" under a project card's tasks. */
@@ -241,9 +253,11 @@
   cursor: pointer;
 }
 
-.moreTasks:hover {
-  color: var(--color-text);
-  text-decoration: underline;
+@media (hover: hover) {
+  .moreTasks:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
 }
 
 /* Quick add next to the date on the phone. */
@@ -310,9 +324,11 @@
   cursor: pointer;
 }
 
-.moreToggle:hover {
-  color: var(--color-text);
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .moreToggle:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
 }
 
 .moreToggle svg {
@@ -324,4 +340,29 @@
 .moreToggleDrop {
   color: var(--color-text);
   box-shadow: 0 2px 0 var(--color-primary);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .habit:active {
+    background: var(--color-pressed);
+    scale: 0.98;
+  }
+
+  .habitStart:active,
+  .moreToggle:active {
+    background: var(--color-pressed);
+    color: var(--color-text);
+  }
+
+  .projectTitle:active,
+  .stepOpen:active,
+  .moreTasks:active {
+    opacity: 0.6;
+  }
+
+  button.quickAdd:active:not(:disabled) {
+    background: var(--color-pressed-primary);
+    color: var(--color-on-primary);
+  }
 }

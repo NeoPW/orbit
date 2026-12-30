@@ -55,7 +55,12 @@
   transition: opacity var(--motion-fast) var(--ease-out);
 }
 
-div:hover > div > .startOnHover,
+@media (hover: hover) {
+  div:hover > div > .startOnHover {
+    opacity: 1;
+  }
+}
+
 .startOnHover:focus-within {
   opacity: 1;
 }
@@ -133,13 +138,20 @@ div:hover > div > .startOnHover,
   height: 16px;
 }
 
-.sortable:hover .handle,
-.handle:focus-visible {
+@media (hover: hover) {
+  .sortable:hover .handle {
+    opacity: 1;
+  }
+}
+
+:where(html:not([data-input='touch'])) .handle:focus-visible {
   opacity: 1;
 }
 
-.handle:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .handle:hover {
+    color: var(--color-text);
+  }
 }
 
 .dragging {
@@ -161,4 +173,12 @@ div:hover > div > .startOnHover,
 
 .dropAfter {
   box-shadow: 0 2px 0 var(--color-primary);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .handle:active {
+    background: var(--color-pressed);
+    opacity: 1;
+  }
 }

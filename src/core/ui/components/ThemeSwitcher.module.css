@@ -58,3 +58,11 @@
   border-radius: 50%;
   background: var(--accent);
 }
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .option:active {
+    scale: 0.96;
+    filter: brightness(1.25);
+  }
+}

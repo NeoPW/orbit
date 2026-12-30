@@ -23,8 +23,10 @@
   cursor: pointer;
 }
 
-.row:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .row svg {
@@ -62,5 +64,12 @@
   .row .note,
   .row .figure:nth-of-type(2) {
     display: none;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .row:active {
+    background: var(--color-pressed);
   }
 }

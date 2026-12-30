@@ -8,8 +8,10 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.row:hover {
-  background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-raised));
+@media (hover: hover) {
+  .row:hover {
+    background: color-mix(in srgb, var(--color-primary) 6%, var(--color-surface-raised));
+  }
 }
 
 .muted {
@@ -58,4 +60,17 @@
   max-width: 100%;
   font-size: var(--text-sm);
   color: var(--color-text-muted);
+}
+
+/* Pressed (touch): the whole row lights up for its open button, not for the checkbox or a trailing button. */
+@media (hover: none) {
+  .row {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .row:has(.open:active) {
+    transition: none;
+    background: var(--color-pressed);
+  }
 }

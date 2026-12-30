@@ -257,8 +257,10 @@
   cursor: pointer;
 }
 
-.filterChip:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .filterChip:hover {
+    color: var(--color-text);
+  }
 }
 
 .filterChip[aria-pressed='true'] {
@@ -303,8 +305,10 @@
   cursor: pointer;
 }
 
-.areaTile:hover {
-  background: color-mix(in srgb, var(--pc) 8%, var(--color-surface));
+@media (hover: hover) {
+  .areaTile:hover {
+    background: color-mix(in srgb, var(--pc) 8%, var(--color-surface));
+  }
 }
 
 .areaDot {
@@ -364,5 +368,24 @@
 @media (max-width: 560px) {
   .projectGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .filterChip:active,
+  .areaTile:active {
+    transition: none;
+    background: var(--color-pressed);
+  }
+
+  .goalHead:active,
+  .measure:active,
+  .tileTitle:active {
+    opacity: 0.6;
+  }
+
+  .miniProject:active {
+    filter: brightness(1.35);
   }
 }

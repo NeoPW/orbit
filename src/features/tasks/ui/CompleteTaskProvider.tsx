@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
+import { successFeedback } from '../../../core/ui/haptics.ts';
 import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
 import {
   applyNextStepChoice,
@@ -40,6 +41,7 @@ export function CompleteTaskProvider({ children }: { children: ReactNode }) {
     async (task: CompletableTask, choice: NextStepChoice): Promise<boolean> => {
       const done = await completeTask(db, clock, task.id, choice);
       if (!done) return false;
+      successFeedback();
       messages.show({ text: 'Task completed', action: { label: 'Undo', run: () => void undoCompleteTask(db, clock, done) } });
       return true;
     },
