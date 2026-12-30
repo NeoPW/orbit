@@ -60,6 +60,6 @@
 ## 8. Verification
 
 - [x] 8.1 `npm run check` passes
-- [ ] 8.2 Desktop app (`npm run desktop`) and browser (`npm run dev`) in a wide window: the new workout addresses lead to Home and nothing else changed. Browser at 400 px: the complete flow (canvas "Complete flow", steps 1–13) end to end with a strength and a bodyweight exercise, including added weight and assistance
+- [x] 8.2 Desktop app (`npm run desktop`) and browser (`npm run dev`) in a wide window: the new workout addresses lead to Home and nothing else changed. Browser at 400 px: the complete flow (canvas "Complete flow", steps 1–13) end to end with a strength and a bodyweight exercise, including added weight and assistance
 - [x] 8.3 Android phone: the complete flow once at the gym pace (start → pick → log with the keypad → rest locked → back in → choose another → bodyweight with added weight → add exercise → finish → summary → history)
 - [x] 8.4 Sync with the local server (`npm run server:dev`): a workout plan, training days, an equipment setting, a warm-up set and a set with added weight reach the other client; the timers and drafts do not
