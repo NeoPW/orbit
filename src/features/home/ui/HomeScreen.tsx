@@ -34,6 +34,7 @@ import { FocusPanel } from '../../timer/ui/FocusPanel.tsx';
 import { useStartFocus } from '../../timer/ui/useStartFocus.ts';
 import { listActiveProjects, listDoneToday, listHabitsForToday, listMoreTodo, listTodo, type HabitItem } from '../data/home-queries.ts';
 import styles from './HomeScreen.module.css';
+import { PhoneHabits } from './PhoneHabits.tsx';
 import { areaColor } from '../../../core/ui/colors.ts';
 
 const clock = () => new Date();
@@ -260,6 +261,13 @@ export function HomeScreen() {
                 text="No habits due today"
                 // Plan is a desktop screen; the phone has no action to offer here.
                 action={isPhone ? undefined : <Button onClick={() => navigate({ name: 'plan' })}>Open Plan</Button>}
+              />
+            ) : isPhone ? (
+              <PhoneHabits
+                habits={habits}
+                highlightedId={highlightedHabit?.id}
+                onToggle={toggleHabit}
+                onStart={(habit) => void start({ habitId: habit.id })}
               />
             ) : (
               <div className={styles.habits}>
