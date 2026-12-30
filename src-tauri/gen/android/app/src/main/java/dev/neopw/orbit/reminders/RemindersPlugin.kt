@@ -137,7 +137,6 @@ class RemindersPlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
-  /** Vibrates for the workout timers. The WebView's navigator.vibrate does not reliably reach the motor, so the app vibrates natively. */
   /** Back on Home: the app goes to the background instead of closing, so it keeps what is in memory. */
   @Command
   fun minimize(invoke: Invoke) {
@@ -147,6 +146,7 @@ class RemindersPlugin(private val activity: Activity) : Plugin(activity) {
     }
   }
 
+  /** Vibrates for the workout timers. The WebView's navigator.vibrate does not reliably reach the motor, so the app vibrates natively. */
   @Command
   fun vibrate(invoke: Invoke) {
     val pattern = invoke.parseArgs(VibrateArgs::class.java).pattern.filter { it >= 0 }
