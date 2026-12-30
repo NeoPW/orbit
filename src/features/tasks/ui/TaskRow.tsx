@@ -18,6 +18,7 @@ import { useLongPressDrag } from './useLongPressDrag.ts';
 import { insertionIndex, useRowDrag, type DragOrigin } from './useRowDrag.ts';
 import { useOpenTask } from './TaskPopup.tsx';
 import { useCompleteTask } from './useCompleteTask.ts';
+import { SwipeRow } from './SwipeRow.tsx';
 
 export interface TaskRowProps {
   task: Task;
@@ -107,6 +108,8 @@ export function TaskRow({
       }
     />
   );
+  // On the phone the row can be swiped, inside its outline.
+  const content = isPhone ? <SwipeRow task={task}>{row}</SwipeRow> : row;
   return colored ? (
     <div
       ref={wrapper}
@@ -114,14 +117,14 @@ export function TaskRow({
       data-highlighted={highlighted || undefined}
       style={{ '--pc': projectColor } as CSSProperties}
     >
-      {row}
+      {content}
     </div>
   ) : compact ? (
     <div ref={wrapper} className={`${styles.outlined} ${styles.neutral}${mark}`} data-highlighted={highlighted || undefined}>
-      {row}
+      {content}
     </div>
   ) : (
-    row
+    content
   );
 }
 

@@ -1,0 +1,63 @@
+/* A swipeable task row (phone): the action sits behind the row's content, which slides off it. */
+
+.swipe {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  /* Vertical movement scrolls; horizontal movement is the row's. */
+  touch-action: pan-y;
+}
+
+.behind {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  visibility: hidden;
+  /* Stays until the row is back in place. */
+  transition: visibility 0s var(--motion-normal);
+}
+
+.behind svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shown {
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.done {
+  justify-content: flex-start;
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary);
+}
+
+.date {
+  justify-content: flex-end;
+  background: var(--color-amber-soft);
+  color: var(--color-amber);
+}
+
+/* Transparent at rest; opaque while it slides, so the action does not show through. */
+.content {
+  position: relative;
+  background: transparent;
+  transition:
+    translate var(--motion-normal) var(--ease-out),
+    background-color 0s var(--motion-normal);
+}
+
+.moving {
+  background: var(--color-surface);
+  transition-delay: 0s;
+}
+
+.held {
+  transition: none;
+}

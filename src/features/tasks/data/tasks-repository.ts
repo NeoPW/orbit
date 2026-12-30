@@ -153,6 +153,14 @@ export async function updateTask(db: Db, clock: Clock, id: string, input: TaskIn
     .where(eq(tasks.id, id));
 }
 
+/** Changes only a task's due date (`yyyy-mm-dd`, or null for none). */
+export async function setDueDate(db: Db, clock: Clock, id: string, dueDate: string | null): Promise<void> {
+  await db
+    .update(tasks)
+    .set({ ...updateFields(clock), dueDate })
+    .where(and(eq(tasks.id, id), notDeleted(tasks)));
+}
+
 type BatchWrites = Parameters<Db['batch']>[0];
 
 async function runBatch(db: Db, writes: unknown[]): Promise<void> {
