@@ -8,6 +8,7 @@ A task's project link opens the desktop project page on the phone (docs/SPEC.md 
 
 - On the phone a project opens as a simple screen: top bar, status, deadline, its open tasks with Add task, and its description; Edit in the ⋮ menu.
 - The goal is shown as text; the goal page stays a desktop screen.
+- A tapped project notification opens the project over Home.
 
 Out of scope:
 - The desktop layout (640 px and wider) and its keyboard use stay as they are.
@@ -18,6 +19,7 @@ Out of scope:
 ### Modified Capabilities
 - `project-detail`
 - `mobile-layout`
+- `notifications`
 
 ## Impact
 

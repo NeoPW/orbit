@@ -27,6 +27,9 @@ export function BottomNav({ current }: { current: Section | null }) {
     navigate(route);
   }
 
+  // A project opened on the phone belongs to Plan, which is not here: it was reached from Home.
+  const marked = current === 'plan' ? 'home' : current;
+
   return (
     <nav className={styles.nav} aria-label="Main">
       {ENTRIES.map((entry) => {
@@ -36,7 +39,7 @@ export function BottomNav({ current }: { current: Section | null }) {
             key={entry.section}
             href={pathOf(entry.route)}
             className={styles.link}
-            aria-current={entry.section === current ? 'page' : undefined}
+            aria-current={entry.section === marked ? 'page' : undefined}
             onClick={(event) => onClick(event, entry.route)}
           >
             <Icon className={styles.icon} aria-hidden="true" />

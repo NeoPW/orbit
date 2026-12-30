@@ -13,8 +13,11 @@ import type { ProjectSectionProps } from './ProjectPage.tsx';
 
 const clock = () => new Date();
 
-/** The project's open tasks once, next steps first (marked), with Add task. */
-export function ProjectTasksSection({ view }: ProjectSectionProps) {
+/**
+ * The project's open tasks once, next steps first (marked), with Add task. On the phone screen "Reset order" is in
+ * the top bar's menu and the rows do not repeat the project's name.
+ */
+export function ProjectTasksSection({ view, onPhone = false }: ProjectSectionProps & { onPhone?: boolean }) {
   const { project } = view;
   const { db } = useServices();
   const tasks = useLiveQuery((database) => listOpenTasksOfProject(database, project.id), [project.id]);
@@ -28,7 +31,7 @@ export function ProjectTasksSection({ view }: ProjectSectionProps) {
       count={tasks?.length}
       actions={
         <>
-          {tasks && hasManualOrder(tasks) && (
+          {!onPhone && tasks && hasManualOrder(tasks) && (
             <Button variant="ghost" icon={<RotateCcw />} onClick={() => void resetTaskOrder(db, clock, project.id)}>
               Reset order
             </Button>
@@ -55,10 +58,7 @@ export function ProjectTasksSection({ view }: ProjectSectionProps) {
           tasks={tasks}
           label="Open tasks"
           onMove={(taskId, toIndex) => void moveTask(db, clock, taskId, toIndex)}
-          rowProps={() => ({
-            projectColor: view.color,
-            projectName: project.title,
-          })}
+          rowProps={() => (onPhone ? {} : { projectColor: view.color, projectName: project.title })}
         />
       )}
       {adding && <TaskSheet projectId={project.id} onClose={() => setAdding(false)} />}
