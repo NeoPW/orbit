@@ -7,4 +7,5 @@
 - [x] 5 `src/core/ui/haptics.ts`: `tapFeedback()`, `successFeedback()`, `longPressFeedback()` over `vibrate` (Android only, never throws); used when a task is completed and a habit is checked
 - [x] 6 `RestBar` docked to the bottom of the scroll area, also when the content is short
 - [x] 7 `npm run typecheck`, `npx eslint <changed files>` and the affected Vitest tests pass
-- [ ] 8 Checked on the Android emulator (done by the orchestrator)
+- [x] 8 `src/core/ui/theme.css`: the pressed state comes after a short delay, so quick taps and scrolls do not flash
+- [ ] 9 Checked on the Android emulator (done by the orchestrator)

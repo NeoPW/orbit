@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Pressed state on touch
-On a touch device, pressing a row, tile or button SHALL light up the whole of it at once and fade out on release, in place of the system's tap highlight. A list row that opens an item SHALL light up as a whole when its open area is pressed, and SHALL NOT when its checkbox or a trailing button is pressed. No hover style SHALL remain after a tap.
+On a touch device, pressing a row, tile or button SHALL light up the whole of it softly after a short delay and fade out on release, so that a quick tap or the start of a scroll does not flash,, in place of the system's tap highlight. A list row that opens an item SHALL light up as a whole when its open area is pressed, and SHALL NOT when its checkbox or a trailing button is pressed. No hover style SHALL remain after a tap.
 
 #### Scenario: Press a task row
 - **WHEN** the user presses the title of a task row on the phone

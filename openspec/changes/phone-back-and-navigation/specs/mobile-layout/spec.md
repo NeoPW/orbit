@@ -31,7 +31,7 @@ On the summary of a workout that was just finished, Back SHALL go to Workouts, n
 - **THEN** the summary is shown, and another Back shows Workouts
 
 ### Requirement: Screen changes on the phone
-On the phone, a detail screen SHALL slide in when opened and slide back when left, and switching tabs SHALL fade briefly; neither SHALL delay the navigation, and with reduced motion the screen SHALL change without animation. A detail screen SHALL open at the top. Going back to a screen, and returning to a tab, SHALL restore its scroll position.
+On the phone, a detail screen SHALL slide in when opened and slide back when left, and switching tabs SHALL fade briefly. The previous screen SHALL stay visible until the new one shows its data at its scroll position (at most 400 ms), so that no empty or half-loaded screen flashes in between. With reduced motion the screen SHALL change without animation. A detail screen SHALL open at the top. Going back to a screen, and returning to a tab, SHALL restore its scroll position.
 
 #### Scenario: Return to a scrolled tab
 - **WHEN** the user scrolls down on Home, opens Settings and returns to Home

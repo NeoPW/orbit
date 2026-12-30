@@ -62,7 +62,7 @@
 
   /* Derived from the theme's base tokens above, so every theme gets them. */
   --color-surface-hover: color-mix(in srgb, var(--color-surface-raised) 88%, var(--color-text));
-  --color-pressed: color-mix(in srgb, var(--color-surface-raised) 90%, var(--color-text));
+  --color-pressed: color-mix(in srgb, var(--color-surface-raised) 94%, var(--color-text));
   --color-pressed-primary: color-mix(in srgb, var(--color-primary) 72%, var(--color-bg));
   --color-sheet: color-mix(in srgb, var(--color-surface) 50%, var(--color-surface-raised));
   --color-scrim: rgb(0 0 0 / 0.6);
@@ -347,7 +347,7 @@ summary {
   touch-action: manipulation;
 }
 
-/* Touch devices: controls fade back after a press and light up at once; their labels are not selected by a long press. */
+/* Touch devices: controls light up softly while held and fade back; their labels are not selected by a long press. */
 @media (hover: none) {
   button,
   a,
@@ -358,10 +358,14 @@ summary {
       filter var(--motion-fast) var(--ease-out);
   }
 
-  button:active,
-  a:active,
-  [role='button']:active {
-    transition-duration: 0ms !important;
+  /* The delay keeps a quick tap and the start of a scroll from flashing. Over the components' own transitions; a
+     pressed element's ancestors are :active too, so this also covers a row lit by its button. */
+  :active,
+  label:active * {
+    transition:
+      background-color var(--motion-fast) ease-out 70ms,
+      scale var(--motion-fast) ease-out 70ms,
+      filter var(--motion-fast) ease-out 70ms !important;
   }
 
   button,

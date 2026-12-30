@@ -8,4 +8,5 @@
 - [x] 6 `src/app/Shell.tsx`: scroll position per tab, transitions by direction (reduced motion respected)
 - [x] 7 `AndroidManifest.xml`: portrait
 - [x] 8 `npm run typecheck`, `npx eslint <changed files>` and the affected Vitest tests pass
-- [ ] 9 Checked on the Android emulator (done by the orchestrator)
+- [x] 9 `src/app/screen-snapshot.ts`: the previous screen stays visible until the new one is drawn (no blank flash)
+- [ ] 10 Checked on the Android emulator (done by the orchestrator)
