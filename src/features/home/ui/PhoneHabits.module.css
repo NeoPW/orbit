@@ -123,9 +123,8 @@
   }
 }
 
-/* Pressed (touch): see theme.css. */
+/* Pressed (touch): see theme.css. Not the row itself: its tick is the feedback, a lit row on top of it flashes. */
 @media (hover: none) {
-  .toggle:active,
   .start:active {
     background: var(--color-pressed);
   }
