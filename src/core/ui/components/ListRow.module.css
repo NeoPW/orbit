@@ -74,3 +74,20 @@
     background: var(--color-pressed);
   }
 }
+
+/* Phone: a checkbox keeps its 44 px touch area, which reaches into the row's padding and gap, with the box in the middle. */
+@media (max-width: 639px) {
+  /* With a checkbox and a button at the end, that button's own space is padding enough. */
+  .row:has(.leading input[type='checkbox']):has(> .trailing) {
+    padding-right: var(--space-1);
+  }
+
+  .leading:has(input[type='checkbox']) {
+    margin: 0 calc(var(--space-3) * -1);
+  }
+
+  .leading label:has(:global(.visually-hidden)) {
+    justify-content: center;
+    gap: 0;
+  }
+}
