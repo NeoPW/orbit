@@ -215,6 +215,49 @@ input:focus-visible + .box {
   font-size: var(--text-md);
 }
 
+/* The phone's date and time fields and their sheets. */
+.picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-muted);
+}
+
+.shortcuts,
+.wheelActions {
+  display: flex;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+.shortcuts > * {
+  flex: 1;
+  border-radius: var(--radius-pill);
+}
+
+.wheels {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  font-weight: 700;
+}
+
+.wheelActions > * {
+  flex: 1;
+}
+
 /* Touch targets on the phone: the whole label area of a switch or checkbox is at least 44 px. */
 @media (max-width: 639px) {
   .toggle {
@@ -232,6 +275,7 @@ input:focus-visible + .box {
 /* Pressed (touch): see theme.css. */
 @media (hover: none) {
   .segment:active,
+  .picker:active,
   .day:active {
     transition: none;
     background: var(--color-pressed);

@@ -70,10 +70,10 @@ function FinishedTimes({ session }: { session: WorkoutSession }) {
 
   return (
     <div className={styles.times}>
-      <DateField label="Date" value={date} onChange={setDate} onValidity={(ok) => setValid((v) => ({ ...v, date: ok }))} />
+      <DateField label="Date" required value={date} onChange={setDate} onValidity={(ok) => setValid((v) => ({ ...v, date: ok }))} />
       <div className={styles.fields}>
-        <TimeField label="Start" value={start} onChange={setStart} onValidity={(ok) => setValid((v) => ({ ...v, start: ok }))} />
-        <TimeField label="End" value={end} onChange={setEnd} onValidity={(ok) => setValid((v) => ({ ...v, end: ok }))} />
+        <TimeField label="Start" required value={start} onChange={setStart} onValidity={(ok) => setValid((v) => ({ ...v, start: ok }))} />
+        <TimeField label="End" required value={end} onChange={setEnd} onValidity={(ok) => setValid((v) => ({ ...v, end: ok }))} />
       </div>
       {error && <p className={fieldStyles.error}>{error}</p>}
       {changed && (

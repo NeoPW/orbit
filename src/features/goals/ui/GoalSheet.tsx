@@ -73,12 +73,13 @@ export function GoalSheet({ goal, index = 0, onCreated, onClose }: GoalSheetProp
       <TextArea label="Description" value={description} onChange={(event) => setDescription(event.target.value)} />
       <DateField
         label="Start date"
+        required
         value={startDate}
         error={errors.startDate}
         onChange={setStartDate}
         onValidity={(start) => setValidity((v) => ({ ...v, start }))}
       />
-      <DateField label="End date" value={endDate} error={errors.endDate} onChange={setEndDate} onValidity={(end) => setValidity((v) => ({ ...v, end }))} />
+      <DateField label="End date" required value={endDate} error={errors.endDate} onChange={setEndDate} onValidity={(end) => setValidity((v) => ({ ...v, end }))} />
       <ColorPicker label="Colour" value={shownColor} onChange={setPicked} marks={colorsInUse} />
       {goal && <SegmentedControl label="Status" options={STATUS_OPTIONS} value={status} onChange={setStatus} />}
     </Sheet>

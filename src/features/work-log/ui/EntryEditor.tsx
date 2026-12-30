@@ -147,6 +147,7 @@ function EntryForm({ entry, onClose }: { entry: LogEntry; onClose: () => void })
       <Sheet title="Log entry" onClose={onClose} onSave={() => void save()} onDelete={() => setDeleting(true)}>
         <TimeField
           label="Start time"
+          required
           value={start}
           onChange={(value) => {
             setStart(value);

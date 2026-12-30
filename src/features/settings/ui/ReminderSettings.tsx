@@ -31,6 +31,7 @@ function TimeSetting({
   return (
     <TimeField
       label={label}
+      required
       value={time}
       error={time === null ? 'Enter a time as HH:mm' : null}
       onChange={(value) => {
