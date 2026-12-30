@@ -108,26 +108,26 @@ Short confirmations (for example "Task completed", "Work logged") SHALL appear a
 - **THEN** the message is shown over the screen below the closed sheet
 
 ### Requirement: Forms in sheets
-Forms to create or edit goals, measures, projects, tasks, habits and areas SHALL open in an opaque side sheet on the right, over the current screen, covering the full window width when the window is narrower than 600 pixels; the screen behind it SHALL NOT be usable while it is open. A sheet SHALL show the form's title, Save, Delete when editing, and scroll when the form is longer than the window. Enter in a single-line field SHALL save. Escape or closing the sheet without saving SHALL discard the changes.
+Forms to create or edit goals, measures, projects, tasks, habits and areas SHALL open in an opaque sheet over the current screen: in a window 640 pixels and wider a side sheet on the right, on the phone a bottom sheet (see mobile-layout, "Bottom sheets on the phone"); the screen behind it SHALL NOT be usable while it is open. A sheet SHALL show the form's title, Save, Delete when editing, and scroll when the form is longer than the window. Enter in a single-line field SHALL save. Escape or closing the sheet without saving SHALL discard the changes, on the phone after asking (see mobile-layout, "Discarding changes on the phone").
 
 #### Scenario: Wide screen
-- **WHEN** the window is 1400 pixels wide and the user edits a goal
+- **WHEN** the user chooses "New goal" on the Plan screen
 - **THEN** the goal form opens as a side sheet on the right and the URL does not change
 
 #### Scenario: Phone
-- **WHEN** the browser window is 400 pixels wide and the user creates a project
-- **THEN** the project form opens as a sheet over the full window width and the URL does not change
+- **WHEN** the project form is opened in a window 500 pixels wide
+- **THEN** the project form opens as a bottom sheet over the full window width and the URL does not change
 
 #### Scenario: Enter saves
 - **WHEN** the user types a title in the sheet's title field and presses Enter
 - **THEN** the form is saved and the sheet closes
 
 #### Scenario: Escape discards
-- **WHEN** the user changes a project's title in its sheet and presses Escape
+- **WHEN** the user changes a project's title in its side sheet and presses Escape
 - **THEN** the sheet closes and the project keeps its old title
 
 #### Scenario: Discard by closing
-- **WHEN** the user changes a project's title in its sheet and closes the sheet without saving
+- **WHEN** the user changes a project's title in its side sheet and closes the sheet without saving
 - **THEN** the project keeps its old title
 
 ### Requirement: Space background
@@ -195,7 +195,7 @@ A deadline badge SHALL count local calendar days from today to the deadline. It 
 - **THEN** the badge reads "31-12-2026" without urgency color
 
 ### Requirement: Visible keyboard focus
-Every interactive element SHALL show a clearly visible focus indicator when it is reached with the keyboard, and none when it is clicked with the pointer.
+Every interactive element SHALL show a clearly visible focus indicator when it is reached with the keyboard, and none when it is clicked with the pointer or tapped, also when the app moves the focus to it after a touch. Text fields SHALL show their focus border however they are focused.
 
 #### Scenario: Tab through the sidebar
 - **WHEN** the user presses Tab until a sidebar entry has focus
@@ -205,11 +205,15 @@ Every interactive element SHALL show a clearly visible focus indicator when it i
 - **WHEN** the user clicks a button
 - **THEN** no focus ring is shown on it
 
+#### Scenario: Closing a sheet on the phone
+- **WHEN** the user taps to open a sheet, types in it and closes it by touch
+- **THEN** the button that gets the focus back shows no focus ring
+
 ### Requirement: Menus
-Status chips and overflow actions SHALL open a small menu next to them. A menu SHALL be usable with the keyboard (arrow keys move, Enter chooses, Escape closes and returns focus to its button) and SHALL close when clicking outside it.
+Status chips and overflow actions SHALL open a small menu: next to them in a window 640 pixels and wider, as a bottom sheet on the phone (see mobile-layout, "Menus and pickers on the phone"). A menu SHALL be usable with the keyboard (arrow keys move, Enter chooses, Escape closes and returns focus to its button) and SHALL close when clicking outside it.
 
 #### Scenario: Status chip menu
-- **WHEN** the user clicks the "Active" status chip of a project
+- **WHEN** the user clicks a project's status chip on the desktop
 - **THEN** a menu offers the other statuses next to the chip
 
 #### Scenario: Escape
@@ -343,3 +347,29 @@ In the Slate theme, tiles SHALL have the colour of the ground and be set apart b
 #### Scenario: Contrast kept
 - **WHEN** Slate is used
 - **THEN** text and muted text still meet 4.5:1 and each project colour 3:1 on its surfaces
+
+### Requirement: Pressed state on touch
+On a touch device, pressing a row, tile or button SHALL light up the whole of it softly after a short delay and fade out on release, so that a quick tap or the start of a scroll does not flash,, in place of the system's tap highlight. A list row that opens an item SHALL light up as a whole when its open area is pressed, and SHALL NOT when its checkbox or a trailing button is pressed. No hover style SHALL remain after a tap.
+
+#### Scenario: Press a task row
+- **WHEN** the user presses the title of a task row on the phone
+- **THEN** the whole row is lit and no other highlight is drawn over it
+
+#### Scenario: Press the checkbox
+- **WHEN** the user presses the checkbox of a task row
+- **THEN** the row is not lit
+
+#### Scenario: After the tap
+- **WHEN** the user lifts the finger
+- **THEN** the pressed and hover colours are gone
+
+### Requirement: No mouse aids on touch
+On a touch device the app SHALL NOT show tooltips, and the labels of controls, rows and navigation SHALL NOT be selectable; notes and text fields SHALL stay selectable. On the phone, text areas SHALL NOT have a resize handle.
+
+#### Scenario: Tap an icon button
+- **WHEN** the user taps an icon button that has a tooltip
+- **THEN** no tooltip appears
+
+#### Scenario: Long press on a row
+- **WHEN** the user holds a finger on a task's title
+- **THEN** no text is selected

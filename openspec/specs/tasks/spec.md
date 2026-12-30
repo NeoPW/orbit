@@ -103,7 +103,7 @@ Completing a next-step task while its project has other open next steps SHALL co
 - **THEN** the task stays open, stays a next step and no log entry is created
 
 ### Requirement: Task page
-Every task SHALL have a page with its own address showing its title, notes, deadline, status and assignment (the assigned project or goal, clickable to open it, or "Standalone"), marked when it is one of its project's next steps, and the log entries recorded for it, newest first. The page SHALL offer complete (with Undo), reopen, edit, delete, log work and start a focus session, and for an open task of a project "Mark as next step" or "Remove from next steps".
+Every task SHALL have a page with its own address showing its title, notes, deadline, status and assignment (the assigned project or goal, clickable to open it, or "Standalone"), marked when it is one of its project's next steps, and the log entries recorded for it, newest first. The page SHALL offer complete (with Undo), reopen, edit, delete, log work and start a focus session, and for an open task of a project "Mark as next step" or "Remove from next steps". On the phone the page is laid out as "Task screen on the phone" says, which leaves out the "Open" status, "Standalone" and the link to the goal.
 
 #### Scenario: Open from Home
 - **WHEN** the user clicks a task in Home's To do
@@ -186,7 +186,7 @@ A task SHALL be standalone or assigned to exactly one project or one goal. The a
 - **THEN** the task belongs to the goal and no longer to the project, and it is no longer a next step
 
 ### Requirement: Task popup
-A task SHALL be openable in a popup centred over the current screen, which stays in place behind it. The tab and the address SHALL NOT change.
+At 640 pixels window width and wider a task SHALL be openable in a popup centred over the current screen, which stays in place behind it. The tab and the address SHALL NOT change. On the phone there is no popup: wherever a task would open in it, the app SHALL go to the task's own screen instead (see "Task screen on the phone").
 
 The popup SHALL show the same content as the task page (see "Task page"): title, status, notes, deadline, assignment, next-step marker, the actions (Complete or Reopen, Start focus, Edit, Delete, Mark as next step) and the log with its total and "Log work". It SHALL also offer "Open page", which opens the task page.
 
@@ -195,8 +195,6 @@ Closing:
 - While a sheet or confirmation opened from the popup is shown, `Esc` SHALL close only that.
 - Deleting the task SHALL close the popup and show "Task deleted".
 - Any navigation SHALL close the popup, for example opening the assigned project or goal, "Open page" or the sidebar.
-
-On the phone the popup SHALL fill the screen.
 
 #### Scenario: Close with Esc
 - **WHEN** the popup of a task is open and the user presses `Esc`
@@ -326,3 +324,50 @@ In the next-step prompt, Enter on the highlighted task or a click (tap) on a tas
 #### Scenario: Ctrl+click does not complete
 - **WHEN** the user Ctrl+clicks "Book venue" in the prompt
 - **THEN** "Book venue" is selected, the prompt stays open and the old next step is still open
+
+### Requirement: Change the date from a sheet
+On the phone, the date sheet of a task SHALL offer "Today", "Tomorrow", "Next week" (the next Monday), "Pick a date" (a calendar) and, only when the task has a date, "No date", each showing the weekday and date it gives, with the current choice marked. Choosing SHALL save the date at once, close the sheet and show a message with Undo that restores the previous date.
+
+#### Scenario: Next week
+- **WHEN** today is Wednesday 30-12-2026 and the user chooses "Next week"
+- **THEN** the task is due 04-01-2027
+
+#### Scenario: Undo
+- **WHEN** the user chooses "Tomorrow" for a task without a date and then uses Undo
+- **THEN** the task has no date again
+
+#### Scenario: No date offered only with a date
+- **WHEN** the sheet opens for a task without a date
+- **THEN** "No date" is not listed
+
+### Requirement: Task screen on the phone
+On the phone a task SHALL be one screen at the task's own address, with the top bar, whose Back returns to the screen it was opened from, or to Home when it was opened by its address. It SHALL show:
+- the title in large text, wrapping;
+- chips for the project (in its colour), "Next step", the deadline of an open task and "Done" for a done task, and none for "Open";
+- the notes, when there are any;
+- rows for the due date and for the project or goal, each only when set; the project row SHALL open the project, the goal is plain text;
+- the log with its total and exactly one "Log work" button.
+
+A menu in the top bar SHALL offer Edit, "Mark as next step" or "Remove from next steps" (open tasks of a project only) and Delete (with a confirmation). A bar at the bottom SHALL offer Complete and "Start focus" for an open task and Reopen for a done task, each at least 48 pixels high.
+
+Completing from this screen SHALL go back to the previous screen; cancelling the next-step prompt SHALL stay. Deleting SHALL go back and show "Task deleted". The screen of a task that does not exist SHALL say it was not found and lead to Home.
+
+#### Scenario: Open a task on the phone
+- **WHEN** the user taps a task in Home's To do on the phone
+- **THEN** the task's screen opens without a popup, and Back returns to Home
+
+#### Scenario: Complete from the screen
+- **WHEN** the user presses Complete on the task screen
+- **THEN** the previous screen is shown with "Task completed" and Undo
+
+#### Scenario: Cancel the next-step prompt
+- **WHEN** completing asks for the next step and the user cancels
+- **THEN** the task screen stays and the task is open
+
+#### Scenario: Delete from the menu
+- **WHEN** the user chooses Delete in the menu and confirms
+- **THEN** the previous screen is shown with "Task deleted"
+
+#### Scenario: One "Log work" button
+- **WHEN** the screen of a task without log entries is shown
+- **THEN** there is one "Log work" button

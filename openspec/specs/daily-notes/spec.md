@@ -63,7 +63,7 @@ While the note is edited, pressing Enter at the end of a list line (`- `, `* ` o
 - **THEN** the note is unchanged and the focus moves on
 
 ### Requirement: Formatted note
-While the note field is not focused and the note is not empty, the note SHALL be shown formatted: lines starting with `# `, `## ` or `### ` as headings, `- ` or `* ` lines as bullets nested by indentation (two spaces per level), `- [ ] ` and `- [x] ` lines as checkboxes, `**text**` as bold, `*text*` or `_text_` as italic and `` `text` `` as code; everything else as plain text, with line breaks kept. Text SHALL never be interpreted as HTML. Clicking the formatted note outside a checkbox, or focusing it and pressing Enter, SHALL switch to the text field with the cursor at the end. An empty note SHALL show the text field.
+While the note field is not focused and the note is not empty, the note SHALL be shown formatted: lines starting with `# `, `## ` or `### ` as headings, `- ` or `* ` lines as bullets nested by indentation (two spaces per level), `- [ ] ` and `- [x] ` lines as checkboxes, `**text**` as bold, `*text*` or `_text_` as italic and `` `text` `` as code; everything else as plain text, with line breaks kept. Text SHALL never be interpreted as HTML. Clicking the formatted note outside a checkbox, or focusing it and pressing Enter, SHALL switch to the text field with the cursor at the end. An empty note SHALL show the text field, except on the phone, where it is one row until tapped (see mobile-layout, "Today's note on the phone").
 
 #### Scenario: Headings, bullets and emphasis
 - **WHEN** the note is "# Plan\n- **Call** the bank\n  - ask about _fees_" and the field is not focused

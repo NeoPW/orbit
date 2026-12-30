@@ -168,7 +168,7 @@ A focus session SHALL be running or paused. Pause SHALL, without a dialog, log t
 - **THEN** the session shows 4:10 worked
 
 ### Requirement: Complete a session
-Complete SHALL ask "What did you get done?" with an optional note and then end the session. A running stretch SHALL be logged with the note; when paused, a non-empty note SHALL be set on the last logged stretch. An entry has source `timer`, the stretch's start as its time, its whole minutes (at least 1) and the session's project, or task with its project or goal, or habit with its project or goal. Completing SHALL mark a task done (with the next-step prompt, see tasks), offer "Mark as done today" for a habit not yet checked today (on by default) and only end a project session; it then shows "Work logged".
+Complete SHALL ask "What did you get done?" with an optional note and then end the session; on the phone it asks in one bottom sheet (see mobile-layout, "Complete sheet on the phone"). A running stretch SHALL be logged with the note; when paused, a non-empty note SHALL be set on the last logged stretch. An entry has source `timer`, the stretch's start as its time, its whole minutes (at least 1) and the session's project, or task with its project or goal, or habit with its project or goal. Completing SHALL mark a task done (with the next-step prompt, see tasks), offer "Mark as done today" for a habit not yet checked today (on by default) and only end a project session; it then shows "Work logged".
 
 #### Scenario: Complete a task session
 - **WHEN** a session for the task "Book venue" started at 14:00 is completed at 14:40 with the note "Called three venues"
@@ -276,7 +276,7 @@ The session SHALL be synced like other records, so a session started on one devi
 - **THEN** after both have synced, the timer for "Garden" runs on both devices
 
 ### Requirement: Focus session on the phone
-The phone SHALL offer the same focus panel, start actions, focus mode, pause, resume, complete dialog, discard and time limit as the desktop (see "Start a session", "Pause and resume", "Complete a session" and "Focus panel on Home"). A running session SHALL keep its start time while the app is in the background, the screen is off or the app was closed, and show the correct worked time when the app is opened again. Starting a session on the phone SHALL replace a session on another device after they sync, as there is one timer for all devices.
+The phone SHALL offer the same focus panel, start actions, focus mode, pause, resume, completing (asked in one sheet, see mobile-layout "Complete sheet on the phone"), discard and time limit as the desktop (see "Start a session", "Pause and resume", "Complete a session" and "Focus panel on Home"). A running session SHALL keep its start time while the app is in the background, the screen is off or the app was closed, and show the correct worked time when the app is opened again. Starting a session on the phone SHALL replace a session on another device after they sync, as there is one timer for all devices.
 
 #### Scenario: Start on the phone
 - **WHEN** the user types a task in the focus panel on the phone and starts

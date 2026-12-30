@@ -81,8 +81,8 @@ The reminders SHALL reflect the current habits, habit checks, tasks, projects, w
 ### Requirement: Open from a notification
 Clicking a notification SHALL show the window and open the related screen: Home for a habit reminder, the task page for a task reminder, the project detail for a project reminder, the guided weekly review for the review reminder, and focus mode for the end of a focus session. On the phone, tapping a notification SHALL open the app with:
 - Home for a habit reminder
-- the task popup over Home for a task reminder
-- Home for a project reminder
+- the task's screen for a task reminder, with Back leading to Home
+- the project screen for a project reminder, with Back leading to Home
 - focus mode for the end of a focus session and for the ongoing focus notification
 
 #### Scenario: Click a task reminder
@@ -95,7 +95,11 @@ Clicking a notification SHALL show the window and open the related screen: Home 
 
 #### Scenario: Tap a task reminder on the phone
 - **WHEN** the user taps the reminder of the task "Book venue" on the phone while the app is closed
-- **THEN** the app opens on Home with the task popup of "Book venue"
+- **THEN** the app opens with the task screen of "Book venue", and Back leads to Home
+
+#### Scenario: Tap a project reminder on the phone
+- **WHEN** the user taps the reminder of the project "Create app" on the phone and then goes back
+- **THEN** the screen of "Create app" opens and Back leads to Home
 
 ### Requirement: Desktop notifications while running
 Reminders SHALL be shown as desktop notifications by the desktop app while it runs, also while its window is hidden in the tray. A reminder whose time passed while the app was not running SHALL NOT be shown later. The browser build SHALL NOT request permission for or show notifications.
