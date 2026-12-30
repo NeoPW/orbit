@@ -10,6 +10,7 @@ fn main() {
                     "show_ongoing",
                     "clear_ongoing",
                     "keep_screen_on",
+                    "minimize",
                     "vibrate",
                     "show_workout",
                     "clear_workout",

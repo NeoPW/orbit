@@ -1,13 +1,14 @@
-import { ArrowLeft, Dumbbell, History, Pencil } from 'lucide-react';
+import { Dumbbell, History, Pencil } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { localToday } from '../../../core/dates/deadline.ts';
 import { formatDate } from '../../../core/dates/format.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
 import { itemColor } from '../../../core/ui/colors.ts';
-import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
+import { Button } from '../../../core/ui/components/Button.tsx';
 import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
 import { SegmentedControl } from '../../../core/ui/components/SegmentedControl.tsx';
+import { TopBar } from '../../../core/ui/components/TopBar.tsx';
 import { TrendChart } from '../../../core/ui/components/TrendChart.tsx';
 import { loadExerciseHistory, type ExerciseHistoryData } from '../data/history-repository.ts';
 import { figures, METRICS, trend, type Metric } from '../domain/history.ts';
@@ -106,16 +107,20 @@ export function ExerciseHistory() {
   const { exercise } = history;
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <IconButton label="Back to Workouts" tooltip="none" icon={<ArrowLeft />} className={styles.touch} onClick={toWorkouts} />
-        <div className={styles.title}>
-          <p style={{ '--kind': itemColor(KIND_COLORS[exercise.kind]) } as CSSProperties}>{KIND_OPTIONS.find((o) => o.value === exercise.kind)?.label}</p>
-          <h1>{exercise.name}</h1>
-        </div>
-        <Button icon={<Pencil />} className={styles.touch} onClick={() => setEditing(true)}>
-          Edit
-        </Button>
-      </header>
+      <TopBar
+        fallback={{ name: 'workouts' }}
+        title={
+          <div className={styles.title}>
+            <p style={{ '--kind': itemColor(KIND_COLORS[exercise.kind]) } as CSSProperties}>{KIND_OPTIONS.find((o) => o.value === exercise.kind)?.label}</p>
+            <h1>{exercise.name}</h1>
+          </div>
+        }
+        actions={
+          <Button icon={<Pencil />} className={styles.touch} onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+        }
+      />
       <Body data={history} />
       {editing && <ExerciseSheet exercise={exercise} onClose={() => setEditing(false)} />}
     </div>

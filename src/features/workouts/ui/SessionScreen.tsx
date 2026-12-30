@@ -5,6 +5,7 @@ import { localToday } from '../../../core/dates/deadline.ts';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
+import { leaveScreen } from '../../../core/ui/back-button.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
 import { DateField } from '../../../core/ui/components/DateField.tsx';
@@ -109,7 +110,7 @@ export function SessionScreen() {
   }, [runningSession]);
 
   useEffect(() => {
-    if (stale) navigate({ name: 'workout-session', id });
+    if (stale) navigate({ name: 'workout-session', id }, { replace: true });
   }, [stale, id]);
 
   if (!data) return null;
@@ -132,7 +133,11 @@ export function SessionScreen() {
   const addable = data.exercises.filter((e) => !inSession.has(e.id));
   const states = view.exercises.map((exercise) => exerciseState(exercise, lastTime(exercise.exerciseId, data.lastRows)));
   const focused = running ? states.find((s) => s.exercise.id === entry && !s.exercise.deleted) : undefined;
-  const open = (to: string | null) => navigate(to ? { name: 'workout-exercise', id: session.id, entry: to } : { name: 'workout-session', id: session.id });
+  // One history entry for the focus view, whichever exercise it shows: Back from it returns to the list.
+  const open = (to: string | null) => {
+    if (to) navigate({ name: 'workout-exercise', id: session.id, entry: to }, { replace: entry !== null });
+    else if (entry !== null) leaveScreen();
+  };
 
   return (
     <div className={styles.screen}>
@@ -163,7 +168,7 @@ export function SessionScreen() {
           onFinish={(addToPlan) => {
             setConfirm(null);
             clearSessionTimers(session.id);
-            void finishSession(db, clock, session.id, { addToPlan }).then(() => navigate({ name: 'workout-summary', id: session.id }));
+            void finishSession(db, clock, session.id, { addToPlan }).then(() => navigate({ name: 'workout-summary', id: session.id }, { replace: true }));
           }}
         />
       )}

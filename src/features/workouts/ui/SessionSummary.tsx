@@ -110,7 +110,7 @@ export function SessionSummary() {
 
   // A running session has no summary yet.
   useEffect(() => {
-    if (running) navigate({ name: 'workout-session', id });
+    if (running) navigate({ name: 'workout-session', id }, { replace: true });
   }, [running, id]);
 
   if (!data || running) return null;
