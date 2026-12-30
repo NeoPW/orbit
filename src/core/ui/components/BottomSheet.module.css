@@ -1,0 +1,82 @@
+.sheet {
+  position: fixed;
+  inset: auto 0 var(--keyboard-inset, 0px);
+  width: min(640px, 100vw);
+  max-width: 100vw;
+  height: auto;
+  max-height: calc((100dvh - var(--keyboard-inset, 0px)) * 0.92);
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-sheet);
+  color: var(--color-text);
+  box-shadow: var(--shadow-raised);
+  animation: sheet-up var(--motion-normal) var(--ease-out);
+}
+
+/* No percentage heights: inside a dialog with an automatic height they collapse to 0 in WebKit. */
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet::backdrop {
+  background: var(--color-scrim);
+  animation: fade-in var(--motion-normal) var(--ease-out);
+}
+
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 env(safe-area-inset-right, 0px) max(0px, env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)) env(safe-area-inset-left, 0px);
+}
+
+.panel:focus,
+.panel:focus-visible {
+  outline: none;
+}
+
+.top {
+  flex: 0 0 auto;
+  min-height: 28px;
+  touch-action: none;
+  user-select: none;
+}
+
+.grab {
+  width: 36px;
+  height: 4px;
+  margin: var(--space-2) auto var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+
+.title {
+  padding: 0 var(--space-4) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--space-2) var(--space-3);
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}

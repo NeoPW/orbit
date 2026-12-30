@@ -18,20 +18,14 @@
   animation: fade-in var(--motion-normal) var(--ease-out);
 }
 
-/* Full screen on the phone, clear of the system bars. */
-@media (max-width: 639px) {
-  .sheet {
-    width: 100vw;
-    border-left: 0;
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
-    box-sizing: border-box;
-  }
-}
-
 .panel {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+.grab {
+  display: none;
 }
 
 .header {
@@ -62,6 +56,93 @@
 
 .save {
   margin-left: auto;
+}
+
+/*
+ * A bottom sheet on the phone, as high as its content, above the keyboard and clear of the system bars.
+ * No percentage heights: inside a dialog with an automatic height they collapse to 0 in WebKit.
+ */
+@media (max-width: 639px) {
+  .sheet {
+    position: fixed;
+    inset: auto 0 var(--keyboard-inset, 0px);
+    width: 100vw;
+    height: auto;
+    max-height: calc((100dvh - var(--keyboard-inset, 0px)) * 0.92);
+    margin: 0;
+    overflow: hidden;
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: sheet-up var(--motion-normal) var(--ease-out);
+  }
+
+  .sheet[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    padding: 0 env(safe-area-inset-right, 0px) max(0px, env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px)) env(safe-area-inset-left, 0px);
+  }
+
+  .top {
+    flex: 0 0 auto;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .grab {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: var(--space-2) auto 0;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+  }
+
+  .header {
+    padding: var(--space-1) var(--space-2) var(--space-2) var(--space-4);
+  }
+
+  .header h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overscroll-behavior: contain;
+    padding: var(--space-4);
+  }
+
+  .body > * {
+    flex-shrink: 0;
+  }
+
+  .footer {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .footer > * {
+    min-height: 48px;
+  }
+
+  .save {
+    flex: 1;
+    min-width: 0;
+    margin-left: 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
 }
 
 @keyframes slide-in {

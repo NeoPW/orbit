@@ -73,6 +73,15 @@
   margin-top: var(--space-2);
 }
 
+/* Above the on-screen keyboard. */
+@media (max-width: 639px) {
+  .dialog {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - var(--space-6));
+    overflow-y: auto;
+  }
+}
+
 @keyframes pop-in {
   from {
     scale: 0.96;

@@ -86,10 +86,11 @@ export function SyncPanel() {
             void connect();
           }}
         >
-          <TextField label="Server address" value={address} onChange={(e) => setAddress(e.target.value)} />
+          <TextField label="Server address" enterKeyHint="go" value={address} onChange={(e) => setAddress(e.target.value)} />
           <TextField
             label="Device token"
             type="password"
+            enterKeyHint="go"
             autoComplete="off"
             value={token}
             onChange={(e) => setToken(e.target.value)}

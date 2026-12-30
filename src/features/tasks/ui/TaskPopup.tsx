@@ -2,6 +2,7 @@ import { ExternalLink, X } from 'lucide-react';
 import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { pathOf } from '../../../core/routing/routes.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
+import { useBackLayer } from '../../../core/ui/back-layers.ts';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
 import styles from './TaskPopup.module.css';
 import { TaskDetails } from './TaskDetails.tsx';
@@ -33,6 +34,7 @@ export function TaskPopupProvider({ children }: { children: ReactNode }) {
 
 function TaskPopup({ id, onClose }: { id: string; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
+  useBackLayer(true, onClose);
 
   useLayoutEffect(() => {
     const dialog = ref.current;

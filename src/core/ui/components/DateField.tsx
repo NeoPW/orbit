@@ -1,9 +1,12 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useRef, useState, type RefObject } from 'react';
+import { useContext, useRef, useState, type RefObject } from 'react';
 import { formatDate } from '../../dates/format.ts';
 import { parseDate } from '../../dates/parse.ts';
 import { addDays, useToday } from '../../dates/today.ts';
+import { useIsPhone } from '../useIsPhone.ts';
+import { BottomSheet } from './BottomSheet.tsx';
 import { IconButton } from './Button.tsx';
+import { FormContext } from './form-context.ts';
 import { ParsedTextField } from './ParsedTextField.tsx';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
 import fieldStyles from './Field.module.css';
@@ -40,16 +43,17 @@ function Calendar({ value, onPick, onClose, anchor }: { value: string | null; on
   const today = useToday();
   const [shown, setShown] = useState(() => monthStart(value ?? today));
   const popup = useRef<HTMLDivElement>(null);
-  usePopoverPlacement(true, anchor, popup);
-  useOutsidePress(true, [popup, anchor], onClose);
+  const isPhone = useIsPhone();
+  usePopoverPlacement(!isPhone, anchor, popup);
+  useOutsidePress(!isPhone, [popup, anchor], onClose);
   const [year, month] = shown.split('-').map(Number) as [number, number];
 
-  return (
+  const calendar = (
     <div
       ref={popup}
-      className={fieldStyles.calendar}
-      role="dialog"
-      aria-label="Calendar"
+      className={isPhone ? fieldStyles.calendarSheet : fieldStyles.calendar}
+      role={isPhone ? undefined : 'dialog'}
+      aria-label={isPhone ? undefined : 'Calendar'}
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
@@ -90,12 +94,19 @@ function Calendar({ value, onPick, onClose, anchor }: { value: string | null; on
       </div>
     </div>
   );
+  if (!isPhone) return calendar;
+  return (
+    <BottomSheet label="Calendar" onClose={onClose}>
+      {calendar}
+    </BottomSheet>
+  );
 }
 
 /** A text field for a date as `dd-mm-yyyy` with a small calendar to pick from. */
 export function DateField({ label, value, onChange, onValidity, error }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLSpanElement>(null);
+  const form = useContext(FormContext);
 
   return (
     <ParsedTextField
@@ -116,6 +127,7 @@ export function DateField({ label, value, onChange, onValidity, error }: DateFie
                 value={value}
                 onClose={() => setOpen(false)}
                 onPick={(date) => {
+                  if (date !== value) form.changed();
                   onValidity?.(true);
                   onChange(date);
                   setOpen(false);

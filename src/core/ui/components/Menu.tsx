@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useIsPhone } from '../useIsPhone.ts';
+import { BottomSheet } from './BottomSheet.tsx';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
 import styles from './Menu.module.css';
 
@@ -28,7 +30,7 @@ export interface MenuProps {
 }
 
 /**
- * A small menu next to its button. Arrow keys move, Enter chooses, Escape
+ * A small menu next to its button, on the phone in a bottom sheet. Arrow keys move, Enter chooses, Escape
  * closes and returns focus to the button, a click outside closes it.
  */
 export function Menu({ trigger, items, label }: MenuProps) {
@@ -36,9 +38,10 @@ export function Menu({ trigger, items, label }: MenuProps) {
   const anchor = useRef<HTMLSpanElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const id = useId();
+  const isPhone = useIsPhone();
 
-  usePopoverPlacement(open, anchor, popup);
-  useOutsidePress(open, [anchor, popup], () => setOpen(false));
+  usePopoverPlacement(open && !isPhone, anchor, popup);
+  useOutsidePress(open && !isPhone, [anchor, popup], () => setOpen(false));
 
   function buttons(): HTMLButtonElement[] {
     return Array.from(popup.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
@@ -49,14 +52,14 @@ export function Menu({ trigger, items, label }: MenuProps) {
     if (returnFocus) anchor.current?.querySelector<HTMLElement>('button')?.focus();
   }
 
-  // Opening moves focus into the menu.
+  // Opening moves focus into the menu (on the phone the sheet takes it).
   useEffect(() => {
-    if (open) popup.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
-  }, [open]);
+    if (open && !isPhone) popup.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+  }, [open, isPhone]);
 
   function onKeyDown(event: KeyboardEvent) {
-    const list = buttons();
-    const at = list.indexOf(document.activeElement as HTMLButtonElement);
+    const all = buttons();
+    const at = all.indexOf(document.activeElement as HTMLButtonElement);
     if (event.key === 'Escape') {
       // Stop the Escape reaching a Sheet around the button.
       event.preventDefault();
@@ -64,20 +67,43 @@ export function Menu({ trigger, items, label }: MenuProps) {
       close(true);
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      list[(at + 1) % list.length]?.focus();
+      all[(at + 1) % all.length]?.focus();
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      list[(at - 1 + list.length) % list.length]?.focus();
+      all[(at - 1 + all.length) % all.length]?.focus();
     } else if (event.key === 'Home') {
       event.preventDefault();
-      list[0]?.focus();
+      all[0]?.focus();
     } else if (event.key === 'End') {
       event.preventDefault();
-      list[list.length - 1]?.focus();
+      all[all.length - 1]?.focus();
     } else if (event.key === 'Tab') {
       setOpen(false);
     }
   }
+
+  const list = (
+    <div ref={popup} id={id} role="menu" aria-label={label} className={isPhone ? styles.sheetMenu : styles.menu} onKeyDown={onKeyDown}>
+      {items.map((item) => (
+        <button
+          key={item.label}
+          type="button"
+          role="menuitem"
+          disabled={item.disabled}
+          className={`${styles.item} ${item.danger ? styles.danger : ''}`}
+          onClick={() => {
+            close(true);
+            item.onSelect();
+          }}
+        >
+          {item.icon}
+          <span className={styles.itemLabel}>{item.label}</span>
+          {item.checked && <span className="visually-hidden">(current)</span>}
+          {item.checked && <span aria-hidden="true">✓</span>}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
     <span ref={anchor} className={styles.anchor}>
@@ -86,28 +112,14 @@ export function Menu({ trigger, items, label }: MenuProps) {
         'aria-haspopup': 'menu',
         'aria-expanded': open,
       })}
-      {open && (
-        <div ref={popup} id={id} role="menu" aria-label={label} className={styles.menu} onKeyDown={onKeyDown}>
-          {items.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              role="menuitem"
-              disabled={item.disabled}
-              className={`${styles.item} ${item.danger ? styles.danger : ''}`}
-              onClick={() => {
-                close(true);
-                item.onSelect();
-              }}
-            >
-              {item.icon}
-              <span className={styles.itemLabel}>{item.label}</span>
-              {item.checked && <span className="visually-hidden">(current)</span>}
-              {item.checked && <span aria-hidden="true">✓</span>}
-            </button>
-          ))}
-        </div>
-      )}
+      {open &&
+        (isPhone ? (
+          <BottomSheet label={label} title={label} onClose={() => close(true)}>
+            {list}
+          </BottomSheet>
+        ) : (
+          list
+        ))}
     </span>
   );
 }

@@ -23,7 +23,7 @@ export function AddExerciseSheet({ exercises, onAdd, onClose }: AddExerciseSheet
     onClose();
   };
   return (
-    <Sheet title="Add exercise" onClose={onClose} onSave={matches[0] ? () => add(matches[0]!.id) : undefined} saveLabel={`Add ${matches[0]?.name ?? ''}`}>
+    <Sheet title="Add exercise" onClose={onClose} onSave={matches[0] ? () => add(matches[0]!.id) : undefined} saveLabel={`Add ${matches[0]?.name ?? ''}`} guard={false}>
       <TextField label="Search" value={query} enterKeyHint="go" onChange={(e) => setQuery(e.target.value)} />
       {matches.length === 0 ? (
         <p className={styles.last}>{exercises.length === 0 ? 'Every exercise is in this session' : 'No exercise matches'}</p>

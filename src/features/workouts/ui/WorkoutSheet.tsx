@@ -56,6 +56,15 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
   const byId = new Map((exercises ?? []).map((e) => [e.id, e]));
   const addable = addableExercises(exercises ?? [], exerciseIds);
 
+  // Reordering, removing and adding a target are buttons the sheet cannot see.
+  const rearranged =
+    exerciseIds.join() !== (workout?.exercises.map((e) => e.id) ?? []).join() ||
+    Object.keys(targets).sort().join() !==
+      Object.entries(workout?.plan ?? {})
+        .flatMap(([id, entry]) => (entry.target ? [id] : []))
+        .sort()
+        .join();
+
   function setTarget(id: string, value: TargetInput | null) {
     setTargets((current) => (value ? { ...without(current, id), [id]: value } : without(current, id)));
     setTargetErrors((current) => without(current, id));
@@ -93,7 +102,7 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
 
   return (
     <>
-      <Sheet title={workout ? 'Edit workout' : 'New workout'} onClose={onClose} onSave={() => void save()} onDelete={workout ? () => setConfirming(true) : undefined}>
+      <Sheet title={workout ? 'Edit workout' : 'New workout'} onClose={onClose} onSave={() => void save()} onDelete={workout ? () => setConfirming(true) : undefined} dirty={rearranged}>
         <TextField
           label="Name"
           value={name}

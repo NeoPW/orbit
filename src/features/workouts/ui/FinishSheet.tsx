@@ -20,7 +20,7 @@ export function FinishSheet({ session, onFinish, onClose }: FinishSheetProps) {
   const [added, setAdded] = useState<string[]>([]);
   const empty = preview?.empty ?? [];
   return (
-    <Sheet title={`Finish ${session.name}?`} onClose={onClose} onSave={preview ? () => onFinish(added) : undefined} saveLabel="Finish">
+    <Sheet title={`Finish ${session.name}?`} onClose={onClose} onSave={preview ? () => onFinish(added) : undefined} saveLabel="Finish" guard={false}>
       <p className={styles.note}>Its time is logged as work.</p>
       {empty.length > 0 && (
         <p className={styles.note}>

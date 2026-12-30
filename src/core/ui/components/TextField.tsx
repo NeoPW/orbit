@@ -1,4 +1,5 @@
-import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useContext, useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { FormContext } from './form-context.ts';
 import styles from './TextField.module.css';
 
 interface FieldProps {
@@ -13,6 +14,7 @@ export function TextField({ label, error, id, className, ...rest }: TextFieldPro
   const ownId = useId();
   const fieldId = id ?? ownId;
   const errorId = `${fieldId}-error`;
+  const { enterKeyHint } = useContext(FormContext);
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
       <label htmlFor={fieldId} className={styles.label}>
@@ -23,6 +25,7 @@ export function TextField({ label, error, id, className, ...rest }: TextFieldPro
         className={styles.control}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
+        enterKeyHint={enterKeyHint}
         {...rest}
       />
       {error && (

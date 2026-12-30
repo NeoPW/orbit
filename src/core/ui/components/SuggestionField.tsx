@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { FormContext } from './form-context.ts';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
 import selectStyles from './Select.module.css';
 import fieldStyles from './TextField.module.css';
@@ -34,6 +35,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
   const [active, setActive] = useState(-1);
   const anchor = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
+  const form = useContext(FormContext);
   const shown = open && suggestions.length > 0;
 
   usePopoverPlacement(shown, anchor, popup);
@@ -45,6 +47,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
   }, [shown]);
 
   function pick(index: number) {
+    form.changed();
     suggestions[index]?.choose();
     setOpen(false);
     setActive(-1);
@@ -88,6 +91,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
           type="text"
           role="combobox"
           autoComplete="off"
+          enterKeyHint={onSubmit ? 'go' : form.enterKeyHint}
           className={fieldStyles.control}
           value={value}
           aria-autocomplete="list"

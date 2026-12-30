@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useContext, useId, useState } from 'react';
+import { FormContext } from './form-context.ts';
 import styles from './TextField.module.css';
 
 export interface NumberFieldProps {
@@ -25,6 +26,7 @@ function toNumber(text: string): number | null {
 export function NumberField({ label, value, onChange, error, placeholder, inputMode = 'numeric', id }: NumberFieldProps) {
   const ownId = useId();
   const fieldId = id ?? ownId;
+  const { enterKeyHint } = useContext(FormContext);
   const [text, setText] = useState(value === null ? '' : String(value));
   const [synced, setSynced] = useState(value);
   if (value !== synced) {
@@ -44,6 +46,7 @@ export function NumberField({ label, value, onChange, error, placeholder, inputM
         inputMode={inputMode}
         placeholder={placeholder}
         autoComplete="off"
+        enterKeyHint={enterKeyHint}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         onChange={(event) => {

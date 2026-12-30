@@ -1,4 +1,6 @@
+import { useContext } from 'react';
 import fieldStyles from './Field.module.css';
+import { FormContext } from './form-context.ts';
 
 export interface WeekdayPickerProps {
   /** Selected ISO weekdays: 1 = Monday … 7 = Sunday. */
@@ -18,7 +20,9 @@ const DAYS = [
 
 /** Toggles for the days of the week (any number selected); the result is sorted. */
 export function WeekdayPicker({ value, onChange }: WeekdayPickerProps) {
+  const form = useContext(FormContext);
   function toggle(day: number) {
+    form.changed();
     const next = value.includes(day) ? value.filter((d) => d !== day) : [...value, day];
     onChange(next.sort((a, b) => a - b));
   }

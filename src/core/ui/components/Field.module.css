@@ -206,6 +206,15 @@ input:focus-visible + .box {
   color: var(--color-on-primary);
 }
 
+.calendarSheet {
+  padding: 0 var(--space-2);
+}
+
+.calendarSheet .day {
+  height: 44px;
+  font-size: var(--text-md);
+}
+
 /* Touch targets on the phone: the whole label area of a switch or checkbox is at least 44 px. */
 @media (max-width: 639px) {
   .toggle {

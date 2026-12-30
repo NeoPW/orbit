@@ -31,6 +31,16 @@
   }
 }
 
+/* The task's fields stay above the on-screen keyboard. */
+@media (max-width: 639px) {
+  .popup {
+    height: calc(100dvh - var(--keyboard-inset, 0px));
+    max-height: calc(100dvh - var(--keyboard-inset, 0px));
+    margin: 0;
+    padding-bottom: max(0px, env(safe-area-inset-bottom, 0px) - var(--keyboard-inset, 0px));
+  }
+}
+
 .popup[open] {
   display: flex;
   flex-direction: column;

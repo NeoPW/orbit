@@ -1,5 +1,6 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useContext, useRef, type KeyboardEvent } from 'react';
 import fieldStyles from './Field.module.css';
+import { FormContext } from './form-context.ts';
 
 export interface Segment<T extends string | number> {
   value: T;
@@ -17,6 +18,12 @@ export interface SegmentedControlProps<T extends string | number> {
 /** One choice out of a few, as a row of buttons (a radio group: arrow keys move and choose). */
 export function SegmentedControl<T extends string | number>({ label, options, value, onChange }: SegmentedControlProps<T>) {
   const group = useRef<HTMLDivElement>(null);
+  const form = useContext(FormContext);
+
+  function choose(next: T) {
+    if (next !== value) form.changed();
+    onChange(next);
+  }
 
   function onKeyDown(event: KeyboardEvent) {
     const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
@@ -25,7 +32,7 @@ export function SegmentedControl<T extends string | number>({ label, options, va
     const current = Math.max(0, options.findIndex((option) => option.value === value));
     const next = options[(current + step + options.length) % options.length];
     if (!next) return;
-    onChange(next.value);
+    choose(next.value);
     const buttons = group.current?.querySelectorAll<HTMLElement>('[role="radio"]');
     buttons?.[options.indexOf(next)]?.focus();
   }
@@ -41,7 +48,7 @@ export function SegmentedControl<T extends string | number>({ label, options, va
           aria-checked={option.value === value}
           tabIndex={option.value === tabbable ? 0 : -1}
           className={fieldStyles.segment}
-          onClick={() => onChange(option.value)}
+          onClick={() => choose(option.value)}
         >
           {option.label}
         </button>

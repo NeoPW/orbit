@@ -106,6 +106,7 @@ export function ExerciseCard({ state, first, lastInList, others, running, expand
             }}
             saveLabel="Replace"
             saveDisabled={!replacement}
+            guard={false}
           >
             <Select label="Exercise" value={replacement} onChange={setReplacement} options={[{ value: '', label: 'Choose…' }, ...others.map((e) => ({ value: e.id, label: e.name }))]} />
           </Sheet>
