@@ -8,22 +8,15 @@ import { TextField } from '../../../core/ui/components/TextField.tsx';
 import { platform } from '../../../platform/platform.ts';
 import { SyncError } from '../data/api.ts';
 import { checkServer, disconnect, saveConnection } from '../data/connect.ts';
-import type { FailureReason } from '../data/types.ts';
 import { suggestedAddress } from '../domain/address.ts';
 import { midSentence } from '../../../core/dates/friendly.ts';
 import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
+import { FAILURE_REASONS } from '../domain/failure.ts';
 import { formatDateTime } from '../domain/format.ts';
 import styles from './SyncPanel.module.css';
 import { useSync } from './SyncRunner.tsx';
 
 /** The "Sync" section of Settings: connect this device, its sync status, Sync now and Disconnect. */
-
-const REASONS: Record<FailureReason, string> = {
-  offline: 'no connection',
-  token: 'token refused',
-  version: 'different schema version',
-  server: 'server error',
-};
 
 function connectError(error: unknown): string {
   if (error instanceof SyncError) {
@@ -131,7 +124,7 @@ export function SyncPanel() {
       {state.lastSuccess && <p className={styles.muted}>Last synced {formatDateTime(state.lastSuccess, (date) => midSentence(formatDate(date)))}</p>}
       {state.lastFailure && (
         <p className={styles.failure}>
-          Last sync failed: {REASONS[state.lastFailure.reason]} ({formatDateTime(state.lastFailure.at, (date) => midSentence(formatDate(date)))})
+          Last sync failed: {FAILURE_REASONS[state.lastFailure.reason]} ({formatDateTime(state.lastFailure.at, (date) => midSentence(formatDate(date)))})
         </p>
       )}
       <div className={styles.actions}>

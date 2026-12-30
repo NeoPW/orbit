@@ -3,20 +3,14 @@ import { NumberField } from '../../../core/ui/components/NumberField.tsx';
 import { Select } from '../../../core/ui/components/Select.tsx';
 import { Switch } from '../../../core/ui/components/Switch.tsx';
 import { TimeField } from '../../../core/ui/components/TimeField.tsx';
-import { platform } from '../../../platform/platform.ts';
-import { useNotificationPermission } from '../../notifications/ui/notification-permission.ts';
-import { isValidSetting, useSettings, type Settings } from '../data/settings.ts';
+import { isValidSetting, type Settings } from '../data/settings.ts';
 import styles from './SettingsScreen.module.css';
-
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map((label, i) => ({
-  value: String(i + 1),
-  label,
-}));
+import { BLOCKED_NOTE, BROWSER_NOTE, useReminderSettings, WEEKDAYS } from './useReminderSettings.ts';
 
 type TimeKey = 'reminderTime' | 'reviewTime';
 
 /** A time setting: saved as soon as the text is a valid time; emptying it shows an error and keeps the last saved time. */
-function TimeSetting({
+export function TimeSetting({
   label,
   settingKey,
   initial,
@@ -42,7 +36,7 @@ function TimeSetting({
   );
 }
 
-function LeadDaysField({ initial, save }: { initial: number; save: (value: number) => Promise<boolean> }) {
+export function LeadDaysField({ initial, save }: { initial: number; save: (value: number) => Promise<boolean> }) {
   const [value, setValue] = useState<number | null>(initial);
   const [invalid, setInvalid] = useState(false);
   return (
@@ -62,25 +56,20 @@ function LeadDaysField({ initial, save }: { initial: number; save: (value: numbe
 
 /** The Reminders section of Settings. */
 export function ReminderSettings() {
-  const { settings, loaded, save } = useSettings();
-  const allowed = useNotificationPermission();
+  const { settings, loaded, save, reminds, blocked, review } = useReminderSettings();
   if (!loaded) return null;
   const saveOne = <K extends keyof Settings>(key: K, value: Settings[K]) => save(key, value);
-  // The desktop and the phone remind on their own; the browser shows none. The review is not on the phone.
-  const reminds = platform === 'desktop' || platform === 'android';
   return (
     <>
       {reminds ? (
         <Switch label="Reminders" checked={settings.remindersOn} onChange={(on) => void saveOne('remindersOn', on)} />
       ) : (
-        <p className={styles.note}>Reminders are shown by the desktop app.</p>
+        <p className={styles.note}>{BROWSER_NOTE}</p>
       )}
-      {platform === 'android' && settings.remindersOn && allowed === false && (
-        <p className={styles.note}>Notifications are blocked for Orbit. Allow them in the Android settings to get reminders.</p>
-      )}
+      {blocked && <p className={styles.note}>{BLOCKED_NOTE}</p>}
       <div className={styles.fields}>
         <TimeSetting label="Default reminder time" settingKey="reminderTime" initial={settings.reminderTime} save={saveOne} />
-        {platform !== 'android' && (
+        {review && (
           <>
             <Select
               label="Weekly review day"
