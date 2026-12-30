@@ -8,7 +8,7 @@ import { useToday } from '../../../core/dates/today.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
 import { AnimatedList } from '../../../core/ui/components/AnimatedList.tsx';
-import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
+import { Button } from '../../../core/ui/components/Button.tsx';
 import { tapFeedback } from '../../../core/ui/haptics.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
@@ -16,6 +16,7 @@ import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import { Checkbox } from '../../../core/ui/components/Checkbox.tsx';
 import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
 import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
+import { FloatingButton } from '../../../core/ui/components/FloatingButton.tsx';
 import { PageHeader } from '../../../core/ui/components/PageHeader.tsx';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
 import { checkHabit, uncheckHabit } from '../../habits/data/habits-repository.ts';
@@ -225,9 +226,8 @@ export function HomeScreen() {
       <PageHeader
         title={`${weekday(today)} ${formatDay(today)}`}
         actions={
-          isPhone ? (
-            <IconButton label="New task" tooltip="none" icon={<Plus />} className={styles.quickAdd} onClick={() => setCreating(true)} />
-          ) : (
+          // The phone's "New task" floats at the bottom instead.
+          isPhone ? undefined : (
             <>
               <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)} title={withShortcut('New task', 'new-task')}>
                 New task
@@ -482,6 +482,7 @@ export function HomeScreen() {
       </div>
       {creating && (isPhone ? <QuickAddSheet onClose={() => setCreating(false)} /> : <TaskSheet onClose={() => setCreating(false)} />)}
       {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
+      {isPhone && <FloatingButton label="New task" icon={<Plus />} onClick={() => setCreating(true)} />}
     </>
   );
 }

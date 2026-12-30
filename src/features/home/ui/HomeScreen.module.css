@@ -275,20 +275,6 @@
   }
 }
 
-/* Quick add next to the date on the phone. */
-.quickAdd {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.quickAdd svg {
-  width: 22px;
-  height: 22px;
-}
-
 /* Touch targets on the phone. */
 @media (max-width: 639px) {
   .todoList {
@@ -354,10 +340,5 @@
   .stepOpen:active,
   .moreTasks:active {
     opacity: 0.6;
-  }
-
-  button.quickAdd:active:not(:disabled) {
-    background: var(--color-pressed-primary);
-    color: var(--color-on-primary);
   }
 }
