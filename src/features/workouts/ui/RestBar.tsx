@@ -34,7 +34,7 @@ function Countdown({ rest }: { rest: RestTimer }) {
   }
 
   return (
-    <div className={styles.restBar} role="timer" aria-label={`Rest, ${formatSetDuration(left / 1000)} left`}>
+    <div className={styles.restBar} data-dock role="timer" aria-label={`Rest, ${formatSetDuration(left / 1000)} left`}>
       <div className={styles.restInfo}>
         <span className={styles.restLabel}>Rest</span>
         <span className={styles.restTime}>{formatSetDuration(Math.ceil(left / 1000))}</span>

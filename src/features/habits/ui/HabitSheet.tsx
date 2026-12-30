@@ -126,7 +126,9 @@ export function HabitSheet({ habit, projectId, goalId, onClose }: HabitSheetProp
         onDelete={habit ? () => setConfirming(true) : undefined}
       >
         {habit && doneYesterday !== null && offeredYesterday(habit, yesterday, doneYesterday) && (
-          <Checkbox label="Done yesterday" checked={doneYesterday} onChange={toggleYesterday} />
+          <div data-saved-at-once style={{ display: 'contents' }}>
+            <Checkbox label="Done yesterday" checked={doneYesterday} onChange={toggleYesterday} />
+          </div>
         )}
         <TextField
           label="Title"

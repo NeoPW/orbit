@@ -1,7 +1,7 @@
 import { CircleCheck, Dumbbell, Trophy } from 'lucide-react';
 import { useEffect, type CSSProperties } from 'react';
 import { localToday } from '../../../core/dates/deadline.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
 import { itemColor } from '../../../core/ui/colors.ts';
@@ -27,6 +27,7 @@ function Figure({ label, value }: { label: string; value: string | number }) {
 }
 
 function Summary({ data }: { data: SessionSummaryData }) {
+  const formatDate = useFormatDate();
   const { view, earlier } = data;
   const { session } = view;
   const ended = session.endedAt ?? session.startedAt;
@@ -110,7 +111,7 @@ export function SessionSummary() {
 
   // A running session has no summary yet.
   useEffect(() => {
-    if (running) navigate({ name: 'workout-session', id });
+    if (running) navigate({ name: 'workout-session', id }, { replace: true });
   }, [running, id]);
 
   if (!data || running) return null;

@@ -183,8 +183,10 @@
   cursor: pointer;
 }
 
-.link:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .link:hover {
+    text-decoration: underline;
+  }
 }
 
 .measures {
@@ -246,4 +248,11 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .link:active {
+    opacity: 0.6;
+  }
 }

@@ -31,3 +31,15 @@
     opacity: 0;
   }
 }
+
+/* On the phone: full-width buttons, centred in what the keyboard leaves. */
+@media (max-width: 639px) {
+  .dialog {
+    bottom: var(--keyboard-inset, 0px);
+  }
+
+  .actions > * {
+    flex: 1;
+    min-height: 48px;
+  }
+}

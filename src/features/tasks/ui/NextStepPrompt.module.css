@@ -52,8 +52,11 @@
   cursor: pointer;
 }
 
-.row[data-active='true'] {
-  background: var(--color-surface-hover);
+/* The keyboard's position; on touch it would look like a stuck press. */
+@media (hover: hover) {
+  .row[data-active='true'] {
+    background: var(--color-surface-hover);
+  }
 }
 
 .rowTitle {
@@ -73,9 +76,25 @@
   margin-top: var(--space-2);
 }
 
+/* Above the on-screen keyboard. */
+@media (max-width: 639px) {
+  .dialog {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - var(--space-6));
+    overflow-y: auto;
+  }
+}
+
 @keyframes pop-in {
   from {
     scale: 0.96;
     opacity: 0;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .row:active {
+    background: var(--color-pressed);
   }
 }

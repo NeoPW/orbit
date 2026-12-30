@@ -23,8 +23,10 @@
   cursor: pointer;
 }
 
-.row:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .row:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .title {
@@ -91,5 +93,12 @@
   .row .spark,
   .row .projection {
     display: none;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .row:active {
+    background: var(--color-pressed);
   }
 }

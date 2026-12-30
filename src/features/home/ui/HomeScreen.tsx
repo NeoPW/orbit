@@ -3,18 +3,20 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
 import { useServices } from '../../../app/services.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDay } from '../../../core/dates/useFormatDate.ts';
 import { useToday } from '../../../core/dates/today.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
 import { AnimatedList } from '../../../core/ui/components/AnimatedList.tsx';
-import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
+import { Button } from '../../../core/ui/components/Button.tsx';
+import { tapFeedback } from '../../../core/ui/haptics.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
 import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import { Checkbox } from '../../../core/ui/components/Checkbox.tsx';
 import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
 import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
+import { FloatingButton } from '../../../core/ui/components/FloatingButton.tsx';
 import { PageHeader } from '../../../core/ui/components/PageHeader.tsx';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
 import { checkHabit, uncheckHabit } from '../../habits/data/habits-repository.ts';
@@ -25,6 +27,7 @@ import { TaskList, type ListDrag } from '../../tasks/ui/TaskRow.tsx';
 import { insertionIndex, useRowDrag } from '../../tasks/ui/useRowDrag.ts';
 import { dropMarker, homeDrop, type DropRow, type HomeDrop } from '../domain/home-drop.ts';
 import { TaskSheet } from '../../tasks/ui/TaskSheet.tsx';
+import { QuickAddSheet } from '../../tasks/ui/QuickAddSheet.tsx';
 import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
 import { useCompleteTask } from '../../tasks/ui/useCompleteTask.ts';
 import { DailyNoteField } from '../../daily-notes/ui/DailyNoteField.tsx';
@@ -32,6 +35,7 @@ import { FocusPanel } from '../../timer/ui/FocusPanel.tsx';
 import { useStartFocus } from '../../timer/ui/useStartFocus.ts';
 import { listActiveProjects, listDoneToday, listHabitsForToday, listMoreTodo, listTodo, type HabitItem } from '../data/home-queries.ts';
 import styles from './HomeScreen.module.css';
+import { PhoneHabits } from './PhoneHabits.tsx';
 import { areaColor } from '../../../core/ui/colors.ts';
 
 const clock = () => new Date();
@@ -48,6 +52,7 @@ export function HomeScreen() {
   const { db } = useServices();
   const today = useToday();
   const isPhone = useIsPhone();
+  const formatDay = useFormatDay();
   const complete = useCompleteTask();
   const openTask = useOpenTask();
   const { start } = useStartFocus();
@@ -212,17 +217,17 @@ export function HomeScreen() {
   });
 
   function toggleHabit(habit: HabitItem) {
+    if (!habit.checked) tapFeedback();
     void (habit.checked ? uncheckHabit(db, clock, habit.id, today) : checkHabit(db, clock, habit.id, today));
   }
 
   return (
     <>
       <PageHeader
-        title={`${weekday(today)} ${formatDate(today)}`}
+        title={`${weekday(today)} ${formatDay(today)}`}
         actions={
-          isPhone ? (
-            <IconButton label="New task" tooltip="none" icon={<Plus />} className={styles.quickAdd} onClick={() => setCreating(true)} />
-          ) : (
+          // The phone's "New task" floats at the bottom instead.
+          isPhone ? undefined : (
             <>
               <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)} title={withShortcut('New task', 'new-task')}>
                 New task
@@ -256,6 +261,13 @@ export function HomeScreen() {
                 text="No habits due today"
                 // Plan is a desktop screen; the phone has no action to offer here.
                 action={isPhone ? undefined : <Button onClick={() => navigate({ name: 'plan' })}>Open Plan</Button>}
+              />
+            ) : isPhone ? (
+              <PhoneHabits
+                habits={habits}
+                highlightedId={highlightedHabit?.id}
+                onToggle={toggleHabit}
+                onStart={(habit) => void start({ habitId: habit.id })}
               />
             ) : (
               <div className={styles.habits}>
@@ -468,8 +480,9 @@ export function HomeScreen() {
           </aside>
         )}
       </div>
-      {creating && <TaskSheet onClose={() => setCreating(false)} />}
+      {creating && (isPhone ? <QuickAddSheet onClose={() => setCreating(false)} /> : <TaskSheet onClose={() => setCreating(false)} />)}
       {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
+      {isPhone && <FloatingButton label="New task" icon={<Plus />} onClick={() => setCreating(true)} />}
     </>
   );
 }

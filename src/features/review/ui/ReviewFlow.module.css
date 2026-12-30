@@ -138,8 +138,10 @@
   cursor: pointer;
 }
 
-.cardTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .cardTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .fields {
@@ -169,4 +171,11 @@
   font-size: var(--text-sm);
   color: var(--color-text-muted);
   white-space: nowrap;
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .cardTitle:active {
+    opacity: 0.6;
+  }
 }

@@ -14,7 +14,16 @@ import styles from './LogSection.module.css';
  * The log entries of a project or task, newest first, with the total time worked and "Log work" on that target.
  * A project's entries include those of its tasks and habits, so its total does too.
  */
-export function LogSection({ target, color }: { target: Exclude<LogTarget, { habitId: string }>; color?: string }) {
+export function LogSection({
+  target,
+  color,
+  emptyAction = true,
+}: {
+  target: Exclude<LogTarget, { habitId: string }>;
+  color?: string;
+  /** False leaves only the header's "Log work" when there are no entries. */
+  emptyAction?: boolean;
+}) {
   const key = 'projectId' in target ? target.projectId : target.taskId;
   const entries = useLiveQuery(
     (db) => ('projectId' in target ? listEntriesForProject(db, target.projectId) : listEntriesForTask(db, target.taskId)),
@@ -46,9 +55,11 @@ export function LogSection({ target, color }: { target: Exclude<LogTarget, { hab
           icon={Clock}
           text="No work logged yet"
           action={
-            <Button variant="primary" icon={<Plus />} onClick={() => setLogging(true)}>
-              Log work
-            </Button>
+            emptyAction && (
+              <Button variant="primary" icon={<Plus />} onClick={() => setLogging(true)}>
+                Log work
+              </Button>
+            )
           }
         />
       )}

@@ -2,7 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useState, type ComponentType, type CSSProperties } from 'react';
 import { NotFound } from '../../../app/NotFound.tsx';
 import { useServices } from '../../../app/services.ts';
-import { formatDateRange } from '../../../core/dates/format.ts';
+import { useFormatDay } from '../../../core/dates/useFormatDate.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import type { GoalStatus } from '../../../core/db/schema.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
@@ -58,6 +58,7 @@ export function GoalPage() {
   const id = route.name === 'goal' ? route.id : '';
   const { db } = useServices();
   const messages = useMessages();
+  const formatDay = useFormatDay();
   const loaded = useLiveQuery(async (database) => (await getGoal(database, id)) ?? null, [id]);
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -93,7 +94,7 @@ export function GoalPage() {
                   onSelect: () => void setGoalStatus(db, clock, goal.id, status),
                 }))}
               />
-              {goal.startDate && goal.endDate && <Chip>{formatDateRange(goal.startDate, goal.endDate)}</Chip>}
+              {goal.startDate && goal.endDate && <Chip>{`${formatDay(goal.startDate)} – ${formatDay(goal.endDate)}`}</Chip>}
               {goal.status === 'active' && goal.endDate && <DeadlineBadge deadline={goal.endDate} />}
             </div>
           </div>

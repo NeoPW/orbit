@@ -2,7 +2,8 @@ import { ArrowDown, ArrowUp, Check, EllipsisVertical, Replace, X } from 'lucide-
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
+import { midSentence } from '../../../core/dates/friendly.ts';
 import { itemColor } from '../../../core/ui/colors.ts';
 import { IconButton } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
@@ -47,6 +48,7 @@ export function ExerciseCard({ state, first, lastInList, others, running, expand
   const [replacing, setReplacing] = useState(false);
   const [replacement, setReplacement] = useState('');
   const [removing, setRemoving] = useState(false);
+  const formatDate = useFormatDate();
   const remove = () => {
     clearExerciseTimers(exercise.sessionId, exercise.id, exercise.exerciseId);
     void removeSessionExercise(db, clock, exercise.id);
@@ -91,7 +93,7 @@ export function ExerciseCard({ state, first, lastInList, others, running, expand
         </header>
         {expanded && (
           <>
-            {last && <p className={styles.last}>Last time {formatDate(localToday(new Date(last.startedAt)))}</p>}
+            {last && <p className={styles.last}>Last time {midSentence(formatDate(localToday(new Date(last.startedAt))))}</p>}
             {exercise.kind === 'timed' && !exercise.deleted && running && <TimedRunner exercise={exercise} />}
             <SetRows state={state} onLogged={onLogged} />
           </>
@@ -106,6 +108,7 @@ export function ExerciseCard({ state, first, lastInList, others, running, expand
             }}
             saveLabel="Replace"
             saveDisabled={!replacement}
+            guard={false}
           >
             <Select label="Exercise" value={replacement} onChange={setReplacement} options={[{ value: '', label: 'Choose…' }, ...others.map((e) => ({ value: e.id, label: e.name }))]} />
           </Sheet>

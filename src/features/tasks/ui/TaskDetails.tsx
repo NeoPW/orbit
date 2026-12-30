@@ -3,12 +3,13 @@ import { useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
 import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
 import { StartFocusButton } from '../../timer/ui/StartFocusButton.tsx';
 import { LogSection } from '../../work-log/ui/LogSection.tsx';
@@ -30,11 +31,13 @@ export interface TaskDetailsProps {
 /** The content of a task, in the task page and in the task popup. */
 export function TaskDetails({ id, onDeleted, missing }: TaskDetailsProps) {
   const { db } = useServices();
+  const formatDate = useFormatDate();
   const messages = useMessages();
   const complete = useCompleteTask();
   const loaded = useLiveQuery(async (database) => (await getTask(database, id)) ?? null, [id]);
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const isPhone = useIsPhone();
 
   if (loaded === undefined) return null;
   if (loaded === null) return <>{missing}</>;
@@ -105,6 +108,9 @@ export function TaskDetails({ id, onDeleted, missing }: TaskDetailsProps) {
               <button type="button" className={styles.link} onClick={() => navigate({ name: 'project', id: task.projectId! })}>
                 {projectTitle}
               </button>
+            ) : task.goalId && isPhone ? (
+              // The goal page is a desktop screen.
+              goalTitle
             ) : task.goalId ? (
               <button type="button" className={styles.link} onClick={() => navigate({ name: 'goal', id: task.goalId! })}>
                 {goalTitle}

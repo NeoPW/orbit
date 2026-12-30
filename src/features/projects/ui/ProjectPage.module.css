@@ -47,12 +47,22 @@
   cursor: pointer;
 }
 
-.goalLink:hover {
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .goalLink:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .sections {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .goalLink:active {
+    transition: none;
+    background: var(--color-pressed);
+  }
 }

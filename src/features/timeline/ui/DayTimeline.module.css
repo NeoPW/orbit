@@ -145,8 +145,10 @@
   outline-offset: 1px;
 }
 
-.clickable.block:hover {
-  background: color-mix(in srgb, var(--c) 32%, var(--color-surface));
+@media (hover: hover) {
+  .clickable.block:hover {
+    background: color-mix(in srgb, var(--c) 32%, var(--color-surface));
+  }
 }
 
 .nowLine {
@@ -196,4 +198,15 @@
 
 .tip span {
   color: var(--color-text-muted);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .clickable.block:active {
+    background: color-mix(in srgb, var(--c) 40%, var(--color-surface));
+  }
+
+  .clickable.dot:active {
+    filter: brightness(1.4);
+  }
 }

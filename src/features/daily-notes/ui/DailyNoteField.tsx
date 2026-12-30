@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { dailyNoteRequest } from '../../../app/shortcuts/requests.ts';
 import { useServices } from '../../../app/services.ts';
 import { Tile } from '../../../core/ui/components/Tile.tsx';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { NOTE_SAVE_DELAY_MS } from '../../notes/ui/NoteField.tsx';
 import { getDailyNote, saveDailyNote } from '../data/daily-notes-repository.ts';
 import { toggleCheckbox } from '../domain/markdown.ts';
@@ -28,10 +29,12 @@ function applyEdit(field: HTMLTextAreaElement, edit: OutlineEdit): void {
 /**
  * Home's "Today's note": the daily note of `date`, saved 500 ms after typing stops, on blur and when the field goes
  * away (an emptied note is deleted). It is shown formatted while not focused; clicking it, Enter on it or `N` edits
- * the text. The stored note is read once per date, so typing is never overwritten.
+ * the text. On the phone an empty note is one row until it is tapped. The stored note is read once per date, so
+ * typing is never overwritten.
  */
 export function DailyNoteField({ date }: { date: string }) {
   const { db } = useServices();
+  const isPhone = useIsPhone();
   const [text, setText] = useState('');
   const [loadedDate, setLoadedDate] = useState('');
   const [editing, setEditing] = useState(false);
@@ -95,6 +98,17 @@ export function DailyNoteField({ date }: { date: string }) {
 
   // `N` puts the cursor in the note, also when it asked before Home was shown.
   useEffect(() => dailyNoteRequest.subscribe(edit), []);
+
+  if (isPhone && !editing && text.trim() === '') {
+    return (
+      <section className={styles.emptyNote}>
+        <button type="button" className={styles.emptyRow} disabled={!loaded} onClick={edit}>
+          <span className={styles.title}>Today&apos;s note</span>
+          <span className={styles.hint}>Add a note</span>
+        </button>
+      </section>
+    );
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.nativeEvent.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;

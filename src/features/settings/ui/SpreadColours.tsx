@@ -1,5 +1,5 @@
 import { Palette } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
@@ -10,18 +10,22 @@ import styles from './SettingsScreen.module.css';
 const clock = () => new Date();
 
 /** "Spread colours": after a confirmation, gives active projects, active goals and areas well-separated colours. */
-export function SpreadColours() {
+export function SpreadColours({ trigger }: { trigger?: (ask: () => void) => ReactNode }) {
   const { db } = useServices();
   const messages = useMessages();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
-      <div className={styles.subsection}>
-        <p className={styles.note}>Give active projects, goals and areas colours that are easy to tell apart</p>
-        <Button icon={<Palette />} onClick={() => setConfirming(true)}>
-          Spread colours
-        </Button>
-      </div>
+      {trigger ? (
+        trigger(() => setConfirming(true))
+      ) : (
+        <div className={styles.subsection}>
+          <p className={styles.note}>Give active projects, goals and areas colours that are easy to tell apart</p>
+          <Button icon={<Palette />} onClick={() => setConfirming(true)}>
+            Spread colours
+          </Button>
+        </div>
+      )}
       {confirming && (
         <ConfirmDialog
           title="Spread colours"

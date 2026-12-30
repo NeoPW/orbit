@@ -127,6 +127,12 @@ export async function vibrate(pattern: number | number[]): Promise<void> {
   }
 }
 
+/** A single short buzz that answers a touch; Android only, nothing on the desktop or in the browser. */
+export async function vibrateTouch(ms: number): Promise<void> {
+  if (platform !== 'android') return;
+  await vibrate(ms);
+}
+
 /** Whether the phone may show notifications (always true elsewhere). */
 export async function notificationsAllowed(): Promise<boolean> {
   if (platform !== 'android') return true;

@@ -8,6 +8,7 @@ import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
 import { useServices } from '../../../app/services.ts';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import type { ActiveProjectItem } from '../../home/data/home-queries.ts';
 import { listActiveHabitOptions } from '../../home/data/home-queries.ts';
 import { createTask, listOpenTasks } from '../../tasks/data/tasks-repository.ts';
@@ -38,6 +39,7 @@ export function FocusPanel({ projects }: FocusPanelProps) {
 function Idle({ projects, paused }: FocusPanelProps & { paused: TimerView | null }) {
   const { db } = useServices();
   const { start } = useStartFocus();
+  const isPhone = useIsPhone();
   const openTasks = useLiveQuery(listOpenTasks, []);
   const habitOptions = useLiveQuery(listActiveHabitOptions, []);
   const [text, setText] = useState('');
@@ -107,9 +109,11 @@ function Idle({ projects, paused }: FocusPanelProps & { paused: TimerView | null
 
   return (
     <section ref={panel} className={styles.panel} aria-label="Focus">
-      <h2 className={styles.heading}>
-        <Focus aria-hidden="true" /> Focus
-      </h2>
+      {!isPhone && (
+        <h2 className={styles.heading}>
+          <Focus aria-hidden="true" /> Focus
+        </h2>
+      )}
       {paused && <PausedSession view={paused} />}
       <div className={styles.row}>
         <div className={styles.choose}>
@@ -131,11 +135,16 @@ function Idle({ projects, paused }: FocusPanelProps & { paused: TimerView | null
             }}
             onSubmit={() => void begin()}
             error={error}
+            compact={isPhone}
           />
         </div>
-        <Button variant="primary" icon={<Play />} disabled={!canStart} onClick={() => void begin()}>
-          Start
-        </Button>
+        {isPhone ? (
+          <IconButton label="Start" tooltip="none" icon={<Play />} className={styles.go} disabled={!canStart} onClick={() => void begin()} />
+        ) : (
+          <Button variant="primary" icon={<Play />} disabled={!canStart} onClick={() => void begin()}>
+            Start
+          </Button>
+        )}
       </div>
     </section>
   );
@@ -205,6 +214,8 @@ function Running({ view }: { view: TimerView }) {
   const { timer } = view;
   const project = runningProject(view);
   const paused = timer.pausedAt !== null;
+  const isPhone = useIsPhone();
+  const focusMode = () => navigate({ name: 'focus' });
   return (
     <section
       className={`${styles.panel} ${styles.raised}`}
@@ -242,9 +253,13 @@ function Running({ view }: { view: TimerView }) {
             Complete
           </Button>
         </div>
-        <Button icon={<Maximize2 />} onClick={() => navigate({ name: 'focus' })}>
-          Focus mode
-        </Button>
+        {isPhone ? (
+          <IconButton label="Focus mode" tooltip="none" icon={<Maximize2 />} className={styles.focusMode} onClick={focusMode} />
+        ) : (
+          <Button icon={<Maximize2 />} onClick={focusMode}>
+            Focus mode
+          </Button>
+        )}
       </div>
       {actions.dialogs}
     </section>

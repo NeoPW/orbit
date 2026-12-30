@@ -59,8 +59,10 @@
   cursor: pointer;
 }
 
-.action:hover {
-  background: var(--color-primary-soft);
+@media (hover: hover) {
+  .action:hover {
+    background: var(--color-primary-soft);
+  }
 }
 
 .close {
@@ -76,9 +78,11 @@
   cursor: pointer;
 }
 
-.close:hover {
-  background: var(--color-surface-hover);
-  color: var(--color-text);
+@media (hover: hover) {
+  .close:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
 }
 
 .close svg {
@@ -90,5 +94,13 @@
   from {
     translate: 0 -8px;
     opacity: 0;
+  }
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .action:active,
+  .close:active {
+    background: var(--color-pressed);
   }
 }

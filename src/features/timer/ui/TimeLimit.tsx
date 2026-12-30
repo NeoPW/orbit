@@ -40,6 +40,7 @@ export function TimeLimit({ minutes, onChange, onOpener }: TimeLimitProps) {
           label="Limit in minutes"
           type="text"
           inputMode="numeric"
+          enterKeyHint="done"
           value={text}
           onChange={(event) => setText(event.target.value)}
           autoFocus

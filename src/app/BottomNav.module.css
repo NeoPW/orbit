@@ -33,10 +33,33 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
+.badged {
+  position: relative;
+  display: flex;
+}
+
+.dot {
+  position: absolute;
+  top: 1px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-amber);
+}
+
 .link[aria-current='page'] {
   color: var(--color-primary-strong);
 }
 
 .link[aria-current='page'] .icon {
   background: var(--color-primary-soft);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .link:active .icon {
+    transition: none;
+    background: var(--color-pressed);
+  }
 }

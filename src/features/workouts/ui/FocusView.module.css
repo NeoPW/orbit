@@ -306,3 +306,22 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .value:active,
+  .quick > button:active,
+  .upNext:active {
+    transition: none;
+    background: var(--color-pressed);
+  }
+
+  .tapValue:active {
+    background: var(--color-pressed);
+    scale: 0.98;
+  }
+
+  .cellDone:active {
+    background: color-mix(in srgb, var(--kind) 28%, transparent);
+  }
+}

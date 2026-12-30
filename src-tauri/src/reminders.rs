@@ -2,7 +2,7 @@
 //! (src-tauri/gen/android/.../reminders), which schedules reminders with the alarm service,
 //! checks them with the sync server when due, shows the ongoing focus and workout notifications
 //! (with the workout's +15 s and Skip actions), keeps the screen on during a workout session and
-//! vibrates for the workout timers.
+//! vibrates for the workout timers. `minimize` sends the app to the background (Back on Home).
 
 use serde_json::Value;
 use tauri::{
@@ -36,6 +36,11 @@ async fn clear_ongoing(state: State<'_, Reminders>) -> Result<Value, String> {
 #[tauri::command]
 async fn keep_screen_on(state: State<'_, Reminders>, payload: Value) -> Result<Value, String> {
     forward(&state, "keepScreenOn", payload).await
+}
+
+#[tauri::command]
+async fn minimize(state: State<'_, Reminders>) -> Result<Value, String> {
+    forward(&state, "minimize", Value::Null).await
 }
 
 #[tauri::command]
@@ -80,6 +85,7 @@ pub fn init() -> TauriPlugin<Wry> {
             show_ongoing,
             clear_ongoing,
             keep_screen_on,
+            minimize,
             vibrate,
             show_workout,
             clear_workout,

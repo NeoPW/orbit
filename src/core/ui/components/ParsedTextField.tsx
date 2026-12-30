@@ -1,5 +1,6 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useContext, useId, useState, type ReactNode } from 'react';
 import type { ParseResult } from '../../dates/parse.ts';
+import { FormContext } from './form-context.ts';
 import styles from './TextField.module.css';
 import fieldStyles from './Field.module.css';
 
@@ -30,6 +31,7 @@ export interface ParsedTextFieldProps {
 export function ParsedTextField({ label, value, format, parse, placeholder, error, onChange, onValidity, adornment, id }: ParsedTextFieldProps) {
   const ownId = useId();
   const fieldId = id ?? ownId;
+  const { enterKeyHint } = useContext(FormContext);
   const [text, setText] = useState(value ? format(value) : '');
   const [synced, setSynced] = useState(value);
   const [parseError, setParseError] = useState<string | null>(null);
@@ -83,6 +85,7 @@ export function ParsedTextField({ label, value, format, parse, placeholder, erro
           placeholder={placeholder}
           inputMode="numeric"
           autoComplete="off"
+          enterKeyHint={enterKeyHint}
           aria-invalid={shownError ? true : undefined}
           aria-describedby={shownError ? errorId : undefined}
           onChange={(event) => handleChange(event.target.value)}

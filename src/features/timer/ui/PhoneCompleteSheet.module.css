@@ -1,0 +1,35 @@
+.hint {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list label {
+  display: flex;
+  min-height: 48px;
+  padding: var(--space-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.list label span:last-child {
+  min-width: 0;
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .list label:active {
+    background: var(--color-pressed);
+  }
+}

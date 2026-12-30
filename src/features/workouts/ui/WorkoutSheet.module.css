@@ -40,6 +40,11 @@
   min-height: 44px;
 }
 
+.add {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
 .summary {
   align-self: flex-start;
   min-height: 44px;

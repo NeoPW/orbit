@@ -27,6 +27,21 @@
   }
 }
 
+/* Phone: tighter gaps and tiles, so To do starts on the first screen. */
+@media (max-width: 639px) {
+  .layout .main {
+    gap: 10px;
+  }
+
+  .layout .main > section > header {
+    padding: 10px var(--space-3) var(--space-2);
+  }
+
+  .layout .main > section > header + div {
+    padding: var(--space-1) var(--space-3) var(--space-3);
+  }
+}
+
 .tileTitle {
   margin: 0;
   font-size: 14px;
@@ -72,8 +87,14 @@
   height: 14px;
 }
 
-.habitStart:hover,
-.habitStart:focus-visible {
+@media (hover: hover) {
+  .habitStart:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+:where(html:not([data-input='touch'])) .habitStart:focus-visible {
   background: var(--color-surface-hover);
   color: var(--color-text);
 }
@@ -93,8 +114,10 @@
   transition: background-color var(--motion-fast) var(--ease-out);
 }
 
-.habit:hover {
-  background: var(--color-surface-raised);
+@media (hover: hover) {
+  .habit:hover {
+    background: var(--color-surface-raised);
+  }
 }
 
 .habitBox {
@@ -181,8 +204,10 @@
   cursor: pointer;
 }
 
-.projectTitle:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .projectTitle:hover {
+    text-decoration: underline;
+  }
 }
 
 .dot {
@@ -225,8 +250,10 @@
   cursor: pointer;
 }
 
-.stepOpen:hover {
-  text-decoration: underline;
+@media (hover: hover) {
+  .stepOpen:hover {
+    text-decoration: underline;
+  }
 }
 
 /* "+N more" under a project card's tasks. */
@@ -241,47 +268,15 @@
   cursor: pointer;
 }
 
-.moreTasks:hover {
-  color: var(--color-text);
-  text-decoration: underline;
-}
-
-/* Quick add next to the date on the phone. */
-.quickAdd {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-pill);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.quickAdd svg {
-  width: 22px;
-  height: 22px;
+@media (hover: hover) {
+  .moreTasks:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
 }
 
 /* Touch targets on the phone. */
 @media (max-width: 639px) {
-  .habit {
-    min-height: 44px;
-    padding-right: 50px;
-  }
-
-  .habitStart {
-    right: 2px;
-    width: 44px;
-    height: 44px;
-  }
-
-  .habitRow {
-    max-width: 100%;
-  }
-
-  .habit {
-    max-width: 100%;
-    text-align: left;
-  }
-
   .todoList {
     margin: 0;
   }
@@ -310,9 +305,11 @@
   cursor: pointer;
 }
 
-.moreToggle:hover {
-  color: var(--color-text);
-  background: var(--color-surface-hover);
+@media (hover: hover) {
+  .moreToggle:hover {
+    color: var(--color-text);
+    background: var(--color-surface-hover);
+  }
 }
 
 .moreToggle svg {
@@ -324,4 +321,24 @@
 .moreToggleDrop {
   color: var(--color-text);
   box-shadow: 0 2px 0 var(--color-primary);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .habit:active {
+    background: var(--color-pressed);
+    scale: 0.98;
+  }
+
+  .habitStart:active,
+  .moreToggle:active {
+    background: var(--color-pressed);
+    color: var(--color-text);
+  }
+
+  .projectTitle:active,
+  .stepOpen:active,
+  .moreTasks:active {
+    opacity: 0.6;
+  }
 }

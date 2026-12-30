@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
+import { useBackLayer } from '../../../core/ui/back-layers.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import fieldStyles from '../../../core/ui/components/Field.module.css';
 import { TextField } from '../../../core/ui/components/TextField.tsx';
@@ -25,6 +26,7 @@ export interface NextStepPromptProps {
 export function NextStepPrompt({ taskTitle, candidates, onChoose, onCancel }: NextStepPromptProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useBackLayer(true, onCancel);
   const [title, setTitle] = useState('');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [active, setActive] = useState(0);
@@ -115,6 +117,7 @@ export function NextStepPrompt({ taskTitle, candidates, onChoose, onCancel }: Ne
           label="New task"
           type="text"
           id={fieldId}
+          enterKeyHint="done"
           value={title}
           onKeyDown={(event) => {
             if (event.key === 'ArrowDown' && candidates.length > 0) {

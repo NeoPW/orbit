@@ -32,6 +32,17 @@ export interface RowDragState<T> {
   target: T | null;
 }
 
+/** What a drag needs of the pointer event that starts it (a long press hands these over after the event). */
+export type DragOrigin = Pick<ReactPointerEvent<HTMLElement>, 'button' | 'currentTarget' | 'pointerId' | 'clientY'>;
+
+/** The nearest ancestor of `el` (or `el`) that scrolls vertically, else the page. */
+export function scrollParent(el: HTMLElement): Element {
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight) return node;
+  }
+  return document.scrollingElement ?? document.documentElement;
+}
+
 /** Rows below the dragged one's centre `y`, among `rows` without the dragged row: the insertion index. */
 export function insertionIndex(rows: readonly MeasuredRow[], id: string, y: number): number {
   return rows.filter((r) => r.id !== id && r.mid < y).length;
@@ -44,7 +55,7 @@ export function insertionIndex(rows: readonly MeasuredRow[], id: string, y: numb
 export function useRowDrag<T>({ container, resolve, onDrop }: RowDragOptions<T>) {
   const [drag, setDrag] = useState<RowDragState<T> | null>(null);
 
-  function start(event: ReactPointerEvent<HTMLElement>, id: string) {
+  function start(event: DragOrigin, id: string) {
     if (event.button !== 0) return;
     const root = container.current;
     if (!root) return;
@@ -62,16 +73,27 @@ export function useRowDrag<T>({ container, resolve, onDrop }: RowDragOptions<T>)
     const targetFor = (dy: number) => resolve(id, own.mid + dy, area);
     setDrag({ id, dy: 0, target: targetFor(0) });
 
-    const onMove = (e: PointerEvent) => {
-      const dy = e.clientY - startY;
+    // The rows were measured before any scrolling, so scrolling during the drag counts as movement.
+    const scroller = scrollParent(root);
+    const startScroll = scroller.scrollTop;
+    let lastY = startY;
+    const dyNow = () => lastY - startY + scroller.scrollTop - startScroll;
+    const update = () => {
+      const dy = dyNow();
       setDrag({ id, dy, target: targetFor(dy) });
+    };
+    const onMove = (e: PointerEvent) => {
+      lastY = e.clientY;
+      update();
     };
     const finish = (e: PointerEvent, commit: boolean) => {
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', onCancel);
+      window.removeEventListener('scroll', update, true);
       if (handle.hasPointerCapture(e.pointerId)) handle.releasePointerCapture(e.pointerId);
-      const target = targetFor(e.clientY - startY);
+      lastY = e.clientY;
+      const target = targetFor(dyNow());
       setDrag(null);
       if (commit && target !== null) onDrop(id, target);
     };
@@ -80,6 +102,7 @@ export function useRowDrag<T>({ container, resolve, onDrop }: RowDragOptions<T>)
     handle.addEventListener('pointermove', onMove);
     handle.addEventListener('pointerup', onUp);
     handle.addEventListener('pointercancel', onCancel);
+    window.addEventListener('scroll', update, true);
   }
 
   return { drag, start };

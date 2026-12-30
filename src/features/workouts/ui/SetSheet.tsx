@@ -25,7 +25,7 @@ export function SetSheet({ exercise, set, onClose }: { exercise: SessionExercise
 
   return (
     <>
-      <Sheet title={`Set of ${exercise.name}`} onClose={onClose} onSave={() => void save()} onDelete={() => void deleteSet(db, clock, set.id).then(onClose)}>
+      <Sheet title={`Set of ${exercise.name}`} onClose={onClose} onSave={() => void save()} onDelete={() => void deleteSet(db, clock, set.id).then(onClose)} guard={false}>
         {fieldsOf(exercise, true).map((def) => (
           <button key={def.field} type="button" className={styles.valueField} onClick={() => setTyping(def)}>
             <span>{def.type === 'added' ? 'Added weight (− for assistance)' : def.label}</span>

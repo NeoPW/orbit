@@ -17,6 +17,7 @@ import {
   moveTodoTask,
   reopenTask,
   resetTaskOrder,
+  setDueDate,
   setNextStep,
   undoCompleteTask,
   updateTask,
@@ -176,6 +177,20 @@ describe('tasks repository', () => {
     const list = await listOpenTasks(db);
     expect(list.map((v) => v.task.id).sort()).toEqual([a, b].sort());
     expect(list.find((v) => v.task.id === b)?.projectTitle).toBe('Wedding');
+  });
+});
+
+describe('setDueDate', () => {
+  it('changes and removes only the due date', async () => {
+    const { db } = await openTestDatabase();
+    const projectId = await addProject(db);
+    const id = await nextStep(db, projectId, 'Book venue');
+
+    await setDueDate(db, clock, id, '2026-10-20');
+    expect((await getTask(db, id))?.task).toMatchObject({ dueDate: '2026-10-20', isNextStep: true, title: 'Book venue' });
+
+    await setDueDate(db, clock, id, null);
+    expect((await getTask(db, id))?.task.dueDate).toBeNull();
   });
 });
 

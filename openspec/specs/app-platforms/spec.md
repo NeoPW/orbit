@@ -137,3 +137,10 @@ Only one desktop Orbit SHALL run at a time. Starting the desktop app while it al
 #### Scenario: Second development run
 - **WHEN** "Orbit Dev" is running and the development app is started again
 - **THEN** the running "Orbit Dev" window is shown and focused, and no second "Orbit Dev" starts
+
+### Requirement: Portrait on Android
+The Android app SHALL be shown in portrait and SHALL NOT rotate with the phone.
+
+#### Scenario: Turn the phone
+- **WHEN** the phone is turned to landscape while Orbit is open
+- **THEN** Orbit stays in portrait

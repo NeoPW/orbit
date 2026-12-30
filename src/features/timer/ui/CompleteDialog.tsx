@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useBackLayer } from '../../../core/ui/back-layers.ts';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { Checkbox } from '../../../core/ui/components/Checkbox.tsx';
 import { TextField } from '../../../core/ui/components/TextField.tsx';
@@ -20,6 +21,7 @@ export interface CompleteDialogProps {
 export function CompleteDialog({ title, workedMs, offerMarkDone = false, onComplete, onCancel }: CompleteDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  useBackLayer(true, onCancel);
   const [note, setNote] = useState('');
   const [markDone, setMarkDone] = useState(true);
 
@@ -51,7 +53,7 @@ export function CompleteDialog({ title, workedMs, offerMarkDone = false, onCompl
         <p className={styles.hint}>
           {title} &middot; {formatElapsed(workedMs)}
         </p>
-        <TextField label="Note (optional)" type="text" value={note} onChange={(event) => setNote(event.target.value)} />
+        <TextField label="Note (optional)" type="text" enterKeyHint="done" value={note} onChange={(event) => setNote(event.target.value)} />
         {offerMarkDone && <Checkbox label="Mark as done today" checked={markDone} onChange={setMarkDone} />}
         <div className={styles.actions}>
           <Button variant="ghost" onClick={onCancel}>

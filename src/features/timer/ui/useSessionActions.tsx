@@ -2,11 +2,14 @@ import { useCallback, useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
 import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
+import { applyNextStepChoice, type NextStepChoice } from '../../tasks/data/tasks-repository.ts';
 import { usePromptNextStep } from '../../tasks/ui/useCompleteTask.ts';
 import { completeTimer, discardTimer, pauseTimer, resumeTimer } from '../data/timer-repository.ts';
 import { nextStepPromptAfterStop, type TimerView } from '../data/timer-view.ts';
 import { workedMs } from '../domain/timer.ts';
 import { CompleteDialog } from './CompleteDialog.tsx';
+import { PhoneCompleteSheet } from './PhoneCompleteSheet.tsx';
 
 const clock = () => new Date();
 
@@ -29,18 +32,21 @@ export function useSessionActions(view: TimerView, onEnded?: () => void): Sessio
   const { db } = useServices();
   const messages = useMessages();
   const promptNextStep = usePromptNextStep();
+  const isPhone = useIsPhone();
   const [dialog, setDialog] = useState<'complete' | 'discard' | null>(null);
   const paused = view.timer.pausedAt !== null;
 
   const complete = useCallback(
-    async (note: string, markDone: boolean) => {
+    async (note: string, markDone: boolean, next?: NextStepChoice) => {
       await completeTimer(db, clock, note, { markHabitDone: markDone });
       // After completing, so a task that was the project's last next step is done by now.
       const prompt = await nextStepPromptAfterStop(db, view.timer);
+      // The phone's sheet has asked already, so its answer is applied before it closes.
+      if (prompt && next) await applyNextStepChoice(db, clock, prompt.projectId, next);
       setDialog(null);
       onEnded?.();
       messages.show({ text: 'Work logged' });
-      if (prompt) await promptNextStep(prompt);
+      if (prompt && !next) await promptNextStep(prompt);
     },
     [db, messages, onEnded, promptNextStep, view.timer],
   );
@@ -58,7 +64,17 @@ export function useSessionActions(view: TimerView, onEnded?: () => void): Sessio
     askDiscard: () => (paused ? void discard() : setDialog('discard')),
     dialogs: (
       <>
-        {dialog === 'complete' && (
+        {dialog === 'complete' && isPhone && (
+          <PhoneCompleteSheet
+            timer={view.timer}
+            title={view.title}
+            workedMs={workedMs(view.timer, clock())}
+            offerMarkDone={view.habit !== null && !view.habit.checkedToday}
+            onComplete={(note, markDone, next) => void complete(note, markDone, next)}
+            onCancel={() => setDialog(null)}
+          />
+        )}
+        {dialog === 'complete' && !isPhone && (
           <CompleteDialog
             title={view.title}
             workedMs={workedMs(view.timer, clock())}

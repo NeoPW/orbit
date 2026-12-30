@@ -1,5 +1,7 @@
 import { NotFound } from '../../../app/NotFound.tsx';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
+import { PhoneTaskScreen } from './PhoneTaskScreen.tsx';
 import styles from './TaskPage.module.css';
 import { TaskDetails } from './TaskDetails.tsx';
 
@@ -7,6 +9,8 @@ import { TaskDetails } from './TaskDetails.tsx';
 export function TaskPage() {
   const route = useRoute();
   const id = route.name === 'task' ? route.id : '';
+  const isPhone = useIsPhone();
+  if (isPhone) return <PhoneTaskScreen key={id} id={id} />;
   return (
     <div className={styles.page}>
       <TaskDetails

@@ -35,12 +35,16 @@ const clock = () => new Date();
 export interface ExerciseSheetProps {
   /** The exercise to edit; a new exercise without it. */
   exercise?: Exercise;
+  /** The name a new exercise starts with. */
+  initialName?: string;
+  /** Called with a new exercise's id, before `onClose`. */
+  onCreated?: (id: string) => void;
   onClose: () => void;
 }
 
-export function ExerciseSheet({ exercise, onClose }: ExerciseSheetProps) {
+export function ExerciseSheet({ exercise, initialName, onCreated, onClose }: ExerciseSheetProps) {
   const { db } = useServices();
-  const [name, setName] = useState(exercise?.name ?? '');
+  const [name, setName] = useState(exercise?.name ?? initialName ?? '');
   const [kind, setKind] = useState<ExerciseKind>(exercise?.kind ?? 'strength');
   const [unit, setUnit] = useState<DistanceUnit>(exercise?.distanceUnit ?? 'km');
   const initialTiming = timingOf(exercise ?? { holdSeconds: null, rounds: null, switchSeconds: null });
@@ -71,6 +75,7 @@ export function ExerciseSheet({ exercise, onClose }: ExerciseSheetProps) {
       setErrors(result.errors);
       return;
     }
+    if (!exercise) onCreated?.(result.id);
     onClose();
   }
 

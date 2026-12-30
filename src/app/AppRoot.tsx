@@ -11,6 +11,7 @@ import { platform } from '../platform/platform.ts';
 import { SyncRunner } from '../features/sync/ui/SyncRunner.tsx';
 import { ServicesContext, type Services } from './services.ts';
 import { Shell } from './Shell.tsx';
+import { useBackButton } from './useBackButton.ts';
 import { StartScreen, type StartState } from './StartScreen.tsx';
 
 type LoadState = StartState | { kind: 'ready'; services: Services };
@@ -53,6 +54,7 @@ function ThemeApplier() {
 }
 
 function ReadyApp({ services }: { services: Services }) {
+  useBackButton();
   return (
     <ServicesContext.Provider value={services}>
       <MessageProvider>

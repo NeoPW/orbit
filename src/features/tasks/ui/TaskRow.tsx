@@ -8,14 +8,17 @@ import { deadlineBadge } from '../../../core/dates/deadline.ts';
 import { useToday } from '../../../core/dates/today.ts';
 import { useSettings } from '../../settings/data/settings.ts';
 import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import type { CSSProperties } from 'react';
 import type { Task } from '../data/tasks-repository.ts';
 import styles from './TaskRow.module.css';
-import { insertionIndex, useRowDrag } from './useRowDrag.ts';
+import { useLongPressDrag } from './useLongPressDrag.ts';
+import { insertionIndex, useRowDrag, type DragOrigin } from './useRowDrag.ts';
 import { useOpenTask } from './TaskPopup.tsx';
 import { useCompleteTask } from './useCompleteTask.ts';
+import { SwipeRow } from './SwipeRow.tsx';
 
 export interface TaskRowProps {
   task: Task;
@@ -105,6 +108,8 @@ export function TaskRow({
       }
     />
   );
+  // On the phone the row can be swiped, inside its outline.
+  const content = isPhone ? <SwipeRow task={task}>{row}</SwipeRow> : row;
   return colored ? (
     <div
       ref={wrapper}
@@ -112,14 +117,14 @@ export function TaskRow({
       data-highlighted={highlighted || undefined}
       style={{ '--pc': projectColor } as CSSProperties}
     >
-      {row}
+      {content}
     </div>
   ) : compact ? (
     <div ref={wrapper} className={`${styles.outlined} ${styles.neutral}${mark}`} data-highlighted={highlighted || undefined}>
-      {row}
+      {content}
     </div>
   ) : (
-    row
+    content
   );
 }
 
@@ -137,7 +142,8 @@ function CompactTags({
 }) {
   const today = useToday();
   const { settings } = useSettings();
-  const badge = task.dueDate ? deadlineBadge(task.dueDate, today, settings.leadDays) : null;
+  const formatDate = useFormatDate();
+  const badge = task.dueDate ? deadlineBadge(task.dueDate, today, settings.leadDays, formatDate) : null;
   const label = projectColor ? projectName : context;
   if (!label && !badge) return null;
   return (
@@ -145,7 +151,7 @@ function CompactTags({
       {label && (
         <span className={styles.compactProject}>
           {projectColor && <span className={styles.compactDot} aria-hidden="true" />}
-          {label}
+          <span className={styles.compactName}>{label}</span>
         </span>
       )}
       {badge && (
@@ -163,7 +169,7 @@ export type DropMarker = 'before' | 'after' | null;
 export interface ListDrag {
   /** The dragged task and how far it moved, in pixels. */
   dragging: { id: string; dy: number } | null;
-  start: (event: React.PointerEvent<HTMLElement>, taskId: string) => void;
+  start: (event: DragOrigin, taskId: string) => void;
   /** Where the drop line shows for a row. */
   marker: (taskId: string) => DropMarker;
 }
@@ -175,7 +181,8 @@ export interface TaskListProps {
   label?: string;
   /**
    * Makes the rows reorderable (a project's open tasks): called with the task and its new index within its group
-   * (the next steps, or the other tasks). Rows can be dragged by their handle, or moved with `Alt+↑` / `Alt+↓` on it.
+   * (the next steps, or the other tasks). Rows can be dragged by their handle, or moved with `Alt+↑` / `Alt+↓` on it;
+   * on the phone there is no handle and a long press picks the row up.
    */
   onMove?: (taskId: string, toIndex: number) => void;
   /** Whether next steps and other tasks are separate groups for `onMove` (a project's list); false for one flat list (Home's To do). Default true. */
@@ -195,6 +202,8 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true, group
   const container = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState('');
   const refocus = useRef<string | null>(null);
+  const isPhone = useIsPhone();
+  const longPress = useLongPressDrag(container, isPhone && Boolean(onMove));
 
   const groupOf = (task: Task) =>
     groupOfProp ? groupOfProp(task, tasks) : grouped ? tasks.filter((t) => t.isNextStep === task.isNextStep) : tasks;
@@ -281,18 +290,21 @@ export function TaskList({ tasks, rowProps, label, onMove, grouped = true, group
               data-task-id={task.id}
               data-zone={zone}
               style={dragged ? { transform: `translateY(${dragging.dy}px)` } : undefined}
+              {...(isPhone ? longPress(task.id, startDrag) : undefined)}
             >
-              <button
-                type="button"
-                className={styles.handle}
-                data-handle
-                aria-label={`Move ${task.title}`}
-                aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                onPointerDown={(e) => startDrag(e, task.id)}
-                onKeyDown={(e) => onHandleKey(e, task)}
-              >
-                <GripVertical aria-hidden="true" />
-              </button>
+              {!isPhone && (
+                <button
+                  type="button"
+                  className={styles.handle}
+                  data-handle
+                  aria-label={`Move ${task.title}`}
+                  aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+                  onPointerDown={(e) => startDrag(e, task.id)}
+                  onKeyDown={(e) => onHandleKey(e, task)}
+                >
+                  <GripVertical aria-hidden="true" />
+                </button>
+              )}
               <div className={styles.sortableRow}>
                 <TaskRow task={task} {...rowProps?.(task)} />
               </div>

@@ -3,7 +3,7 @@ import { NumberField } from '../../../core/ui/components/NumberField.tsx';
 import { isValidSetting, useSettings } from '../data/settings.ts';
 import styles from './SettingsScreen.module.css';
 
-function TargetField({ initial, save }: { initial: number | null; save: (value: number | null) => Promise<boolean> }) {
+export function TargetField({ initial, save }: { initial: number | null; save: (value: number | null) => Promise<boolean> }) {
   const [value, setValue] = useState<number | null>(initial);
   const [invalid, setInvalid] = useState(false);
   return (

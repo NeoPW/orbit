@@ -55,7 +55,12 @@
   transition: opacity var(--motion-fast) var(--ease-out);
 }
 
-div:hover > div > .startOnHover,
+@media (hover: hover) {
+  div:hover > div > .startOnHover {
+    opacity: 1;
+  }
+}
+
 .startOnHover:focus-within {
   opacity: 1;
 }
@@ -76,7 +81,7 @@ div:hover > div > .startOnHover,
   --pc: var(--color-text-faint);
 }
 
-/* Phone: rows never grow past the list; tags wrap under the title. */
+/* Phone: rows never grow past the list; the tags stay on one line and the project name is shortened, not the date. */
 @media (max-width: 639px) {
   .outlined {
     min-width: 0;
@@ -84,9 +89,22 @@ div:hover > div > .startOnHover,
   }
 
   .compact {
-    flex-wrap: wrap;
-    gap: 2px var(--space-3);
-    white-space: normal;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .compactProject {
+    min-width: 0;
+  }
+
+  .compactName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .compactDot,
+  .compactDue {
+    flex: none;
   }
 }
 
@@ -133,13 +151,20 @@ div:hover > div > .startOnHover,
   height: 16px;
 }
 
-.sortable:hover .handle,
-.handle:focus-visible {
+@media (hover: hover) {
+  .sortable:hover .handle {
+    opacity: 1;
+  }
+}
+
+:where(html:not([data-input='touch'])) .handle:focus-visible {
   opacity: 1;
 }
 
-.handle:hover {
-  color: var(--color-text);
+@media (hover: hover) {
+  .handle:hover {
+    color: var(--color-text);
+  }
 }
 
 .dragging {
@@ -161,4 +186,35 @@ div:hover > div > .startOnHover,
 
 .dropAfter {
   box-shadow: 0 2px 0 var(--color-primary);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .handle:active {
+    background: var(--color-pressed);
+    opacity: 1;
+  }
+}
+
+/* Phone: reordering by long press. After the drag rules above, which it overrides. */
+@media (max-width: 639px) {
+  /* A long press picks a row up: no text selection or callout on the way there. */
+  .sortable {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* The picked up row is lifted. The scale sits inside, so that it does not stretch the drag's translation. */
+  .dragging {
+    background: none;
+    box-shadow: none;
+  }
+
+  .dragging > .sortableRow {
+    scale: 1.03;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+    box-shadow: var(--shadow-raised);
+  }
 }

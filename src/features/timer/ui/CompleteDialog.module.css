@@ -22,6 +22,15 @@
   color: var(--color-text-muted);
 }
 
+/* Above the on-screen keyboard. */
+@media (max-width: 639px) {
+  .dialog {
+    bottom: var(--keyboard-inset, 0px);
+    max-height: calc(100dvh - var(--keyboard-inset, 0px) - var(--space-6));
+    overflow-y: auto;
+  }
+}
+
 .actions {
   display: flex;
   justify-content: flex-end;

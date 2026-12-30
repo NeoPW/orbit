@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { FormContext } from './form-context.ts';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
 import selectStyles from './Select.module.css';
 import fieldStyles from './TextField.module.css';
@@ -14,6 +15,9 @@ export interface Suggestion {
 
 export interface SuggestionFieldProps {
   label: string;
+  /** The label is only read out; the field then needs a placeholder. */
+  labelHidden?: boolean;
+  placeholder?: string;
   value: string;
   onChange: (value: string) => void;
   suggestions: Suggestion[];
@@ -26,7 +30,7 @@ export interface SuggestionFieldProps {
  * A text field with a popup of suggestions: the arrows move, a plain Enter or Tab picks, Escape closes. Shift+Enter is
  * left alone (it saves the form around the field). The popup is placed like the `Select` popup.
  */
-export function SuggestionField({ label, value, onChange, suggestions, onSubmit, error }: SuggestionFieldProps) {
+export function SuggestionField({ label, labelHidden, placeholder, value, onChange, suggestions, onSubmit, error }: SuggestionFieldProps) {
   const id = useId();
   const listId = `${id}-list`;
   const errorId = `${id}-error`;
@@ -34,6 +38,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
   const [active, setActive] = useState(-1);
   const anchor = useRef<HTMLDivElement>(null);
   const popup = useRef<HTMLDivElement>(null);
+  const form = useContext(FormContext);
   const shown = open && suggestions.length > 0;
 
   usePopoverPlacement(shown, anchor, popup);
@@ -45,6 +50,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
   }, [shown]);
 
   function pick(index: number) {
+    form.changed();
     suggestions[index]?.choose();
     setOpen(false);
     setActive(-1);
@@ -79,7 +85,7 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
 
   return (
     <div className={fieldStyles.field}>
-      <label htmlFor={id} className={fieldStyles.label}>
+      <label htmlFor={id} className={labelHidden ? 'visually-hidden' : fieldStyles.label}>
         {label}
       </label>
       <div ref={anchor} className={selectStyles.anchor}>
@@ -88,7 +94,9 @@ export function SuggestionField({ label, value, onChange, suggestions, onSubmit,
           type="text"
           role="combobox"
           autoComplete="off"
+          enterKeyHint={onSubmit ? 'go' : form.enterKeyHint}
           className={fieldStyles.control}
+          placeholder={placeholder}
           value={value}
           aria-autocomplete="list"
           aria-expanded={shown}

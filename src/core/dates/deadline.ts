@@ -29,11 +29,11 @@ export interface DeadlineBadge {
   tone: DeadlineTone;
 }
 
-export function deadlineBadge(deadline: string, today: string, leadDays: number): DeadlineBadge {
+export function deadlineBadge(deadline: string, today: string, leadDays: number, format: (date: string) => string = formatDate): DeadlineBadge {
   const days = daysUntil(deadline, today);
   if (days < 0) return { label: 'Overdue', tone: 'overdue' };
   if (days === 0) return { label: 'Today', tone: 'soon' };
   if (days === 1) return { label: 'Tomorrow', tone: 'soon' };
   if (days <= leadDays) return { label: `In ${days} days`, tone: 'soon' };
-  return { label: formatDate(deadline), tone: 'none' };
+  return { label: format(deadline), tone: 'none' };
 }

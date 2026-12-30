@@ -23,8 +23,10 @@
   color: var(--color-text-faint);
 }
 
-.control:hover {
-  border-color: var(--color-text-faint);
+@media (hover: hover) {
+  .control:hover {
+    border-color: var(--color-text-faint);
+  }
 }
 
 .control:focus-visible {
@@ -55,6 +57,7 @@
 /* Touch targets on the phone: fields and dropdowns at least 44 px high. */
 @media (max-width: 639px) {
   .control {
+    width: 100%;
     min-height: 44px;
   }
 }

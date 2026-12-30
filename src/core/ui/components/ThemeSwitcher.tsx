@@ -7,14 +7,16 @@ export interface ThemeSwitcherProps {
   onChange: (id: ThemeId) => void;
   /** Shows the theme names next to the swatches (Settings). */
   showNames?: boolean;
+  /** One full-width row per theme (the phone's theme sheet); with `showNames`. */
+  list?: boolean;
   /** Accessible name of the group. */
   label?: string;
 }
 
 /** One swatch button per colour theme: the theme's ground with a dot in its accent. */
-export function ThemeSwitcher({ value, onChange, showNames = false, label = 'Colour theme' }: ThemeSwitcherProps) {
+export function ThemeSwitcher({ value, onChange, showNames = false, list = false, label = 'Colour theme' }: ThemeSwitcherProps) {
   return (
-    <div className={`${styles.switcher} ${showNames ? styles.named : ''}`} role="group" aria-label={label}>
+    <div className={`${styles.switcher} ${showNames ? styles.named : ''} ${list ? styles.list : ''}`} role="group" aria-label={label}>
       {THEMES.map((theme) => (
         <button
           key={theme.id}

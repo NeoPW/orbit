@@ -66,4 +66,12 @@
   .content {
     padding: var(--space-4) calc(var(--space-4) + env(safe-area-inset-right, 0px)) var(--space-6) calc(var(--space-4) + env(safe-area-inset-left, 0px));
   }
+
+  /* A screen with a docked bar (data-dock: the rest timer, the floating add button) fills the scroll area, so the bar sits above the navigation. */
+  .content:has([data-dock]),
+  .content :has([data-dock]) {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+  }
 }

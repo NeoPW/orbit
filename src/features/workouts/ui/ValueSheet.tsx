@@ -63,7 +63,7 @@ export function ValueSheet({ title, field, unit, initial, picture, onApply, onSa
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ...(EXTRA[field].length > 0 ? EXTRA[field].slice(0, 1) : ['']), '0'];
 
   return (
-    <Sheet title={title} onClose={onClose} onSave={() => apply(onApply)} saveLabel="OK">
+    <Sheet title={title} onClose={onClose} onSave={() => apply(onApply)} saveLabel="OK" guard={false}>
       <output className={styles.value} aria-label="Value">
         <span className={styles.number}>{shown || '–'}</span>
         {unit && <span className={styles.unit}>{unit}</span>}

@@ -17,8 +17,10 @@
   transition: border-color var(--motion-fast) var(--ease-out);
 }
 
-.field:hover {
-  border-color: var(--color-text-faint);
+@media (hover: hover) {
+  .field:hover {
+    border-color: var(--color-text-faint);
+  }
 }
 
 .field:focus {
@@ -34,8 +36,10 @@
   cursor: text;
 }
 
-.viewBox:hover {
-  border-color: var(--color-border);
+@media (hover: hover) {
+  .viewBox:hover {
+    border-color: var(--color-border);
+  }
 }
 
 .viewBox:focus-visible {
@@ -47,5 +51,41 @@
 @media (max-width: 639px) {
   .field {
     min-height: 88px;
+    field-sizing: content;
+  }
+}
+
+/* The phone's empty note: one quiet row. */
+.emptyNote {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.emptyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: text;
+}
+
+.hint {
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .viewBox:active,
+  .emptyRow:active {
+    background: var(--color-pressed);
   }
 }

@@ -1,7 +1,7 @@
 import { ChevronLeft, ChevronRight, NotebookPen } from 'lucide-react';
 import { useRef, useState, type TouchEvent } from 'react';
 import { addDays, useNow, useToday } from '../../../core/dates/today.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDay } from '../../../core/dates/useFormatDate.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
 import { LogWorkSheet } from '../../work-log/ui/LogWorkSheet.tsx';
@@ -23,6 +23,7 @@ export function TodayScreen() {
   const now = useNow(60000);
   const [chosen, setChosen] = useState<string | null>(null);
   const [logging, setLogging] = useState(false);
+  const formatDay = useFormatDay();
   const start = useRef<{ x: number; y: number } | null>(null);
   // Never later than today, also after midnight passes while a past day is shown.
   const day = chosen && chosen < today ? chosen : today;
@@ -60,15 +61,21 @@ export function TodayScreen() {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <IconButton label="Previous day" tooltip="none" icon={<ChevronLeft />} onClick={() => go(-1)} />
+        <div className={styles.side}>
+          <IconButton label="Previous day" tooltip="none" icon={<ChevronLeft />} onClick={() => go(-1)} />
+        </div>
         <h1 className={styles.title}>
           <span>{isToday ? 'Today' : weekday(day)}</span>
           <span className={styles.date}>
             {isToday && `${weekday(day)} `}
-            {formatDate(day)}
+            {formatDay(day)}
           </span>
         </h1>
-        <IconButton label="Next day" tooltip="none" icon={<ChevronRight />} disabled={isToday} onClick={() => go(1)} />
+        <div className={`${styles.side} ${styles.end}`}>
+          {/* Only today: the log takes a start time of today, not another day. */}
+          {isToday && <IconButton label="Log work" tooltip="none" icon={<NotebookPen />} onClick={() => setLogging(true)} />}
+          <IconButton label="Next day" tooltip="none" icon={<ChevronRight />} disabled={isToday} onClick={() => go(1)} />
+        </div>
       </header>
       <div
         className={styles.swipe}
@@ -81,7 +88,7 @@ export function TodayScreen() {
           now={now}
           today={today}
           hourHeight={48}
-          label={isToday ? 'Work today' : `Work on ${weekday(day)} ${formatDate(day)}`}
+          label={isToday ? 'Work today' : `Work on ${weekday(day)} ${formatDay(day)}`}
           emptyText="Nothing logged"
           emptyAction={
             isToday ? (

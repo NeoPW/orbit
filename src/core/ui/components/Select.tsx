@@ -1,5 +1,8 @@
 import { ChevronDown } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { useIsPhone } from '../useIsPhone.ts';
+import { BottomSheet } from './BottomSheet.tsx';
+import { FormContext } from './form-context.ts';
 import { useOutsidePress, usePopoverPlacement } from './popover.ts';
 import styles from './TextField.module.css';
 import selectStyles from './Select.module.css';
@@ -37,7 +40,8 @@ function Dot({ color }: { color?: string }) {
  * A styled dropdown: a button showing the chosen value and a popup list with
  * optional groups and colour dots. Arrow keys, Enter, Space, Escape, type-ahead
  * and a click outside work as in a native select. The popup is rendered next to
- * the button (not in a portal), so it also works inside a Sheet.
+ * the button (not in a portal), so it also works inside a Sheet. On the phone the
+ * list is a bottom sheet.
  */
 export function Select({ label, value, onChange, options, error, id }: SelectProps) {
   const ownId = useId();
@@ -55,18 +59,22 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
   const selected = flat.find((option) => option.value === value);
   const enabled = (index: number) => !flat[index]?.disabled;
 
-  usePopoverPlacement(open, anchor, popup);
-  useOutsidePress(open, [anchor, popup], () => setOpen(false));
+  const isPhone = useIsPhone();
+  const form = useContext(FormContext);
+  const Option = isPhone ? 'button' : 'div';
+
+  usePopoverPlacement(open && !isPhone, anchor, popup);
+  useOutsidePress(open && !isPhone, [anchor, popup], () => setOpen(false));
 
   // Keep the active option in view.
   useEffect(() => {
     if (open) popup.current?.querySelector('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' });
-  }, [open, active]);
+  }, [open, active, isPhone]);
 
   // The popup is at least as wide as the button.
   useEffect(() => {
-    if (open && popup.current && anchor.current) popup.current.style.minWidth = `${anchor.current.offsetWidth}px`;
-  }, [open]);
+    if (open && !isPhone && popup.current && anchor.current) popup.current.style.minWidth = `${anchor.current.offsetWidth}px`;
+  }, [open, isPhone]);
 
   function step(from: number, direction: 1 | -1): number {
     for (let i = 1; i <= flat.length; i++) {
@@ -86,7 +94,9 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
     if (!option || option.disabled) return;
     setOpen(false);
     button.current?.focus();
-    if (option.value !== value) onChange(option.value);
+    if (option.value === value) return;
+    form.changed();
+    onChange(option.value);
   }
 
   function typeAhead(char: string, now: number): boolean {
@@ -139,8 +149,9 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
   const renderOption = (option: SelectOption) => {
     const at = flat.indexOf(option);
     return (
-      <div
+      <Option
         key={`${option.value}-${at}`}
+        type={isPhone ? 'button' : undefined}
         id={`${listId}-${at}`}
         role="option"
         aria-selected={option.value === value}
@@ -155,9 +166,26 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
         <Dot color={option.color} />
         <span className={selectStyles.optionLabel}>{option.label}</span>
         {option.value === value && <span aria-hidden="true">✓</span>}
-      </div>
+      </Option>
     );
   };
+
+  const list = (
+    <div ref={popup} id={listId} role="listbox" aria-label={label} className={isPhone ? selectStyles.sheetList : selectStyles.popup}>
+      {options.map((item) =>
+        'group' in item ? (
+          <div key={item.group} role="group" aria-label={item.group}>
+            <div className={selectStyles.groupLabel} aria-hidden="true">
+              {item.group}
+            </div>
+            {item.options.map(renderOption)}
+          </div>
+        ) : (
+          renderOption(item)
+        ),
+      )}
+    </div>
+  );
 
   return (
     <div className={styles.field}>
@@ -184,22 +212,14 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
           <span className={selectStyles.value}>{selected?.label ?? ''}</span>
           <ChevronDown className={selectStyles.chevron} aria-hidden="true" />
         </button>
-        {open && (
-          <div ref={popup} id={listId} role="listbox" aria-label={label} className={selectStyles.popup}>
-            {options.map((item) =>
-              'group' in item ? (
-                <div key={item.group} role="group" aria-label={item.group}>
-                  <div className={selectStyles.groupLabel} aria-hidden="true">
-                    {item.group}
-                  </div>
-                  {item.options.map(renderOption)}
-                </div>
-              ) : (
-                renderOption(item)
-              ),
-            )}
-          </div>
-        )}
+        {open &&
+          (isPhone ? (
+            <BottomSheet label={label} title={label} onClose={() => setOpen(false)}>
+              {list}
+            </BottomSheet>
+          ) : (
+            list
+          ))}
       </div>
       {error && (
         <p id={errorId} className={styles.error}>

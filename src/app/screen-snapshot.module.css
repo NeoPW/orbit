@@ -1,0 +1,13 @@
+/* Above the screens, below the messages; sheets are in the top layer. */
+.snapshot {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.snapshot * {
+  animation: none !important;
+  transition: none !important;
+}

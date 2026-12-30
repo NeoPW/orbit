@@ -32,6 +32,7 @@ import { BottomNav } from './BottomNav.tsx';
 import styles from './Shell.module.css';
 import { AppSheets } from './shortcuts/AppSheets.tsx';
 import { ShortcutProvider } from './shortcuts/ShortcutProvider.tsx';
+import { useScreenNavigation } from './useScreenNavigation.ts';
 
 // The gallery is only imported in development; the production bundle has no trace of it.
 const ComponentGallery: ComponentType | null = import.meta.env.DEV ? lazy(() => import('./dev/ComponentGallery.tsx')) : null;
@@ -63,6 +64,7 @@ export function Shell() {
   const { storage } = useServices();
   const isPhone = useIsPhone();
   const Screen = SCREENS[route.name] ?? NotFound;
+  const { scroller, content, onScroll } = useScreenNavigation(route, isPhone);
 
   // The Today and workout screens exist only in the phone layout; wide windows show Home.
   const phoneOnlyOnWide = isPhoneOnly(route) && !isPhone;
@@ -103,20 +105,21 @@ export function Shell() {
               <ShortcutProvider>
                 <div className={`${styles.shell} ${isPhone ? styles.phone : ''}`}>
                   {!isPhone && <Sidebar current={sectionOf(route)} />}
-                  <div className={styles.main}>
+                  <div ref={scroller} className={styles.main} onScroll={onScroll}>
                     {storage === 'memory' && (
                       <p className={styles.banner} role="alert">
                         <TriangleAlert aria-hidden="true" />
                         This browser offers no storage for Orbit: data is not saved and is lost when the page is closed.
                       </p>
                     )}
-                    <main className={styles.content}>
+                    <main ref={content} className={styles.content}>
                       <Suspense fallback={null}>
                         <Screen />
                       </Suspense>
                     </main>
                   </div>
-                  {isPhone && <BottomNav current={sectionOf(route)} />}
+                  {/* The task screen has its own action bar at the bottom. */}
+                  {isPhone && route.name !== 'task' && <BottomNav current={sectionOf(route)} />}
                   <MessageHost />
                 </div>
               </ShortcutProvider>

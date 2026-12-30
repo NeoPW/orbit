@@ -2,7 +2,7 @@ import { EllipsisVertical, Flag, List, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
-import { formatDate } from '../../../core/dates/format.ts';
+import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useNow } from '../../../core/dates/today.ts';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
 import { Menu } from '../../../core/ui/components/Menu.tsx';
@@ -61,6 +61,7 @@ export interface SessionHeaderProps {
  */
 export function SessionHeader({ session, progress, onList, onFinish, onDiscard, onDelete, onDone }: SessionHeaderProps) {
   const [renaming, setRenaming] = useState(false);
+  const formatDate = useFormatDate();
   const running = session.endedAt === null;
   return (
     <header className={styles.header}>

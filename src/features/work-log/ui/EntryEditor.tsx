@@ -66,7 +66,7 @@ function EntryEditorHost({ ids, onClose }: { ids: string[]; onClose: () => void 
   if (data.entries.length === 0) return null;
   const stretches = [...data.entries].sort((a, b) => blockTimes(a).start.getTime() - blockTimes(b).start.getTime());
   return (
-    <Sheet title="Choose a stretch" onClose={onClose} onSave={onClose} saveLabel="Close">
+    <Sheet title="Choose a stretch" onClose={onClose} onSave={onClose} saveLabel="Close" guard={false}>
       <div className={styles.stretches} role="list" aria-label="Stretches">
         {stretches.map((e) => {
           const { start, end } = blockTimes(e);
@@ -147,6 +147,7 @@ function EntryForm({ entry, onClose }: { entry: LogEntry; onClose: () => void })
       <Sheet title="Log entry" onClose={onClose} onSave={() => void save()} onDelete={() => setDeleting(true)}>
         <TimeField
           label="Start time"
+          required
           value={start}
           onChange={(value) => {
             setStart(value);

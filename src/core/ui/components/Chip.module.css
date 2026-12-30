@@ -22,8 +22,10 @@
   transition: filter var(--motion-fast) var(--ease-out);
 }
 
-.clickable:hover {
-  filter: brightness(1.2);
+@media (hover: hover) {
+  .clickable:hover {
+    filter: brightness(1.2);
+  }
 }
 
 .neutral {
@@ -68,4 +70,12 @@
   height: 8px;
   border-radius: 50%;
   background: var(--chip-color);
+}
+
+/* Pressed (touch): see theme.css. */
+@media (hover: none) {
+  .clickable:active {
+    transition: none;
+    filter: brightness(1.35);
+  }
 }
