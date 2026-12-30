@@ -57,6 +57,7 @@
 /* Touch targets on the phone: fields and dropdowns at least 44 px high. */
 @media (max-width: 639px) {
   .control {
+    width: 100%;
     min-height: 44px;
   }
 }

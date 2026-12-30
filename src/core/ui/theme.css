@@ -62,7 +62,7 @@
 
   /* Derived from the theme's base tokens above, so every theme gets them. */
   --color-surface-hover: color-mix(in srgb, var(--color-surface-raised) 88%, var(--color-text));
-  --color-pressed: color-mix(in srgb, var(--color-surface-raised) 80%, var(--color-text));
+  --color-pressed: color-mix(in srgb, var(--color-surface-raised) 90%, var(--color-text));
   --color-pressed-primary: color-mix(in srgb, var(--color-primary) 72%, var(--color-bg));
   --color-sheet: color-mix(in srgb, var(--color-surface) 50%, var(--color-surface-raised));
   --color-scrim: rgb(0 0 0 / 0.6);

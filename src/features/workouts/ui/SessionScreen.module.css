@@ -119,8 +119,9 @@ button.cardOpen {
 
 .highlighted {
   outline: 2px solid var(--color-primary);
-  outline-offset: var(--space-2);
-  border-radius: var(--radius-sm);
+  /* On the tile's own edge, not as a second frame inside it. */
+  outline-offset: calc(var(--space-4) - 2px);
+  border-radius: 1px;
 }
 
 .superset {
