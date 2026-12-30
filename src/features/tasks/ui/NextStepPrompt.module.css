@@ -52,8 +52,11 @@
   cursor: pointer;
 }
 
-.row[data-active='true'] {
-  background: var(--color-surface-hover);
+/* The keyboard's position; on touch it would look like a stuck press. */
+@media (hover: hover) {
+  .row[data-active='true'] {
+    background: var(--color-surface-hover);
+  }
 }
 
 .rowTitle {
