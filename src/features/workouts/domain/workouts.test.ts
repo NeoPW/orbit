@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KIND_COLORS, addableExercises, clampRest, moveDown, moveUp, parseTiming, remove, restSecondsOf, timingOf, validateExercise, validateWorkout } from './workouts.ts';
+import { KIND_COLORS, addableExercises, clampRest, matchingExercises, parseTiming, restSecondsOf, timingOf, validateExercise, validateWorkout } from './workouts.ts';
 
 describe('exercise validation', () => {
   it('requires a name', () => {
@@ -20,15 +20,10 @@ describe('workout validation', () => {
 });
 
 describe('exercise list', () => {
-  it('moves an exercise up', () => {
-    expect(moveUp(['bench', 'ohp', 'dips'], 2)).toEqual(['bench', 'dips', 'ohp']);
-    expect(moveUp(['bench', 'ohp'], 0)).toEqual(['bench', 'ohp']);
-  });
-
-  it('moves down and removes', () => {
-    expect(moveDown(['a', 'b', 'c'], 0)).toEqual(['b', 'a', 'c']);
-    expect(moveDown(['a', 'b'], 1)).toEqual(['a', 'b']);
-    expect(remove(['a', 'b', 'c'], 1)).toEqual(['a', 'c']);
+  it('matches names by part, ignoring case and outer spaces', () => {
+    const all = [{ name: 'Bench press' }, { name: 'Dips' }];
+    expect(matchingExercises(all, ' PRESS ')).toEqual([all[0]]);
+    expect(matchingExercises(all, '')).toEqual(all);
   });
 
   it('does not offer an exercise twice', () => {

@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useServices } from '../../../app/services.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import type { PlanEntry } from '../../../core/db/schema.ts';
-import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
+import { Button } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
 import fieldStyles from '../../../core/ui/components/TextField.module.css';
 import { Select } from '../../../core/ui/components/Select.tsx';
@@ -14,7 +14,10 @@ import { WeekdayPicker } from '../../../core/ui/components/WeekdayPicker.tsx';
 import { listExercises } from '../data/exercises-repository.ts';
 import { createWorkout, deleteWorkout, loadLinkOptions, updateWorkout, type WorkoutView } from '../data/workouts-repository.ts';
 import { formatTarget, NEW_TARGET, parseTarget, takesTarget, targetToInput, type TargetErrors, type TargetInput } from '../domain/plans.ts';
-import { addableExercises, moveDown, moveUp, remove, type WorkoutErrors } from '../domain/workouts.ts';
+import { moveExercise, removeExercise, type WorkoutOrder } from '../domain/workout-order.ts';
+import { addableExercises, type WorkoutErrors } from '../domain/workouts.ts';
+import { ExerciseOrderList } from './ExerciseOrderList.tsx';
+import { PickExercisesSheet } from './PickExercisesSheet.tsx';
 import { TargetEditor } from './TargetEditor.tsx';
 import styles from './WorkoutSheet.module.css';
 
@@ -48,6 +51,7 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
   const [targetErrors, setTargetErrors] = useState<Record<string, TargetErrors>>({});
   const [errors, setErrors] = useState<WorkoutErrors>({});
   const [confirming, setConfirming] = useState(false);
+  const [picking, setPicking] = useState(false);
   const exercises = useLiveQuery((database) => listExercises(database), []);
   const links = useLiveQuery(
     (database) => loadLinkOptions(database, { projectId: workout?.projectId ?? null, goalId: workout?.goalId ?? null, habitId: workout?.habitId ?? null }),
@@ -68,6 +72,12 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
   function setTarget(id: string, value: TargetInput | null) {
     setTargets((current) => (value ? { ...without(current, id), [id]: value } : without(current, id)));
     setTargetErrors((current) => without(current, id));
+  }
+
+  function reorder(change: (order: WorkoutOrder) => WorkoutOrder) {
+    const next = change({ ids: exerciseIds, supersets });
+    setExerciseIds(next.ids);
+    setSupersets(new Set(next.supersets));
   }
 
   /** The plan of the form, or null after showing the errors of its targets. */
@@ -113,22 +123,20 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
           }}
         />
         <div>
-          <ul className={styles.list} aria-label="Exercises">
-            {exerciseIds.map((id, index) => {
+          <ExerciseOrderList
+            ids={exerciseIds}
+            supersets={supersets}
+            nameOf={(id) => byId.get(id)?.name ?? '…'}
+            onMove={(from, to) => reorder((order) => moveExercise(order, from, to))}
+            onRemove={(index) => reorder((order) => removeExercise(order, index))}
+          >
+            {(id, index) => {
               const kind = byId.get(id)?.kind;
               const input = targets[id];
               const parsed = kind && input ? parseTarget(kind, input) : null;
               const last = index === exerciseIds.length - 1;
-              const linked = !last && supersets.has(id);
-              const linkedFrom = index > 0 && supersets.has(exerciseIds[index - 1]!);
               return (
-                <li key={id} className={styles.item} data-superset={linked || linkedFrom || undefined}>
-                  <div className={styles.row}>
-                    <span className={styles.name}>{byId.get(id)?.name ?? '…'}</span>
-                    <IconButton label="Move up" icon={<ArrowUp />} className={styles.button} disabled={index === 0} onClick={() => setExerciseIds((l) => moveUp(l, index))} />
-                    <IconButton label="Move down" icon={<ArrowDown />} className={styles.button} disabled={last} onClick={() => setExerciseIds((l) => moveDown(l, index))} />
-                    <IconButton label="Remove" icon={<X />} className={styles.button} onClick={() => setExerciseIds((l) => remove(l, index))} />
-                  </div>
+                <>
                   {kind &&
                     takesTarget(kind) &&
                     (input && open === id ? (
@@ -154,7 +162,7 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
                   {!last && (
                     <Switch
                       label="Superset with next"
-                      checked={linked}
+                      checked={supersets.has(id)}
                       onChange={(on) =>
                         setSupersets((current) => {
                           const next = new Set(current);
@@ -165,22 +173,15 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
                       }
                     />
                   )}
-                </li>
+                </>
               );
-            })}
-          </ul>
+            }}
+          </ExerciseOrderList>
           {errors.exercises && <p className={fieldStyles.error}>{errors.exercises}</p>}
         </div>
-        <Select
-          label="Add exercise"
-          value=""
-          onChange={(id) => {
-            if (id === '') return;
-            setExerciseIds((l) => [...l, id]);
-            setErrors((e) => ({ ...e, exercises: undefined }));
-          }}
-          options={[{ value: '', label: addable.length === 0 ? 'No more exercises' : 'Choose…' }, ...addable.map((e) => ({ value: e.id, label: e.name }))]}
-        />
+        <Button icon={<Plus />} className={styles.add} onClick={() => setPicking(true)}>
+          Add exercise
+        </Button>
         <div className={styles.labelled}>
           <span>Training days</span>
           <WeekdayPicker value={days} onChange={setDays} />
@@ -189,6 +190,18 @@ export function WorkoutSheet({ workout, onClose }: WorkoutSheetProps) {
         <Select label="Goal" value={goal} onChange={setGoal} options={[{ value: '', label: 'None' }, ...(links?.goals ?? [])]} />
         <Select label="Habit" value={habit} onChange={setHabit} options={[{ value: '', label: 'None' }, ...(links?.habits ?? [])]} />
       </Sheet>
+      {picking && (
+        <PickExercisesSheet
+          exercises={addable}
+          none={exercises?.length === 0}
+          onClose={() => setPicking(false)}
+          onAdd={(ids) => {
+            setExerciseIds((l) => [...l, ...ids.filter((id) => !l.includes(id))]);
+            setErrors((e) => ({ ...e, exercises: undefined }));
+            setPicking(false);
+          }}
+        />
+      )}
       {confirming && workout && (
         <ConfirmDialog
           title="Delete workout"
