@@ -26,6 +26,7 @@ import { TaskList, type ListDrag } from '../../tasks/ui/TaskRow.tsx';
 import { insertionIndex, useRowDrag } from '../../tasks/ui/useRowDrag.ts';
 import { dropMarker, homeDrop, type DropRow, type HomeDrop } from '../domain/home-drop.ts';
 import { TaskSheet } from '../../tasks/ui/TaskSheet.tsx';
+import { QuickAddSheet } from '../../tasks/ui/QuickAddSheet.tsx';
 import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
 import { useCompleteTask } from '../../tasks/ui/useCompleteTask.ts';
 import { DailyNoteField } from '../../daily-notes/ui/DailyNoteField.tsx';
@@ -471,7 +472,7 @@ export function HomeScreen() {
           </aside>
         )}
       </div>
-      {creating && <TaskSheet onClose={() => setCreating(false)} />}
+      {creating && (isPhone ? <QuickAddSheet onClose={() => setCreating(false)} /> : <TaskSheet onClose={() => setCreating(false)} />)}
       {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
     </>
   );

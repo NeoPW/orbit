@@ -1,0 +1,152 @@
+/* The phone's quick add, inside a bare Sheet. */
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-lg);
+}
+
+/* The only field of the sheet: the caret shows where typing goes. */
+.title:focus,
+.title:focus-visible {
+  outline: none;
+}
+
+.title::placeholder {
+  color: var(--color-text-faint);
+}
+
+.error {
+  color: var(--color-red);
+  font-size: var(--text-sm);
+}
+
+/* About three and a half rows, so the chips stay in view above the keyboard. */
+.suggestions {
+  max-height: 160px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.suggestion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggestion:active {
+  background: var(--color-pressed);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.chips {
+  display: flex;
+  flex: 1;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip svg {
+  width: 16px;
+  height: 16px;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* A project or goal fills the chip with its own colour. */
+.chip.assigned[aria-pressed='true'] {
+  border-color: var(--dot, var(--color-border));
+  background: color-mix(in srgb, var(--dot, var(--color-primary)) 28%, var(--color-surface));
+  color: var(--color-text);
+}
+
+.chip:active {
+  filter: brightness(1.35);
+}
+
+.chipText {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+.send {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  cursor: pointer;
+}
+
+.send:active:not(:disabled) {
+  background: var(--color-pressed-primary);
+  scale: 0.96;
+}
+
+.send:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.send svg {
+  width: 20px;
+  height: 20px;
+}
