@@ -3,13 +3,14 @@ import { createContext, useCallback, useContext, useLayoutEffect, useRef, useSta
 import { pathOf } from '../../../core/routing/routes.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
 import { useBackLayer } from '../../../core/ui/back-layers.ts';
+import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { Button, IconButton } from '../../../core/ui/components/Button.tsx';
 import styles from './TaskPopup.module.css';
 import { TaskDetails } from './TaskDetails.tsx';
 
 const TaskPopupContext = createContext<((id: string) => void) | null>(null);
 
-/** Opens a task in the popup over the current screen. */
+/** Opens a task: in the popup over the current screen, on the phone on its own screen. */
 export function useOpenTask(): (id: string) => void {
   const open = useContext(TaskPopupContext);
   if (!open) throw new Error('useOpenTask() needs a TaskPopupProvider');
@@ -21,7 +22,14 @@ export function TaskPopupProvider({ children }: { children: ReactNode }) {
   const path = pathOf(useRoute());
   // The popup belongs to the screen it was opened on: another address closes it without an effect.
   const [opened, setOpened] = useState<{ id: string; path: string } | null>(null);
-  const open = useCallback((id: string) => setOpened({ id, path: window.location.pathname + window.location.search }), []);
+  const isPhone = useIsPhone();
+  const open = useCallback(
+    (id: string) => {
+      if (isPhone) navigate({ name: 'task', id });
+      else setOpened({ id, path: window.location.pathname + window.location.search });
+    },
+    [isPhone],
+  );
   const close = useCallback(() => setOpened(null), []);
   const shown = opened !== null && opened.path === path ? opened : null;
   return (

@@ -118,7 +118,8 @@ export function Shell() {
                       </Suspense>
                     </main>
                   </div>
-                  {isPhone && <BottomNav current={sectionOf(route)} />}
+                  {/* The task screen has its own action bar at the bottom. */}
+                  {isPhone && route.name !== 'task' && <BottomNav current={sectionOf(route)} />}
                   <MessageHost />
                 </div>
               </ShortcutProvider>

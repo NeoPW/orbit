@@ -18,6 +18,7 @@ Out of scope:
 ### Modified Capabilities
 - `tasks`
 - `mobile-layout`
+- `notifications`
 
 ## Impact
 
