@@ -1,0 +1,66 @@
+.value {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.step {
+  min-height: 44px;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-xl);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.key:hover,
+.key:focus-visible {
+  background: var(--color-surface-hover);
+}
+
+.key:active {
+  background: var(--color-primary-soft);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.same {
+  min-height: 48px;
+}

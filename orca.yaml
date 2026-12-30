@@ -1,0 +1,5 @@
+# Orca: prepares each new worktree (https://orca.dev/docs/model/orca-yaml)
+scripts:
+  setup: |
+    npm ci
+setupAgentStartupPolicy: wait-for-setup

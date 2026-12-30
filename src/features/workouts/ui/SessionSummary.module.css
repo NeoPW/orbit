@@ -1,0 +1,142 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  text-align: center;
+}
+
+.header > svg {
+  width: 48px;
+  height: 48px;
+  color: var(--color-secondary);
+}
+
+.header > h1,
+.header > p {
+  margin: 0;
+}
+
+.header > p {
+  color: var(--color-text-muted);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: var(--space-2);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.figure > span {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.figure > strong {
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.best {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-amber-soft);
+}
+
+.best > svg {
+  flex-shrink: 0;
+  color: var(--color-amber);
+}
+
+.best > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.best strong {
+  color: var(--color-amber);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  list-style: none;
+}
+
+.list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-left: 4px solid var(--kind);
+}
+
+.list > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.list > li > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.sets {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.change,
+.up {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.up {
+  color: var(--color-secondary);
+}
+
+.links {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-2);
+}
+
+.actions > button {
+  justify-content: center;
+  min-height: 52px;
+}

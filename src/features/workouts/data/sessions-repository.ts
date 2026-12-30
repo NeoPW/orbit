@@ -1,8 +1,8 @@
-import { and, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { localToday } from '../../../core/dates/deadline.ts';
 import { createFields, deleteFields, newId, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
-import { exercises, logEntries, sessionExercises, sessionSets, workoutSessions, type DistanceUnit, type ExerciseKind } from '../../../core/db/schema.ts';
+import { exercises, logEntries, sessionExercises, sessionSets, workoutSessions, workouts, type DistanceUnit, type Equipment, type ExerciseKind, type PlanEntry } from '../../../core/db/schema.ts';
 import { checkHabit } from '../../habits/data/habits-repository.ts';
 import { insertLogEntryQuery } from '../../work-log/data/log-repository.ts';
 import { sessionMinutes, validateSet, type PastSetRow, type SetInput } from '../domain/sessions.ts';
@@ -27,6 +27,10 @@ export interface SessionExerciseView {
   holdSeconds: number | null;
   rounds: number | null;
   switchSeconds: number | null;
+  equipment: Equipment | null;
+  barKg: number | null;
+  /** The workout's plan entry copied at start; null without one. */
+  plan: PlanEntry | null;
   sets: SessionSet[];
 }
 
@@ -73,7 +77,9 @@ export async function startSession(db: Db, clock: Clock, workoutId: string | nul
       logEntryId: null,
     }),
     ...(workout?.exercises ?? []).map((exercise, position) =>
-      db.insert(sessionExercises).values({ ...createFields(clock), sessionId: session.id, exerciseId: exercise.id, position }),
+      db
+        .insert(sessionExercises)
+        .values({ ...createFields(clock), sessionId: session.id, exerciseId: exercise.id, position, plan: workout?.plan[exercise.id] ?? null }),
     ),
   ]);
   return session.id;
@@ -132,6 +138,9 @@ export async function getSession(db: Db, id: string): Promise<SessionView | unde
         holdSeconds: exercise?.holdSeconds ?? null,
         rounds: exercise?.rounds ?? null,
         switchSeconds: exercise?.switchSeconds ?? null,
+        equipment: exercise?.equipment ?? null,
+        barKg: exercise?.barKg ?? null,
+        plan: row.plan,
         sets: setRows.filter((s) => s.sessionExerciseId === row.id).sort(byPosition),
       };
     }),
@@ -228,21 +237,37 @@ export async function replaceSessionExercise(db: Db, clock: Clock, sessionExerci
   if (!row || (await liveSets(db, row.id)).length > 0 || !(await exerciseIsLive(db, exerciseId))) return false;
   const rows = await liveSessionExercises(db, row.sessionId);
   if (rows.some((r) => r.exerciseId === exerciseId)) return false;
+  // The old exercise's target does not carry over; a superset link belongs to the place and stays.
+  const plan = row.plan?.supersetNext ? { target: null, supersetNext: true } : null;
   await db
     .update(sessionExercises)
-    .set({ ...updateFields(clock), exerciseId })
+    .set({ ...updateFields(clock), exerciseId, plan })
     .where(eq(sessionExercises.id, row.id));
   return true;
 }
 
 /** Removes the exercise and its sets from the session, in one batch. */
 export async function removeSessionExercise(db: Db, clock: Clock, sessionExerciseId: string): Promise<void> {
+  const row = await sessionExerciseRow(db, sessionExerciseId);
+  if (!row) return;
+  const rows = await liveSessionExercises(db, row.sessionId);
+  const previous = rows[rows.findIndex((r) => r.id === row.id) - 1];
+  // Removing the end of a superset ends it there, so the one before does not link to the next exercise.
+  const unlink = previous?.plan?.supersetNext && !row.plan?.supersetNext ? previous : null;
   await db.batch([
     db.update(sessionExercises).set(deleteFields(clock)).where(eq(sessionExercises.id, sessionExerciseId)),
     db
       .update(sessionSets)
       .set(deleteFields(clock))
       .where(and(eq(sessionSets.sessionExerciseId, sessionExerciseId), notDeleted(sessionSets))),
+    ...(unlink
+      ? [
+          db
+            .update(sessionExercises)
+            .set({ ...updateFields(clock), plan: { target: unlink.plan!.target, supersetNext: false } })
+            .where(eq(sessionExercises.id, unlink.id)),
+        ]
+      : []),
   ]);
 }
 
@@ -255,15 +280,15 @@ async function kindOf(db: Db, sessionExerciseId: string): Promise<ExerciseKind |
   return row?.kind;
 }
 
-/** Logs a set after the exercise's other sets, validated for the exercise's kind. */
-export async function logSet(db: Db, clock: Clock, sessionExerciseId: string, input: SetInput): Promise<SetWriteResult> {
+/** Logs a set after the exercise's other sets, validated for the exercise's kind; `warmup` marks a warm-up set. */
+export async function logSet(db: Db, clock: Clock, sessionExerciseId: string, input: SetInput, { warmup = false } = {}): Promise<SetWriteResult> {
   const kind = await kindOf(db, sessionExerciseId);
   if (!kind) return { ok: false, error: 'This exercise is no longer in the session' };
   const result = validateSet(kind, input);
   if (!result.ok) return result;
   const sets = await liveSets(db, sessionExerciseId);
   const position = sets.reduce((max, s) => Math.max(max, s.position + 1), 0);
-  await db.insert(sessionSets).values({ ...createFields(clock), sessionExerciseId, position, ...result.values });
+  await db.insert(sessionSets).values({ ...createFields(clock), sessionExerciseId, position, warmup, ...result.values });
   return { ok: true };
 }
 
@@ -287,7 +312,7 @@ export async function deleteSet(db: Db, clock: Clock, setId: string): Promise<vo
   await db.update(sessionSets).set(deleteFields(clock)).where(eq(sessionSets.id, setId));
 }
 
-/** The sets of the given exercises in finished, non-deleted sessions other than `excludeSessionId`, for "last time". */
+/** The work sets of the given exercises in finished, non-deleted sessions other than `excludeSessionId`, for "last time". */
 export async function loadLastTimeRows(db: Db, exerciseIds: string[], excludeSessionId: string): Promise<PastSetRow[]> {
   if (exerciseIds.length === 0) return [];
   const rows = await db
@@ -311,20 +336,61 @@ export async function loadLastTimeRows(db: Db, exerciseIds: string[], excludeSes
         notDeleted(workoutSessions),
         isNotNull(workoutSessions.endedAt),
         inArray(sessionExercises.exerciseId, exerciseIds),
+        eq(sessionSets.warmup, false),
       ),
     );
   return rows.filter((r) => r.sessionId !== excludeSessionId);
 }
 
+/** The workout the session started from, while it exists, with its stored exercise list. */
+async function sourceWorkout(db: Db, session: WorkoutSession) {
+  if (!session.workoutId) return undefined;
+  const [row] = await db
+    .select()
+    .from(workouts)
+    .where(and(eq(workouts.id, session.workoutId), notDeleted(workouts)));
+  return row;
+}
+
+export interface FinishPreview {
+  /** The exercises without sets, which finishing leaves out. */
+  empty: string[];
+  /** The exercises with sets that the session's workout does not list: those that can be added to it. */
+  addable: { exerciseId: string; name: string }[];
+  /** The name of the session's workout while it exists. */
+  workout: string | null;
+}
+
+/** What finishing the session will leave out, and what it can add to the workout. */
+export async function finishPreview(db: Db, id: string): Promise<FinishPreview> {
+  const view = await getSession(db, id);
+  if (!view) return { empty: [], addable: [], workout: null };
+  const workout = await sourceWorkout(db, view.session);
+  return {
+    workout: workout?.name ?? null,
+    empty: view.exercises.filter((e) => e.sets.length === 0).map((e) => e.name),
+    addable: workout
+      ? view.exercises
+          .filter((e) => e.sets.length > 0 && !e.deleted && !workout.exerciseIds.includes(e.exerciseId))
+          .map((e) => ({ exerciseId: e.exerciseId, name: e.name }))
+      : [],
+  };
+}
+
 /**
- * Ends the running session now and writes its workout log entry (from its start, its length,
- * its name as note, its project and goal) in one batch; then checks its habit for today.
+ * Ends the running session now in one batch: leaves out the exercises without sets, adds those of `addToPlan` that the
+ * preview offers to the end of the workout (without a target), and writes the workout log entry (from its start, its
+ * length, its name as note, its project and goal). Then checks its habit for today.
  */
-export async function finishSession(db: Db, clock: Clock, id: string): Promise<void> {
+export async function finishSession(db: Db, clock: Clock, id: string, { addToPlan = [] as string[] } = {}): Promise<void> {
   const session = await liveSession(db, id);
   if (!session || session.endedAt !== null) return;
   const endedAt = clock().toISOString();
   const entryId = newId();
+  const view = (await getSession(db, id))!;
+  const empty = view.exercises.filter((e) => e.sets.length === 0).map((e) => e.id);
+  const workout = await sourceWorkout(db, session);
+  const added = (await finishPreview(db, id)).addable.map((e) => e.exerciseId).filter((e) => addToPlan.includes(e));
   await db.batch([
     insertLogEntryQuery(
       db,
@@ -345,6 +411,15 @@ export async function finishSession(db: Db, clock: Clock, id: string): Promise<v
       .update(workoutSessions)
       .set({ ...updateFields(clock), endedAt, logEntryId: entryId })
       .where(eq(workoutSessions.id, id)),
+    ...(empty.length > 0 ? [db.update(sessionExercises).set(deleteFields(clock)).where(inArray(sessionExercises.id, empty))] : []),
+    ...(workout && added.length > 0
+      ? [
+          db
+            .update(workouts)
+            .set({ ...updateFields(clock), exerciseIds: [...workout.exerciseIds, ...added] })
+            .where(eq(workouts.id, workout.id)),
+        ]
+      : []),
   ]);
   // checkHabit does nothing for a habit that no longer exists.
   if (session.habitId) await checkHabit(db, clock, session.habitId, localToday(clock()));
@@ -385,6 +460,14 @@ export async function discardSession(db: Db, clock: Clock, id: string): Promise<
 export async function deleteSession(db: Db, clock: Clock, id: string): Promise<void> {
   const session = await liveSession(db, id);
   if (session) await removeSession(db, clock, session);
+}
+
+/** The finished sessions started at or after the instant. */
+export function listFinishedSince(db: Db, since: string): Promise<WorkoutSession[]> {
+  return db
+    .select()
+    .from(workoutSessions)
+    .where(and(notDeleted(workoutSessions), isNotNull(workoutSessions.endedAt), gte(workoutSessions.startedAt, since)));
 }
 
 /** The most recently started finished sessions, newest first. */

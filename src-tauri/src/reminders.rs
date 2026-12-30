@@ -1,7 +1,8 @@
 //! The `reminders` plugin on Android: forwards each command to the Kotlin `RemindersPlugin`
 //! (src-tauri/gen/android/.../reminders), which schedules reminders with the alarm service,
-//! checks them with the sync server when due, shows the ongoing focus notification, keeps the
-//! screen on during a workout session and vibrates for the workout timers.
+//! checks them with the sync server when due, shows the ongoing focus and workout notifications
+//! (with the workout's +15 s and Skip actions), keeps the screen on during a workout session and
+//! vibrates for the workout timers.
 
 use serde_json::Value;
 use tauri::{
@@ -43,6 +44,21 @@ async fn vibrate(state: State<'_, Reminders>, payload: Value) -> Result<Value, S
 }
 
 #[tauri::command]
+async fn show_workout(state: State<'_, Reminders>, payload: Value) -> Result<Value, String> {
+    forward(&state, "showWorkout", payload).await
+}
+
+#[tauri::command]
+async fn clear_workout(state: State<'_, Reminders>) -> Result<Value, String> {
+    forward(&state, "clearWorkout", Value::Null).await
+}
+
+#[tauri::command]
+async fn take_workout_actions(state: State<'_, Reminders>) -> Result<Value, String> {
+    forward(&state, "takeWorkoutActions", Value::Null).await
+}
+
+#[tauri::command]
 async fn take_launch_route(state: State<'_, Reminders>) -> Result<Value, String> {
     forward(&state, "takeLaunchRoute", Value::Null).await
 }
@@ -65,6 +81,9 @@ pub fn init() -> TauriPlugin<Wry> {
             clear_ongoing,
             keep_screen_on,
             vibrate,
+            show_workout,
+            clear_workout,
+            take_workout_actions,
             take_launch_route,
             permission_state,
             request_permission

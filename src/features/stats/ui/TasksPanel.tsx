@@ -4,7 +4,7 @@ import type { StatsDetail } from '../data/detail-loader.ts';
 import type { Period } from '../domain/period.ts';
 import { formatTimeToDone, taskFigures, taskTrend } from '../domain/task-stats.ts';
 import styles from './StatsScreen.module.css';
-import { TrendChart } from './TrendChart.tsx';
+import { TrendChart } from '../../../core/ui/components/TrendChart.tsx';
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (

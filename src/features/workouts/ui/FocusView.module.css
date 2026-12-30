@@ -1,0 +1,308 @@
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+}
+
+.segments > span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-border);
+}
+
+.segments > span[data-done] {
+  background: var(--color-secondary);
+}
+
+.segments > span[data-current] {
+  background: var(--color-primary);
+}
+
+.focus header > * {
+  margin: 0;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kind);
+}
+
+.name {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.targetLine {
+  color: var(--color-text-muted);
+}
+
+.hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-amber-soft);
+  color: var(--color-amber);
+  font-size: var(--text-sm);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--space-2);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 48px;
+  padding: var(--space-2);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.cell > strong {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.cellDone {
+  border: 1px solid transparent;
+  background: color-mix(in srgb, var(--kind) 16%, transparent);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.cellCurrent {
+  border: 2px solid var(--color-primary);
+  color: var(--color-text);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+
+.stepButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+  color: var(--color-text);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.stepButton svg {
+  width: 28px;
+  height: 28px;
+}
+
+.stepButton:active {
+  background: var(--color-primary-soft);
+}
+
+.value {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.number {
+  font-size: 2.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.big .number {
+  font-size: 3.75rem;
+}
+
+.big .stepButton {
+  width: 72px;
+  height: 72px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.unit {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.quick {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.quick > button {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.quick > button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+  font-weight: 700;
+}
+
+.failure {
+  margin: 0;
+  color: var(--color-amber);
+  font-weight: 600;
+  text-align: center;
+}
+
+.addWeight {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: var(--space-3);
+}
+
+.tapValue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 96px;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.doneButton {
+  justify-content: center;
+  min-height: 64px;
+  font-size: var(--text-lg);
+}
+
+.doneCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  text-align: center;
+}
+
+.doneCard > svg {
+  width: 48px;
+  height: 48px;
+  color: var(--color-secondary);
+}
+
+.doneCard > h3,
+.doneCard > p {
+  margin: 0;
+}
+
+.doneCard > p {
+  color: var(--color-text-muted);
+}
+
+.doneCard > .comparison {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-secondary-soft);
+  color: var(--color-secondary);
+  font-size: var(--text-sm);
+}
+
+.doneActions {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.large {
+  justify-content: center;
+  min-height: 52px;
+}
+
+.upNext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.upNextLabel {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react';
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { navigate, useRoute } from '../core/routing/useRoute.ts';
 import { useIsPhone } from '../core/ui/useIsPhone.ts';
-import { sectionOf, type RouteName } from '../core/routing/routes.ts';
+import { sectionOf, type RouteName, isPhoneOnly } from '../core/routing/routes.ts';
 import { MessageHost } from '../core/ui/messages/MessageHost.tsx';
 import { GoalPage } from '../features/goals/ui/GoalPage.tsx';
 import { HomeScreen } from '../features/home/ui/HomeScreen.tsx';
@@ -19,7 +19,9 @@ import { TaskPopupProvider } from '../features/tasks/ui/TaskPopup.tsx';
 import { NotificationClicks } from './useNotificationClicks.ts';
 import { TaskPage } from '../features/tasks/ui/TaskPage.tsx';
 import { FocusMode } from '../features/timer/ui/FocusMode.tsx';
+import { ExerciseHistory } from '../features/workouts/ui/ExerciseHistory.tsx';
 import { SessionScreen } from '../features/workouts/ui/SessionScreen.tsx';
+import { SessionSummary } from '../features/workouts/ui/SessionSummary.tsx';
 import { WorkoutsScreen } from '../features/workouts/ui/WorkoutsScreen.tsx';
 import { WorkoutSummaryProvider } from '../features/workouts/ui/WorkoutSummary.tsx';
 import { TodayScreen } from '../features/timeline/ui/TodayScreen.tsx';
@@ -41,6 +43,9 @@ const SCREENS: Partial<Record<RouteName, ComponentType>> = {
   today: TodayScreen,
   workouts: WorkoutsScreen,
   'workout-session': SessionScreen,
+  'workout-exercise': SessionScreen,
+  'workout-summary': SessionSummary,
+  'exercise-history': ExerciseHistory,
   plan: PlanScreen,
   goal: GoalPage,
   project: ProjectPage,
@@ -59,8 +64,8 @@ export function Shell() {
   const isPhone = useIsPhone();
   const Screen = SCREENS[route.name] ?? NotFound;
 
-  // The Today, Workouts and session screens exist only in the phone layout; wide windows show Home.
-  const phoneOnlyOnWide = (route.name === 'today' || route.name === 'workouts' || route.name === 'workout-session') && !isPhone;
+  // The Today and workout screens exist only in the phone layout; wide windows show Home.
+  const phoneOnlyOnWide = isPhoneOnly(route) && !isPhone;
   useEffect(() => {
     if (phoneOnlyOnWide) navigate({ name: 'home' });
   }, [phoneOnlyOnWide]);

@@ -11,6 +11,12 @@ fn main() {
                     "clear_ongoing",
                     "keep_screen_on",
                     "vibrate",
+                    "show_workout",
+                    "clear_workout",
+                    "take_workout_actions",
+                    // Event listeners (the workout actions); Tauri forwards these to the Kotlin plugin.
+                    "register_listener",
+                    "remove_listener",
                     "take_launch_route",
                     "permission_state",
                     "request_permission",

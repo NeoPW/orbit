@@ -75,3 +75,10 @@ describe('clearing timers', () => {
     expect(withoutExercise({ rest, run }, 's1', 'se-stretch', 'stretch')).toEqual({ rest, run: null });
   });
 });
+
+describe('rest alert', () => {
+  it('keeps what comes next and its text, also after a change', () => {
+    const alert = { next: 'se-1', title: 'Rest over — Bench press, set 4', body: '8 × 62.5 kg · last time 8 × 60 kg' };
+    expect(adjustRest(startRest('s', 'bench', 90, 0, alert), 15)).toMatchObject({ ...alert, endsAt: 105000 });
+  });
+});

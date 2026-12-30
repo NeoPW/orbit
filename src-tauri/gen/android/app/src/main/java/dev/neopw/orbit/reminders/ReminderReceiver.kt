@@ -10,6 +10,12 @@ class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val id = intent.getIntExtra(AlarmScheduler.EXTRA_ID, -1)
     val reminder = ReminderStore.find(context, id) ?: return
+    // At the end of a rest the ongoing workout notification goes back to the running time.
+    WorkoutStore.load(context)?.takeIf { it.rest?.reminderId == id }?.let { state ->
+      val rested = state.copy(rest = null)
+      WorkoutStore.save(context, rested)
+      Notifier.showWorkout(context, rested)
+    }
     val done = goAsync()
     thread {
       try {

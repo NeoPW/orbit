@@ -7,6 +7,12 @@ export type Route =
   | { name: 'workouts' }
   /** A workout session, running or finished (phone layout only). */
   | { name: 'workout-session'; id: string }
+  /** The focus view of one exercise of a session; `entry` is the session exercise (phone layout only). */
+  | { name: 'workout-exercise'; id: string; entry: string }
+  /** The summary of a finished session (phone layout only). */
+  | { name: 'workout-summary'; id: string }
+  /** An exercise's history (phone layout only). */
+  | { name: 'exercise-history'; id: string }
   | { name: 'plan' }
   /** The Review tab; `week` (a Monday, `yyyy-mm-dd`) is kept in the address (`?week=`), the current week when missing. */
   | { name: 'review'; week?: string }
@@ -47,8 +53,17 @@ const ID_PREFIXES = {
   project: '/projects/',
   task: '/tasks/',
   'workout-session': '/workouts/sessions/',
+  'exercise-history': '/workouts/exercises/',
   'review-history': '/review/history/',
 } as const;
+
+/** The last segment of a session's summary address; any other segment there is a session exercise. */
+const SUMMARY = 'summary';
+
+/** Screens that exist only in the phone layout; a wide window shows Home instead. */
+export function isPhoneOnly(route: Route): boolean {
+  return route.name === 'today' || sectionOf(route) === 'workouts';
+}
 
 type StaticName = keyof typeof STATIC_PATHS;
 type IdName = keyof typeof ID_PREFIXES;
@@ -56,6 +71,10 @@ type IdName = keyof typeof ID_PREFIXES;
 export const HOME: Route = { name: 'home' };
 
 export function pathOf(route: Route): string {
+  if (route.name === 'workout-exercise' || route.name === 'workout-summary') {
+    const page = route.name === 'workout-summary' ? SUMMARY : encodeURIComponent(route.entry);
+    return `${ID_PREFIXES['workout-session']}${encodeURIComponent(route.id)}/${page}`;
+  }
   if (route.name in ID_PREFIXES) {
     const { name, id } = route as Extract<Route, { name: IdName }>;
     return ID_PREFIXES[name] + encodeURIComponent(id);
@@ -88,6 +107,9 @@ export function sectionOf(route: Route): Section | null {
       return 'today';
     case 'workouts':
     case 'workout-session':
+    case 'workout-exercise':
+    case 'workout-summary':
+    case 'exercise-history':
       return 'workouts';
     case 'settings':
       return 'settings';
@@ -136,10 +158,13 @@ function routeOfPath(path: string, query: URLSearchParams, dev: boolean): Route 
   }
   for (const [name, prefix] of Object.entries(ID_PREFIXES) as [IdName, string][]) {
     if (!path.startsWith(prefix)) continue;
-    const rest = path.slice(prefix.length);
-    if (rest === '' || rest.includes('/')) return null;
+    const [first = '', page, ...more] = path.slice(prefix.length).split('/');
+    if (first === '' || more.length > 0) return null;
     try {
-      return { name, id: decodeURIComponent(rest) };
+      const id = decodeURIComponent(first);
+      if (page === undefined) return { name, id };
+      if (name !== 'workout-session' || page === '') return null;
+      return page === SUMMARY ? { name: 'workout-summary', id } : { name: 'workout-exercise', id, entry: decodeURIComponent(page) };
     } catch {
       return null;
     }

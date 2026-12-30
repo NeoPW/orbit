@@ -17,6 +17,7 @@ export const LOG_SOURCES = ['manual', 'habit', 'task', 'timer', 'workout'] as co
 export const NOTE_TARGET_TYPES = ['project', 'goal'] as const;
 export const EXERCISE_KINDS = ['strength', 'bodyweight', 'endurance', 'timed'] as const;
 export const DISTANCE_UNITS = ['km', 'm'] as const;
+export const EQUIPMENT_KINDS = ['barbell', 'dumbbell', 'machine'] as const;
 
 export type GoalStatus = (typeof GOAL_STATUSES)[number];
 export type MeasureType = (typeof MEASURE_TYPES)[number];
@@ -27,6 +28,28 @@ export type LogSource = (typeof LOG_SOURCES)[number];
 export type NoteTargetType = (typeof NOTE_TARGET_TYPES)[number];
 export type ExerciseKind = (typeof EXERCISE_KINDS)[number];
 export type DistanceUnit = (typeof DISTANCE_UNITS)[number];
+export type Equipment = (typeof EQUIPMENT_KINDS)[number];
+
+/** What a workout plans for one strength or bodyweight exercise (see openspec workout-plans). */
+export interface Target {
+  sets: number;
+  repMin: number;
+  /** Null: no top. */
+  repMax: number | null;
+  toFailure: boolean;
+  /** Warm-up sets before the work sets (strength only), 0 to 3. */
+  warmups: number;
+  progression: boolean;
+  /** The progression's step in kg; for bodyweight it applies to the added weight. */
+  stepKg: number;
+}
+
+/** An exercise's place in a workout's plan. */
+export interface PlanEntry {
+  target: Target | null;
+  /** Linked with the next exercise as a superset. */
+  supersetNext: boolean;
+}
 
 /** Each synced table's own columns (besides the shared ones), one factory per table so builders are never reused. */
 export const columns = {
@@ -176,12 +199,20 @@ export const columns = {
     holdSeconds: integer('hold_seconds'),
     rounds: integer('rounds'),
     switchSeconds: integer('switch_seconds'),
+    /** Only for `strength`; null means other equipment. */
+    equipment: text('equipment', { enum: EQUIPMENT_KINDS }),
+    /** The bar's weight in kg; only for `barbell`. */
+    barKg: real('bar_kg'),
   }),
   workouts: () => ({
     ...shared(),
     name: text('name').notNull(),
     /** JSON array of exercise ids, in the workout's order. */
     exerciseIds: text('exercise_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Plan entries by exercise id; entries of exercises not in `exerciseIds` are ignored. */
+    plan: text('plan', { mode: 'json' }).$type<Record<string, PlanEntry>>(),
+    /** Training days, weekday numbers (1 = Monday ... 7 = Sunday). */
+    days: text('days', { mode: 'json' }).$type<number[]>(),
     projectId: text('project_id'),
     goalId: text('goal_id'),
     habitId: text('habit_id'),
@@ -207,6 +238,8 @@ export const columns = {
     exerciseId: text('exercise_id').notNull(),
     /** Order within the session; gaps are allowed. */
     position: integer('position').notNull(),
+    /** The workout's plan entry, copied when the session started. */
+    plan: text('plan', { mode: 'json' }).$type<PlanEntry>(),
   }),
   sessionSets: () => ({
     ...shared(),
@@ -214,12 +247,14 @@ export const columns = {
     position: integer('position').notNull(),
     /** Strength and bodyweight. */
     reps: integer('reps'),
-    /** Strength, in kg. */
+    /** Strength: the weight in kg. Bodyweight: the added weight (negative for assistance), null for none. */
     weightKg: real('weight_kg'),
     /** Endurance, in the exercise's distance unit. */
     distance: real('distance'),
     /** Endurance. */
     durationSeconds: integer('duration_seconds'),
+    /** A warm-up set: not counted as work. */
+    warmup: integer('warmup', { mode: 'boolean' }).notNull().default(false),
   }),
   weeklyReviews: () => ({
     ...shared(),

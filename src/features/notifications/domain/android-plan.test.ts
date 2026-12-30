@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ongoingText, phoneReminders, reminderId, timerReminders } from './android-plan.ts';
+import { ongoingText, phoneReminders, REST_REMINDER_ID, reminderId, timerReminders, workoutNotification } from './android-plan.ts';
 import { planReminders, type ReminderInput, type ReminderSettings } from './plan-reminders.ts';
 
 const local = (y: number, m: number, d: number, h = 0, min = 0) => new Date(y, m - 1, d, h, min);
@@ -98,8 +98,16 @@ describe('workout timer alerts', () => {
   it('alerts at the end of the rest (Locked during rest)', () => {
     const list = timerReminders({ ...none, rest: { sessionId: 's1', endsAt: t(18, 6, 30) } }, t(18, 5, 0));
     expect(list).toEqual([
-      { id: expect.any(Number), at: t(18, 6, 30), title: 'Rest over', body: 'Time for the next set', route: '/workouts/sessions/s1', check: null },
+      { id: expect.any(Number), at: t(18, 6, 30), title: 'Rest over', body: 'Time for the next set', route: '/workouts/sessions/s1', check: null, channel: 'workout' },
     ]);
+  });
+
+  it.each([
+    ['Strength', 'Rest over — Bench press, set 4', '8 × 62.5 kg · last time 8 × 60 kg'],
+    ['Bodyweight to failure', 'Rest over — Pull-ups, set 3', 'to failure · last time 9 reps'],
+  ])('says what comes next and opens it (%s)', (_, title, body) => {
+    const rest = { sessionId: 's1', endsAt: t(18, 6, 30), next: 'se1', title, body };
+    expect(timerReminders({ ...none, rest }, t(18, 5, 0))).toMatchObject([{ title, body, route: '/workouts/sessions/s1/se1' }]);
   });
 
   it('has nothing for a skipped or ended rest (Skipped)', () => {
@@ -121,5 +129,25 @@ describe('workout timer alerts', () => {
       ['10:01:10', 'Hamstring stretch done'],
     ]);
     expect(new Set(list.map((r) => r.id)).size).toBe(3);
+  });
+});
+
+describe('ongoing workout notification', () => {
+  const session = { id: 's1', name: 'Push day', startedAt: '2026-11-24T17:00:00.000Z' };
+  const now = new Date('2026-11-24T17:10:00.000Z').getTime();
+  const rest = { sessionId: 's1', endsAt: now + 48000, nextName: 'Overhead press' };
+
+  it('shows the countdown and what comes next while resting', () => {
+    expect(workoutNotification(session, rest, now)).toMatchObject({
+      title: 'Push day',
+      startedAt: now - 600000,
+      route: '/workouts/sessions/s1',
+      rest: { endsAt: now + 48000, next: 'Overhead press next', reminderId: REST_REMINDER_ID },
+    });
+  });
+
+  it('shows no countdown for another session or an ended rest', () => {
+    expect(workoutNotification(session, { ...rest, sessionId: 'other' }, now).rest).toBeNull();
+    expect(workoutNotification(session, rest, now + 60000).rest).toBeNull();
   });
 });

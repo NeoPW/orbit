@@ -1,8 +1,8 @@
 import { and, eq } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { createFields, deleteFields, notDeleted, updateFields, type Clock } from '../../../core/db/records.ts';
-import { exercises, sessionExercises, sessionSets, workoutSessions, workouts, type DistanceUnit, type ExerciseKind } from '../../../core/db/schema.ts';
-import { clampRest, validateExercise, type ExerciseErrors, type Timing } from '../domain/workouts.ts';
+import { exercises, sessionExercises, sessionSets, workoutSessions, workouts, type DistanceUnit, type Equipment, type ExerciseKind } from '../../../core/db/schema.ts';
+import { clampRest, DEFAULT_BAR_KG, validateBar, validateExercise, type ExerciseErrors, type Timing } from '../domain/workouts.ts';
 
 export type Exercise = typeof exercises.$inferSelect;
 
@@ -13,6 +13,10 @@ export interface ExerciseInput {
   distanceUnit: DistanceUnit | null;
   /** Used for `timed` only; the defaults when missing. */
   timing?: Timing | null;
+  /** Used for `strength` only; null for other equipment. */
+  equipment?: Equipment | null;
+  /** Used for a barbell only; 20 kg when missing. */
+  barKg?: number | null;
 }
 
 export type ExerciseResult = { ok: true; id: string } | { ok: false; errors: ExerciseErrors };
@@ -29,7 +33,14 @@ function valuesOf(input: ExerciseInput) {
     kind: input.kind,
     distanceUnit: input.kind === 'endurance' ? (input.distanceUnit ?? 'km') : null,
     ...timingValues(input),
+    ...equipmentValues(input),
   };
+}
+
+/** The stored equipment of a strength exercise, with the bar weight of a barbell; none for other types. */
+function equipmentValues(input: ExerciseInput) {
+  const equipment = input.kind === 'strength' ? (input.equipment ?? null) : null;
+  return { equipment, barKg: equipment === 'barbell' ? (input.barKg ?? DEFAULT_BAR_KG) : null };
 }
 
 /** The stored run settings: the input's for a timed exercise (null for the defaults), none for other types. */
@@ -40,7 +51,8 @@ function timingValues(input: ExerciseInput) {
 
 async function errorsOf(db: Db, input: ExerciseInput, ownId?: string): Promise<ExerciseErrors> {
   const others = (await listExercises(db)).filter((e) => e.id !== ownId).map((e) => e.name);
-  return validateExercise(input.name, others);
+  const { barKg } = equipmentValues(input);
+  return { ...validateExercise(input.name, others), ...(barKg === null ? {} : validateBar(barKg)) };
 }
 
 export async function createExercise(db: Db, clock: Clock, input: ExerciseInput): Promise<ExerciseResult> {
@@ -63,7 +75,7 @@ export async function exerciseHasSets(db: Db, exerciseId: string): Promise<boole
   return row !== undefined;
 }
 
-/** Updates the exercise; once it has sets, its stored type and unit are kept whatever the input says (its run settings stay editable). */
+/** Updates the exercise; once it has sets, its stored type and unit are kept whatever the input says (its run settings and equipment stay editable). */
 export async function updateExercise(db: Db, clock: Clock, id: string, input: ExerciseInput): Promise<ExerciseResult> {
   const errors = await errorsOf(db, input, id);
   if (Object.keys(errors).length > 0) return { ok: false, errors };
@@ -71,15 +83,16 @@ export async function updateExercise(db: Db, clock: Clock, id: string, input: Ex
   const locked = await exerciseHasSets(db, id);
   await db
     .update(exercises)
-    .set({ ...updateFields(clock), ...(locked ? { name: values.name, ...(await lockedTiming(db, id, input)) } : values) })
+    .set({ ...updateFields(clock), ...(locked ? { name: values.name, ...(await lockedSettings(db, id, input)) } : values) })
     .where(and(eq(exercises.id, id), notDeleted(exercises)));
   return { ok: true, id };
 }
 
-/** For an exercise whose type is fixed: the input's run settings when it is a timed exercise, else nothing. */
-async function lockedTiming(db: Db, id: string, input: ExerciseInput) {
+/** For an exercise whose type is fixed: the input's run settings of a timed exercise, or equipment of a strength one, else nothing. */
+async function lockedSettings(db: Db, id: string, input: ExerciseInput) {
   const [row] = await db.select({ kind: exercises.kind }).from(exercises).where(eq(exercises.id, id));
-  return row?.kind === 'timed' ? timingValues({ ...input, kind: 'timed' }) : {};
+  if (row?.kind === 'timed') return timingValues({ ...input, kind: 'timed' });
+  return row?.kind === 'strength' ? equipmentValues({ ...input, kind: 'strength' }) : {};
 }
 
 /** Stores the exercise's rest time, kept within 15 seconds and 10 minutes. */

@@ -8,6 +8,7 @@ import {
   addSessionExercise,
   deleteSession,
   discardSession,
+  finishPreview,
   finishSession,
   getRunningSession,
   getSession,
@@ -21,7 +22,7 @@ import {
   startSession,
   updateFinishedSession,
 } from './sessions-repository.ts';
-import { createWorkout, getWorkout } from './workouts-repository.ts';
+import { createWorkout, getWorkout, updateWorkout } from './workouts-repository.ts';
 
 let now = new Date('2026-11-10T17:05:00Z');
 const clock = () => now;
@@ -53,6 +54,83 @@ async function setup() {
 
 const names = async (db: Awaited<ReturnType<typeof setup>>['db'], id: string) => (await getSession(db, id))?.exercises.map((e) => e.name);
 const liveEntries = async (db: Awaited<ReturnType<typeof setup>>['db']) => (await db.select().from(logEntries)).filter((e) => e.deletedAt === null);
+
+describe('finishing', () => {
+  async function pushDay() {
+    const { db, ids, workoutId } = await setup();
+    const id = await startSession(db, clock, workoutId);
+    await addSessionExercise(db, clock, id, ids['Push-ups']!);
+    const [bench, , pushups] = (await getSession(db, id))!.exercises;
+    await logSet(db, clock, bench!.id, input({ reps: '8', weight: '60' }));
+    await logSet(db, clock, pushups!.id, input({ reps: '20' }));
+    return { db, ids, workoutId, id };
+  }
+
+  it('names and leaves out the exercises without sets, keeping the workout', async () => {
+    const { db, ids, workoutId, id } = await pushDay();
+    expect(await finishPreview(db, id)).toEqual({ workout: 'Push day', empty: ['Dips'], addable: [{ exerciseId: ids['Push-ups'], name: 'Push-ups' }] });
+    await finishSession(db, clock, id);
+    expect(await names(db, id)).toEqual(['Bench press', 'Push-ups']);
+    expect((await getWorkout(db, workoutId))?.exercises.map((e) => e.name)).toEqual(['Bench press', 'Dips']);
+  });
+
+  it('adds the ticked exercises to the end of the workout', async () => {
+    const { db, ids, workoutId, id } = await pushDay();
+    await finishSession(db, clock, id, { addToPlan: [ids['Push-ups']!, ids['Run']!] });
+    expect((await getWorkout(db, workoutId))?.exercises.map((e) => e.name)).toEqual(['Bench press', 'Dips', 'Push-ups']);
+  });
+});
+
+describe('plans and warm-ups', () => {
+  const target = { sets: 4, repMin: 6, repMax: 8, toFailure: false, warmups: 2, progression: true, stepKg: 2.5 };
+
+  async function planned() {
+    const { db, ids } = await setup();
+    const bench = ids['Bench press']!;
+    const dips = ids['Dips']!;
+    const fly = ids['Push-ups']!;
+    const workout = await createWorkout(db, clock, {
+      name: 'Plan day',
+      exerciseIds: [bench, dips, fly],
+      plan: { [bench]: { target, supersetNext: false }, [dips]: { target: null, supersetNext: true } },
+      projectId: null,
+      goalId: null,
+      habitId: null,
+    });
+    if (!workout.ok) throw new Error('invalid');
+    return { db, ids, workoutId: workout.id, sessionId: await startSession(db, clock, workout.id) };
+  }
+
+  it("keeps the targets of the session's start when the workout changes", async () => {
+    const { db, ids, workoutId, sessionId } = await planned();
+    await updateWorkout(db, clock, workoutId, {
+      name: 'Plan day',
+      exerciseIds: [ids['Bench press']!],
+      plan: { [ids['Bench press']!]: { target: { ...target, sets: 5, repMin: 5, repMax: 5 }, supersetNext: false } },
+      projectId: null,
+      goalId: null,
+      habitId: null,
+    });
+    expect((await getSession(db, sessionId))?.exercises.map((e) => e.plan?.target ?? null)).toEqual([target, null, null]);
+  });
+
+  it('flags a warm-up set and leaves it out of last time', async () => {
+    const { db, ids, sessionId } = await planned();
+    const bench = (await getSession(db, sessionId))!.exercises[0]!;
+    await logSet(db, clock, bench.id, input({ reps: '6', weight: '30' }), { warmup: true });
+    await logSet(db, clock, bench.id, input({ reps: '8', weight: '60' }));
+    expect((await getSession(db, sessionId))!.exercises[0]!.sets.map((s) => s.warmup)).toEqual([true, false]);
+    await finishSession(db, clock, sessionId);
+    expect((await loadLastTimeRows(db, [ids['Bench press']!], 'other')).map((r) => r.reps)).toEqual([8]);
+  });
+
+  it('ends a superset where its last exercise is removed', async () => {
+    const { db, sessionId } = await planned();
+    const [, , second] = (await getSession(db, sessionId))!.exercises;
+    await removeSessionExercise(db, clock, second!.id);
+    expect((await getSession(db, sessionId))!.exercises[1]!.plan?.supersetNext).toBe(false);
+  });
+});
 
 describe('starting a session', () => {
   it('copies the workout', async () => {
@@ -171,7 +249,8 @@ describe('sets', () => {
     await logSet(db, clock, (await getSession(db, id))!.exercises[1]!.id, input({ reps: '10' }));
     await finishSession(db, clock, id);
     await deleteExercise(db, clock, ids['Dips']!);
-    expect((await getSession(db, id))?.exercises[1]).toMatchObject({ name: 'Dips', deleted: true, sets: [{ reps: 10 }] });
+    // Bench press had no sets, so finishing left it out.
+    expect((await getSession(db, id))?.exercises).toMatchObject([{ name: 'Dips', deleted: true, sets: [{ reps: 10 }] }]);
   });
 });
 

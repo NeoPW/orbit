@@ -3,6 +3,7 @@ import { createFields } from '../../../core/db/records.ts';
 import { habits } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
 import { deleteHabit } from '../../habits/data/habits-repository.ts';
+import { NEW_TARGET, parseTarget } from '../domain/plans.ts';
 import { createExercise } from './exercises-repository.ts';
 import { createWorkout, getWorkout, listWorkouts, loadLinkOptions, updateWorkout } from './workouts-repository.ts';
 
@@ -18,6 +19,50 @@ async function setup() {
   await db.insert(habits).values({ ...createFields(clock, 'h1'), title: 'Gym' });
   return { db, ids };
 }
+
+describe('workout plans', () => {
+  const target = (input: Partial<typeof NEW_TARGET> = {}) => {
+    const result = parseTarget('strength', { ...NEW_TARGET, ...input });
+    if (!result.ok) throw new Error('invalid');
+    return result.target;
+  };
+  const links = { projectId: null, goalId: null, habitId: null };
+
+  async function saved(plan: (ids: string[]) => Record<string, { target: ReturnType<typeof target> | null; supersetNext: boolean }>) {
+    const { db, ids } = await setup();
+    const result = await createWorkout(db, clock, { name: 'Push day', exerciseIds: ids, plan: plan(ids), days: [4, 1], ...links });
+    if (!result.ok) throw new Error('invalid');
+    return { db, ids, id: result.id, workout: (await getWorkout(db, result.id))! };
+  }
+
+  it('stores a new target with progression on and a step of 2.5 kg', async () => {
+    const { ids, workout } = await saved(([bench]) => ({ [bench!]: { target: target(), supersetNext: false } }));
+    expect(workout.plan[ids[0]!]?.target).toMatchObject({ progression: true, stepKg: 2.5 });
+    expect(workout.days).toEqual([1, 4]);
+  });
+
+  it('stores a smaller step', async () => {
+    const { ids, workout } = await saved(([bench]) => ({ [bench!]: { target: target({ step: '1' }), supersetNext: false } }));
+    expect(workout.plan[ids[0]!]?.target?.stepKg).toBe(1);
+  });
+
+  it('stores two warm-up sets', async () => {
+    const { ids, workout } = await saved(([bench]) => ({ [bench!]: { target: target({ warmups: 2 }), supersetNext: false } }));
+    expect(workout.plan[ids[0]!]?.target?.warmups).toBe(2);
+  });
+
+  it('drops entries of other exercises and a link from the last one', async () => {
+    const { db, ids, id } = await saved(([bench, , dips]) => ({
+      [bench!]: { target: null, supersetNext: true },
+      [dips!]: { target: null, supersetNext: true },
+      gone: { target: target(), supersetNext: false },
+    }));
+    const entry = { target: null, supersetNext: true };
+    expect((await getWorkout(db, id))?.plan).toEqual({ [ids[0]!]: entry });
+    await updateWorkout(db, clock, id, { name: 'Push day', exerciseIds: [ids[1]!], plan: { [ids[0]!]: entry }, days: [], ...links });
+    expect(await getWorkout(db, id)).toMatchObject({ plan: {}, days: [] });
+  });
+});
 
 describe('workouts repository', () => {
   it('creates a workout with its exercises in order', async () => {

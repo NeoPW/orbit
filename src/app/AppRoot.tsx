@@ -5,6 +5,7 @@ import { MessageProvider } from '../core/ui/messages/MessageProvider.tsx';
 import { useSettings } from '../features/settings/data/settings.ts';
 import { applyTheme, mirroredTheme } from '../core/ui/themes.ts';
 import { AndroidReminderRunner } from '../features/notifications/ui/AndroidReminderRunner.tsx';
+import { WorkoutNotificationRunner } from '../features/notifications/ui/WorkoutNotificationRunner.tsx';
 import { ReminderRunner } from '../features/notifications/ui/ReminderRunner.tsx';
 import { platform } from '../platform/platform.ts';
 import { SyncRunner } from '../features/sync/ui/SyncRunner.tsx';
@@ -58,6 +59,7 @@ function ReadyApp({ services }: { services: Services }) {
         <ThemeApplier />
         <SyncRunner driver={services.driver} onWrite={services.onWrite}>
           {platform === 'android' ? <AndroidReminderRunner /> : <ReminderRunner />}
+          {platform === 'android' && <WorkoutNotificationRunner />}
           <Shell />
         </SyncRunner>
       </MessageProvider>
