@@ -217,9 +217,9 @@ export function progressOf(sets: readonly { warmup?: boolean }[], planned: numbe
   return { logged, planned, done: planned > 0 && logged >= planned };
 }
 
-/** All logged work sets against all planned ones, for the session's header. */
+/** All logged work sets against all planned ones, for the session's header; an exercise without planned sets counts its logged ones as planned. */
 export function sessionProgress(list: readonly Progress[]): { logged: number; planned: number } {
-  return list.reduce((sum, p) => ({ logged: sum.logged + p.logged, planned: sum.planned + p.planned }), { logged: 0, planned: 0 });
+  return list.reduce((sum, p) => ({ logged: sum.logged + p.logged, planned: sum.planned + (p.planned || p.logged) }), { logged: 0, planned: 0 });
 }
 
 /** Set values as input texts, for filling in the inputs. */

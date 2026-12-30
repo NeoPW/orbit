@@ -210,6 +210,15 @@ describe('rows with a target', () => {
     ).toEqual({ logged: 4, planned: 16 });
   });
 
+  it('counts the logged sets of an unplanned exercise as planned in the header', () => {
+    expect(
+      sessionProgress([
+        { logged: 4, planned: 4, done: true },
+        { logged: 1, planned: 0, done: false },
+      ]),
+    ).toEqual({ logged: 5, planned: 5 });
+  });
+
   it('ignores warm-ups in last time', () => {
     const row = (position: number, reps: number, weightKg: number, warmup: boolean) => ({ ...set(reps, weightKg, warmup), exerciseId: 'b', sessionId: 's1', startedAt: '2026-11-01T10:00:00Z', position });
     const rows = [row(0, 8, 30, true), row(1, 8, 45, true), row(2, 8, 60, false)];

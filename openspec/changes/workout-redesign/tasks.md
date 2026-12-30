@@ -54,12 +54,12 @@
 - [x] 7.2 Kotlin: `ReminderStore`/`StoredReminder` carry `channel`; `Notifier.kt` adds the `workout` channel (alarm sound, vibration) and the `workout_ongoing` channel with `showWorkout` / `clearWorkout` (chronometer, countdown during rest, +15 s / Skip / Open actions). `RemindersPlugin.kt`, `src-tauri/src/reminders.rs` and `src-tauri/build.rs`: the `show_workout`, `clear_workout` and `take_workout_actions` commands. `cargo check` in `src-tauri` and `npm run android:build -- --target aarch64` pass
 - [x] 7.3 Kotlin `WorkoutActionReceiver.kt` (registered in `AndroidManifest.xml`): patches or cancels the rest alarm, re-shows the ongoing notification, records the action and triggers the `workoutAction` plugin event (design.md §6). The Android build passes
 - [x] 7.4 `src/platform/notify.ts` (`showWorkoutNotification`, `clearWorkoutNotification`, `onWorkoutAction`, no-ops off Android) and `src/features/notifications/ui/WorkoutNotificationRunner.tsx`: show or clear on session and timer changes; apply pending actions on the event, at start and on becoming visible (`adjustRest`, `setRest(null)`, `setRestSeconds`). Tests for applying actions to the timer store (notifications "More rest while locked", "Skip while locked" at store level); tests pass
-- [ ] 7.5 On an Android phone: notifications "Locked during rest" (sound and vibration), "Strength" and "Tap" (opens the focus view on the right set), "Resting", "Finished", "More rest while locked" and "Skip while locked"
+- [x] 7.5 On an Android phone: notifications "Locked during rest" (sound and vibration), "Strength" and "Tap" (opens the focus view on the right set), "Resting", "Finished", "More rest while locked" and "Skip while locked"
 - [x] 7.6 docs/SPEC.md: §6 Workout sessions (Android alerts, the ongoing workout notification and its actions) and the notifications section
 
 ## 8. Verification
 
 - [x] 8.1 `npm run check` passes
 - [ ] 8.2 Desktop app (`npm run desktop`) and browser (`npm run dev`) in a wide window: the new workout addresses lead to Home and nothing else changed. Browser at 400 px: the complete flow (canvas "Complete flow", steps 1–13) end to end with a strength and a bodyweight exercise, including added weight and assistance
-- [ ] 8.3 Android phone: the complete flow once at the gym pace (start → pick → log with the keypad → rest locked → back in → choose another → bodyweight with added weight → add exercise → finish → summary → history)
+- [x] 8.3 Android phone: the complete flow once at the gym pace (start → pick → log with the keypad → rest locked → back in → choose another → bodyweight with added weight → add exercise → finish → summary → history)
 - [x] 8.4 Sync with the local server (`npm run server:dev`): a workout plan, training days, an equipment setting, a warm-up set and a set with added weight reach the other client; the timers and drafts do not

@@ -181,7 +181,7 @@ Starting a session SHALL open its exercise list. The first exercise without sets
 - **THEN** Dips opens in the focus view
 
 ### Requirement: Session exercise list
-The exercise list SHALL show each exercise with its target or last time and its progress as "<logged work sets>/<planned sets>". An exercise whose work sets reach its planned sets is done: it SHALL be shown collapsed with a check and its sets. The exercise logged most recently, while not done, SHALL be shown expanded with its set rows. Superset groups SHALL be shown together. The header SHALL count all logged work sets against all planned sets.
+The exercise list SHALL show each exercise with its target or last time and its progress as "<logged work sets>/<planned sets>". An exercise whose work sets reach its planned sets is done: it SHALL be shown collapsed with a check and its sets. The exercise logged most recently, while not done, SHALL be shown expanded with its set rows. Superset groups SHALL be shown together. The header SHALL count all logged work sets against all planned sets; the logged work sets of an exercise without planned sets SHALL count as planned too.
 
 #### Scenario: Done collapsed
 - **WHEN** Bench press (4 × 6–8) has four logged work sets
@@ -194,6 +194,10 @@ The exercise list SHALL show each exercise with its target or last time and its 
 #### Scenario: Header count
 - **WHEN** a session plans 16 sets and 4 are logged
 - **THEN** the header shows "4 of 16 sets"
+
+#### Scenario: Header count with an unplanned exercise
+- **WHEN** all 4 planned sets are logged and the user adds Dips, which has no target and no last time, and logs one set
+- **THEN** the header shows "5 of 5 sets"
 
 ### Requirement: Focus view
 The focus view SHALL show one exercise of the session:
