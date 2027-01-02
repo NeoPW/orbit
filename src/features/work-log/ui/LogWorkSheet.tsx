@@ -1,31 +1,48 @@
 import { Fragment, useState } from 'react';
 import { useServices } from '../../../app/services.ts';
+import { localToday } from '../../../core/dates/deadline.ts';
+import { useNow, useToday } from '../../../core/dates/today.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { Sheet } from '../../../core/ui/components/Sheet.tsx';
-import { TimeField } from '../../../core/ui/components/TimeField.tsx';
+import { DateField } from '../../../core/ui/components/DateField.tsx';
 import { TextField } from '../../../core/ui/components/TextField.tsx';
 import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
 import { addManualEntry, listAllEntries, listLogTargets, type LogTarget } from '../data/log-repository.ts';
-import { lastLoggedBy, occurrenceTime, parseDuration, recentFirst } from '../domain/work-log.ts';
+import { clockText, lastLoggedBy, readWorkTime, recentFirst, storedTime, type WorkTimeField } from '../domain/work-log.ts';
+import { WorkTimeFields } from './WorkTimeFields.tsx';
 import styles from './LogWorkSheet.module.css';
 
 export type { LogTarget };
 
 const clock = () => new Date();
 
+/** Where the sheet starts: the day (today when left out) and, for a range marked on the day line, its times. */
+export interface LogWorkTime {
+  day?: string;
+  start?: string;
+  end?: string;
+}
+
 /**
- * Log work by hand: duration (minutes) and note, on `target`. Without a target the sheet lists the active
+ * Log work by hand: start, end, day and note, on `target`. Without a target the sheet lists the active
  * projects and open tasks outside projects, recently used first; choosing one saves.
  */
-export function LogWorkSheet({ target, onClose }: { target?: LogTarget; onClose: () => void }) {
+export function LogWorkSheet({ target, time, onClose }: { target?: LogTarget; time?: LogWorkTime; onClose: () => void }) {
   const { db } = useServices();
   const messages = useMessages();
-  const [duration, setDuration] = useState('');
-  const [startTime, setStartTime] = useState<string | null>(null);
-  const [startValid, setStartValid] = useState(true);
-  const [startError, setStartError] = useState<string | undefined>();
+  const today = useToday();
+  const now = useNow(1000);
+  const [day, setDay] = useState<string | null>(() => time?.day ?? localToday());
+  const [start, setStart] = useState<string | null>(time?.start ?? null);
+  /** 'now' until the user enters an end: the current time today, empty on an earlier day. */
+  const [chosenEnd, setEnd] = useState<string | null>(time?.end ?? 'now');
+  const [valid, setValid] = useState({ day: true, start: true, end: true });
+  const [error, setError] = useState<{ field: WorkTimeField; text: string } | null>(null);
   const [note, setNote] = useState('');
-  const [error, setError] = useState<string | undefined>();
+  const endFollows = chosenEnd === 'now' && day === today;
+  const end = chosenEnd !== 'now' ? chosenEnd : endFollows ? clockText(now) : null;
+  const length = day ? readWorkTime({ day, start, end, mayStartDayBefore: true }, now) : null;
+  const errorAt = (field: WorkTimeField) => (error?.field === field ? error.text : undefined);
   const choices = useLiveQuery(
     async (database) => {
       if (target) return { projects: [], tasks: [] };
@@ -44,48 +61,62 @@ export function LogWorkSheet({ target, onClose }: { target?: LogTarget; onClose:
 
   async function save(chosen: LogTarget | undefined) {
     if (!chosen) return;
-    const parsed = parseDuration(duration);
-    if (!parsed.ok) {
-      setError(parsed.error);
+    if (!valid.day || !valid.start || !valid.end) return;
+    if (!day) {
+      setError({ field: 'day', text: 'Enter a day' });
       return;
     }
-    if (!startValid) return;
-    const when = occurrenceTime(startTime, parsed.minutes, clock());
-    if (!when.ok) {
-      setStartError(when.error);
+    const at = clock();
+    const read = readWorkTime({ day, start, end: endFollows ? clockText(at) : end, mayStartDayBefore: true }, at);
+    if (!read.ok) {
+      setError({ field: read.field, text: read.error });
       return;
     }
-    await addManualEntry(db, clock, {
-      target: chosen,
-      durationMinutes: parsed.minutes,
-      note,
-      occurredAt: when.at,
-    });
+    // Work that ends now keeps the exact time, so it is the newest entry.
+    const occurredAt = endFollows ? at : (storedTime('manual', read) ?? (day === localToday(at) ? at : null));
+    if (!occurredAt) {
+      setError({ field: 'start', text: 'Enter when you worked' });
+      return;
+    }
+    await addManualEntry(db, clock, { target: chosen, durationMinutes: read.minutes, note, occurredAt });
     messages.show({ text: 'Work logged' });
     onClose();
   }
 
   return (
     <Sheet title="Log work" onClose={onClose} onSave={() => void save(target)} saveDisabled={!target}>
-      <TextField
-        label="Duration (minutes)"
-        inputMode="numeric"
-        value={duration}
-        error={error}
-        onChange={(event) => {
-          setDuration(event.target.value);
-          setError(undefined);
+      <WorkTimeFields
+        start={start}
+        end={end}
+        minutes={length?.ok ? length.minutes : null}
+        onStart={(value) => {
+          setStart(value);
+          setError(null);
         }}
+        onEnd={(value) => {
+          setEnd(value);
+          setError(null);
+        }}
+        onStartValidity={(ok) => setValid((v) => ({ ...v, start: ok }))}
+        onEndValidity={(ok) => {
+          setValid((v) => ({ ...v, end: ok }));
+          // Half-typed text must not be replaced when the clock moves on.
+          if (!ok) setEnd(end);
+        }}
+        startError={errorAt('start')}
+        endError={errorAt('end')}
       />
-      <TimeField
-        label="Start time"
-        value={startTime}
+      <DateField
+        label="Day"
+        required
+        past
+        value={day}
         onChange={(value) => {
-          setStartTime(value);
-          setStartError(undefined);
+          setDay(value);
+          setError(null);
         }}
-        onValidity={setStartValid}
-        error={startError}
+        onValidity={(ok) => setValid((v) => ({ ...v, day: ok }))}
+        error={errorAt('day')}
       />
       <TextField label="Note" value={note} onChange={(event) => setNote(event.target.value)} />
       {!target && choices && (

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { deadlineBadge } from '../../../core/dates/deadline.ts';
 import { useFormatDate } from '../../../core/dates/useFormatDate.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
@@ -6,7 +6,10 @@ import { navigate } from '../../../core/routing/useRoute.ts';
 import type { HomeParts } from './home-parts.ts';
 import { useSettings } from '../../settings/data/settings.ts';
 import { loadDayWork } from '../../timeline/data/day-line-loader.ts';
+import type { MinuteRange } from '../../timeline/domain/day-line.ts';
 import { DayLine } from '../../timeline/ui/DayLine.tsx';
+import { formatTime } from '../../../core/dates/parse.ts';
+import { LogWorkSheet } from '../../work-log/ui/LogWorkSheet.tsx';
 import styles from './DesktopHome.module.css';
 import { NowCard } from './NowCard.tsx';
 
@@ -14,6 +17,8 @@ import { NowCard } from './NowCard.tsx';
 export function DesktopHome({ parts }: { parts: HomeParts }) {
   const { today, session } = parts;
   const { todo, projects } = parts.data;
+  const [marked, setMarked] = useState<MinuteRange | null>(null);
+  const timeAt = (minutes: number) => formatTime(Math.floor(minutes / 60), minutes % 60);
   const work = useLiveQuery((db) => loadDayWork(db, today), [today]);
 
   return (
@@ -21,7 +26,7 @@ export function DesktopHome({ parts }: { parts: HomeParts }) {
       {parts.header}
       {work && (
         <>
-          <DayLine work={work} today={today} />
+          <DayLine work={work} today={today} marked={marked} onMark={setMarked} />
           <div className={styles.columns}>
             <div className={styles.now}>
               <NowCard session={session} todo={todo} focus={parts.focus} />
@@ -37,6 +42,9 @@ export function DesktopHome({ parts }: { parts: HomeParts }) {
             {parts.done && <div className={styles.done}>{parts.done}</div>}
           </div>
         </>
+      )}
+      {marked && (
+        <LogWorkSheet time={{ day: today, start: timeAt(marked.from), end: timeAt(marked.to) }} onClose={() => setMarked(null)} />
       )}
     </div>
   );

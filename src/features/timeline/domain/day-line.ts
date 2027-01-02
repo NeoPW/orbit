@@ -51,6 +51,30 @@ export function layoutDayLine<T extends TimeSpan & { running: boolean }>(items: 
   };
 }
 
+/** Dragging on the line moves in steps of this many minutes. */
+const DRAG_STEP_MINUTES = 5;
+
+/** A stretch of a day in minutes from midnight. */
+export interface MinuteRange {
+  from: number;
+  to: number;
+}
+
+/**
+ * The range between two places on the line (percent, in either order), in steps of 5 minutes and never past
+ * `nowMin`. Null when it starts after now or has no length.
+ */
+export function dragRange(anchor: number, pointer: number, hours: DayLineLayout<unknown>['hours'], nowMin: number): MinuteRange | null {
+  const first = (hours[0]?.hour ?? 0) * 60;
+  const last = (hours.at(-1)?.hour ?? 24) * 60;
+  const minutesAt = (percent: number) => first + (percent / 100) * (last - first);
+  if (minutesAt(anchor) > nowMin) return null;
+  const step = (percent: number) =>
+    Math.min(Math.max(Math.round(minutesAt(percent) / DRAG_STEP_MINUTES) * DRAG_STEP_MINUTES, first), last, nowMin);
+  const [a, b] = [step(anchor), step(pointer)];
+  return a === b ? null : { from: Math.min(a, b), to: Math.max(a, b) };
+}
+
 /** Moves ascending positions apart to at least `gap` (less when they do not fit), within `min` to `max`; a crowd stays centred on where it was. */
 export function spread(positions: number[], gap: number, min = 0, max = 100): number[] {
   const step = positions.length > 1 ? Math.min(gap, (max - min) / (positions.length - 1)) : gap;

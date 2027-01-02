@@ -72,8 +72,7 @@ export function TodayScreen() {
           </span>
         </h1>
         <div className={`${styles.side} ${styles.end}`}>
-          {/* Only today: the log takes a start time of today, not another day. */}
-          {isToday && <IconButton label="Log work" tooltip="none" icon={<NotebookPen />} onClick={() => setLogging(true)} />}
+          <IconButton label="Log work" tooltip="none" icon={<NotebookPen />} onClick={() => setLogging(true)} />
           <IconButton label="Next day" tooltip="none" icon={<ChevronRight />} disabled={isToday} onClick={() => go(1)} />
         </div>
       </header>
@@ -91,15 +90,13 @@ export function TodayScreen() {
           label={isToday ? 'Work today' : `Work on ${weekday(day)} ${formatDay(day)}`}
           emptyText="Nothing logged"
           emptyAction={
-            isToday ? (
-              <Button icon={<NotebookPen />} onClick={() => setLogging(true)}>
-                Log work
-              </Button>
-            ) : undefined
+            <Button icon={<NotebookPen />} onClick={() => setLogging(true)}>
+              Log work
+            </Button>
           }
         />
       </div>
-      {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
+      {logging && <LogWorkSheet time={{ day }} onClose={() => setLogging(false)} />}
     </div>
   );
 }

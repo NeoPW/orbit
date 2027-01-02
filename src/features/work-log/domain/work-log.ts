@@ -1,6 +1,4 @@
-import { blockTimes } from '../../timeline/domain/day-timeline.ts';
-
-export const MAX_DURATION_MINUTES = 1440;
+import { localToday } from '../../../core/dates/deadline.ts';
 
 /** "45 min", "2 h" or "1 h 30 min". */
 export function formatDuration(minutes: number): string {
@@ -20,61 +18,65 @@ export function formatTotal(minutes: number): string {
   return minutes > 0 ? formatDuration(minutes) : 'No time logged';
 }
 
-export type DurationResult = { ok: true; minutes: number | null } | { ok: false; error: string };
+/** Work over midnight (an end earlier than the start) is at most this long; anything longer is taken for a mistake. */
+const MAX_OVER_MIDNIGHT_MINUTES = 12 * 60;
 
-/** A duration is empty or a whole number of minutes from 1 to 1440. */
-export function parseDuration(input: string): DurationResult {
-  const text = input.trim();
-  if (text === '') return { ok: true, minutes: null };
-  const n = Number(text);
-  if (!/^\d+$/.test(text) || n < 1 || n > MAX_DURATION_MINUTES) {
-    return {
-      ok: false,
-      error: `Enter whole minutes from 1 to ${MAX_DURATION_MINUTES}`,
-    };
-  }
-  return { ok: true, minutes: n };
+export type WorkTimeField = 'day' | 'start' | 'end';
+
+/** When work was: both times with its minutes, or one time alone (no duration). */
+export type WorkTimeResult =
+  | { ok: true; start: Date | null; end: Date | null; minutes: number | null }
+  | { ok: false; field: WorkTimeField; error: string };
+
+/** `HH:mm` of the local clock. */
+export function clockText(date: Date): string {
+  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-export type OccurrenceResult = { ok: true; at: Date } | { ok: false; error: string };
-
-/**
- * The time of a manual entry. Without a start time the work ended `now`; with one (`HH:mm`, today) it ended
- * at the start plus the duration (the start itself without a duration). A start later than `now` is an error.
- */
-export function occurrenceTime(start: string | null, durationMinutes: number | null, now: Date): OccurrenceResult {
-  if (start === null || start.trim() === '') return { ok: true, at: now };
-  const match = /^(\d{1,2}):(\d{2})$/.exec(start.trim());
-  if (!match) return { ok: false, error: 'Enter a time as HH:mm' };
-  const begin = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Number(match[1]), Number(match[2]));
-  if (begin.getTime() > now.getTime()) return { ok: false, error: 'The start time is in the future' };
-  return {
-    ok: true,
-    at: new Date(begin.getTime() + (durationMinutes ?? 0) * 60000),
-  };
+/** The instant of `time` (`HH:mm`) on the local `day` (`yyyy-mm-dd`), `plusDays` later. */
+function instant(day: string, time: string, plusDays = 0): Date {
+  const [y = 0, m = 1, d = 1] = day.split('-').map(Number);
+  const [hours = 0, minutes = 0] = time.split(':').map(Number);
+  return new Date(y, m - 1, d + plusDays, hours, minutes);
 }
 
 /**
- * The `occurred_at` of an edited entry. `start` (`HH:mm`) is on the entry's local day, the day its block starts on.
- * A timer or workout entry stores its start; any other entry its end (the start plus the duration, or the start
- * itself without a duration), as the timeline reads it. A start later than `now` is an error.
+ * Reads the start and end (`HH:mm` or null) of work on `day`, the day it started. An end earlier than the start is
+ * work over midnight. With `mayStartDayBefore`, a start still to come today then means the evening before.
  */
-export function editedOccurrence(
-  entry: { source: string; occurredAt: string; durationMinutes: number | null },
-  start: string,
-  durationMinutes: number | null,
+export function readWorkTime(
+  { day, start, end, mayStartDayBefore = false }: { day: string; start: string | null; end: string | null; mayStartDayBefore?: boolean },
   now: Date,
-): OccurrenceResult {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(start.trim());
-  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) return { ok: false, error: 'Enter a time as HH:mm' };
-  const day = blockTimes(entry).start;
-  const begin = new Date(day.getFullYear(), day.getMonth(), day.getDate(), Number(match[1]), Number(match[2]));
-  if (begin.getTime() > now.getTime()) return { ok: false, error: 'The start time is in the future' };
-  const storesStart = entry.source === 'timer' || entry.source === 'workout';
-  return {
-    ok: true,
-    at: storesStart ? begin : new Date(begin.getTime() + (durationMinutes ?? 0) * 60000),
-  };
+): WorkTimeResult {
+  if (day > localToday(now)) return { ok: false, field: 'day', error: 'The day is in the future' };
+  const from = start === null ? null : instant(day, start);
+  const to = end === null ? null : instant(day, end);
+  const startsLater = { ok: false, field: 'start', error: 'The start is in the future' } as const;
+  const endsLater = { ok: false, field: 'end', error: 'The end is in the future' } as const;
+  if (!from || !to || !start || !end) {
+    if (from && from > now) return startsLater;
+    if (to && to > now) return endsLater;
+    return { ok: true, start: from, end: to, minutes: null };
+  }
+  const result = (s: Date, e: Date): WorkTimeResult => ({ ok: true, start: s, end: e, minutes: Math.round((e.getTime() - s.getTime()) / 60000) });
+  if (from.getTime() === to.getTime()) return { ok: false, field: 'end', error: 'Start and end are the same' };
+  if (from < to) {
+    if (from > now) return startsLater;
+    return to > now ? endsLater : result(from, to);
+  }
+  const nextDay = instant(day, end, 1);
+  if (nextDay.getTime() - from.getTime() > MAX_OVER_MIDNIGHT_MINUTES * 60000) return { ok: false, field: 'end', error: 'The end is before the start' };
+  if (from > now) return mayStartDayBefore && to <= now ? result(instant(day, start, -1), to) : startsLater;
+  return nextDay > now ? endsLater : result(from, nextDay);
+}
+
+/**
+ * The time an entry stores: a timer or workout entry its start, any other entry its end, as the timeline reads it
+ * (`blockTimes`). Without a duration it is the one time there is; null without any.
+ */
+export function storedTime(source: string, time: { start: Date | null; end: Date | null }): Date | null {
+  const storesStart = source === 'timer' || source === 'workout';
+  return storesStart ? (time.start ?? time.end) : (time.end ?? time.start);
 }
 
 /** Items with log entries first, newest entry first, then the rest by title. `lastLogged` maps item id to its latest `occurred_at`. */

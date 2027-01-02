@@ -53,7 +53,7 @@ export async function targetLinks(db: Db, target: LogTarget): Promise<{ projectI
 
 export interface ManualEntryInput {
   target: LogTarget;
-  /** Already validated, see `parseDuration`. */
+  /** See `readWorkTime`. */
   durationMinutes: number | null;
   note: string;
   /** When the work ended; the current time when left out. */

@@ -24,6 +24,8 @@ export interface DateFieldProps {
   error?: string | null;
   /** An empty value is an error: the phone's picker does not offer to clear it. */
   required?: boolean;
+  /** For a day that is over: the phone's shortcuts offer yesterday, not tomorrow. */
+  past?: boolean;
 }
 
 function CalendarPopover({ value, onPick, onClose, anchor }: { value: string | null; onPick: (date: string) => void; onClose: () => void; anchor: RefObject<HTMLElement | null> }) {
@@ -50,7 +52,7 @@ function CalendarPopover({ value, onPick, onClose, anchor }: { value: string | n
 }
 
 /** The phone's field: a button showing the date, with the calendar and shortcuts in a bottom sheet. */
-function PhoneDateField({ label, value, onChange, onValidity, error, required }: DateFieldProps) {
+function PhoneDateField({ label, value, onChange, onValidity, error, required, past }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const form = useContext(FormContext);
   const today = useToday();
@@ -71,8 +73,8 @@ function PhoneDateField({ label, value, onChange, onValidity, error, required }:
             <Button variant="secondary" onClick={() => pick(today)}>
               Today
             </Button>
-            <Button variant="secondary" onClick={() => pick(addDays(today, 1))}>
-              Tomorrow
+            <Button variant="secondary" onClick={() => pick(addDays(today, past ? -1 : 1))}>
+              {past ? 'Yesterday' : 'Tomorrow'}
             </Button>
             {value && !required && (
               <Button variant="secondary" onClick={() => pick(null)}>

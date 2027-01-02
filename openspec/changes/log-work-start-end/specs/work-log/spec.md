@@ -20,7 +20,7 @@ Log work and the entry editor SHALL take the time of work as a start and an end 
 - **THEN** an error is shown and nothing is saved
 
 ### Requirement: Work on an earlier day
-Log work SHALL take today or any earlier day; a later day or none SHALL show an error and nothing SHALL be saved. On an earlier day the end SHALL be empty until the user enters it, and with both times empty an error SHALL be shown. The day SHALL be the one the work started on, so work over midnight ends the day after; only when that end would lie in the future, today's work over midnight started the day before.
+Log work SHALL take today or any earlier day; a later day or none SHALL show an error and nothing SHALL be saved. On an earlier day the end SHALL be empty until the user enters it, and with both times empty an error SHALL be shown. The day SHALL be the one the work started on, so work over midnight ends the day after; only when the day is today and the start would lie in the future, work over midnight started the day before.
 
 #### Scenario: Yesterday
 - **WHEN** the user chooses yesterday as the day, enters 13:00 and 14:30 and clicks "Thesis"
