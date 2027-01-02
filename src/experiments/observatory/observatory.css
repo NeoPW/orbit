@@ -1,0 +1,116 @@
+/* Observatory: a photograph behind everything, dark glass over it, and the photograph's own light as accent. */
+
+/* The bundled file is a variable font, 300 to 700. */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('../../../assets/fonts/SpaceGrotesk.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: block;
+}
+
+html[data-exp-observatory] {
+  color-scheme: dark;
+  background: var(--color-bg);
+
+  /* What lies on the ground or above everything: sheets, menus, focus mode. Opaque. */
+  --color-bg: #05060b;
+  --color-sidebar: rgb(5 6 11 / 0.58);
+  --color-surface: #0c0e16;
+  --color-surface-raised: #1b1f2c;
+  --color-sheet: #10131d;
+  --color-border: rgb(220 228 255 / 0.13);
+  --color-text: #f2f4fa;
+  --color-text-muted: #c9cfdd;
+  --color-text-faint: #bdc4d4;
+  --color-scrim: rgb(2 3 7 / 0.66);
+  --color-red: #ffb1ab;
+  --color-overdue-bg: #43191f;
+  --color-amber: #f7d27c;
+  --color-soon-bg: #3a2e12;
+
+  --pc0: #ff9b52;
+  --pc1: #6bb0ff;
+  --pc2: #55dc9a;
+  --pc3: #b698ff;
+  --pc4: #ff86b6;
+  --pc5: #3fd0d5;
+  --pc6: #bfe55c;
+  --pc7: #e6c38a;
+  --hue-l: 0.79;
+  --hue-c: 0.12;
+  --hue-deep-l: 0.68;
+  --hue-deep-c: 0.11;
+
+  /* Sampled from the photographs by make-pictures.py; Home's also serves focus mode. */
+  --color-primary: #dab6f7;
+  --color-on-primary: #12101a;
+
+  --font-heading: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --shadow-raised: 0 16px 48px rgb(0 0 0 / 0.55);
+}
+
+html[data-exp-observatory][data-sky='plan'] {
+  --color-primary: #95cbf3;
+}
+html[data-exp-observatory][data-sky='review'] {
+  --color-primary: #f7b6c0;
+}
+html[data-exp-observatory][data-sky='stats'] {
+  --color-primary: #f0c075;
+}
+html[data-exp-observatory][data-sky='settings'] {
+  --color-primary: #75f0c2;
+}
+
+/* Keeps the picture, which lies at z-index -1, above the ground of the page. */
+html[data-exp-observatory] [data-ui='shell'] {
+  isolation: isolate;
+}
+
+/* Glass: translucent without backdrop-filter, which WebKitGTK draws slowly. */
+html[data-exp-observatory] :is([data-ui='main'], [data-ui='sidebar']) {
+  --color-bg: rgb(3 4 8 / 0.45);
+  --color-surface: rgb(8 10 17 / 0.66);
+  --color-surface-raised: rgb(70 78 104 / 0.42);
+  --color-surface-hover: rgb(108 118 150 / 0.42);
+}
+
+/* Popups inside a screen are opaque again. */
+html[data-exp-observatory] :is(dialog, [role='dialog'], [role='menu'], [role='listbox']) {
+  --color-bg: #05060b;
+  --color-surface: #0c0e16;
+  --color-surface-raised: #1b1f2c;
+  --color-surface-hover: #2b3040;
+}
+
+/* Light falls on the top edge only. */
+html[data-exp-observatory] [data-ui='main'] :is([data-ui='tile'], [data-ui='focus-panel'], [class*='_figure_']) {
+  border-color: rgb(226 233 255 / 0.26) transparent transparent;
+}
+
+html[data-exp-observatory] [data-ui='sidebar'] {
+  border-right-color: transparent;
+}
+
+/* A row being dragged covers what it passes. */
+html[data-exp-observatory] [data-ui='main'] [class*='_dragging_'] {
+  background: #1b1f2c;
+}
+
+/* Headings and the large figures, which have no hook of their own (Vite keeps the local class name). */
+html[data-exp-observatory] :is([class*='_figureValue_'], [class*='_goalPercent_'], [class*='_goalTitle_']) {
+  font-family: var(--font-heading);
+  letter-spacing: -0.03em;
+}
+
+html[data-exp-observatory] [data-ui='page-header'] h1 {
+  font-size: 2.5rem;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+
+html[data-exp-observatory] [class*='_figureValue_'] {
+  font-size: 2rem;
+  font-weight: 500;
+}
