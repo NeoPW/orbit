@@ -1,14 +1,14 @@
-import { localToday } from '../../core/dates/deadline.ts';
-import type { Db } from '../../core/db/drizzle.ts';
-import { goalColor } from '../../core/ui/colors.ts';
-import { listActiveGoals, type GoalWithMeasures } from '../../features/goals/data/goals-repository.ts';
-import { goalProgress, measureProgress } from '../../features/goals/domain/goals.ts';
-import { withoutActiveGoal } from '../../features/plan/domain/plan.ts';
-import { listProjectsByStatus, type ProjectView } from '../../features/projects/data/projects-repository.ts';
-import { sortViewsForPlan } from '../../features/projects/domain/projects.ts';
-import { listOpenTasks, type Task, type TaskView } from '../../features/tasks/data/tasks-repository.ts';
-import { sortOpenTasks } from '../../features/tasks/domain/tasks.ts';
-import { toDay, type Span } from './roadmap.ts';
+import { localToday } from '../../../core/dates/deadline.ts';
+import type { Db } from '../../../core/db/drizzle.ts';
+import { goalColor } from '../../../core/ui/colors.ts';
+import { listActiveGoals, type GoalWithMeasures } from '../../goals/data/goals-repository.ts';
+import { goalProgress, measureProgress } from '../../goals/domain/goals.ts';
+import { withoutActiveGoal } from '../domain/plan.ts';
+import { listProjectsByStatus, type ProjectView } from '../../projects/data/projects-repository.ts';
+import { sortViewsForPlan } from '../../projects/domain/projects.ts';
+import { listOpenTasks, type Task, type TaskView } from '../../tasks/data/tasks-repository.ts';
+import { sortOpenTasks } from '../../tasks/domain/tasks.ts';
+import { toDay, type Span } from '../domain/roadmap.ts';
 
 export interface GoalItem {
   kind: 'goal';

@@ -1,6 +1,6 @@
-import { daysUntil } from '../../core/dates/deadline.ts';
-import { addDays } from '../../core/dates/today.ts';
-import { weekStartOf } from '../../features/habits/domain/habits.ts';
+import { daysUntil } from '../../../core/dates/deadline.ts';
+import { addDays } from '../../../core/dates/today.ts';
+import { weekStartOf } from '../../habits/domain/habits.ts';
 
 // The geometry of the roadmap. Calendar dates become whole day numbers (no time zone, so no DST), and a day number
 // becomes a position with `(day - from) * pxPerDay`. Ends are exclusive: a bar covers its last day.

@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight, FolderKanban, Target } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
-import { useOpenTask } from '../../features/tasks/ui/TaskPopup.tsx';
-import type { RoadmapData } from './data.ts';
+import { useOpenTask } from '../../../tasks/ui/TaskPopup.tsx';
+import type { RoadmapData } from '../../data/roadmap-loader.ts';
 import styles from './Roadmap.module.css';
 
 interface NoDateTrayProps {

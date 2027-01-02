@@ -14,16 +14,16 @@ import {
   type Ref,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { deadlineBadge } from '../../core/dates/deadline.ts';
-import { shortDate } from '../../core/dates/friendly.ts';
-import { useToday } from '../../core/dates/today.ts';
-import { Button } from '../../core/ui/components/Button.tsx';
-import { useSettings } from '../../features/settings/data/settings.ts';
-import type { Task } from '../../features/tasks/data/tasks-repository.ts';
-import { useOpenTask } from '../../features/tasks/ui/TaskPopup.tsx';
-import type { GoalItem, Item, ProjectItem, RoadmapData } from './data.ts';
+import { deadlineBadge } from '../../../../core/dates/deadline.ts';
+import { shortDate } from '../../../../core/dates/friendly.ts';
+import { useToday } from '../../../../core/dates/today.ts';
+import { Button } from '../../../../core/ui/components/Button.tsx';
+import { useSettings } from '../../../settings/data/settings.ts';
+import type { Task } from '../../../tasks/data/tasks-repository.ts';
+import { useOpenTask } from '../../../tasks/ui/TaskPopup.tsx';
+import type { GoalItem, Item, ProjectItem, RoadmapData } from '../../data/roadmap-loader.ts';
 import { openPage } from './open-page.ts';
-import { axisParts, clipBar, clusterMarks, dueByPart, fromDay, packLanes, paceOf, paceText, pxPerDay, showsDay, timelineSpan, toDay, type Span, type Zoom } from './roadmap.ts';
+import { axisParts, clipBar, clusterMarks, dueByPart, fromDay, packLanes, paceOf, paceText, pxPerDay, showsDay, timelineSpan, toDay, type Span, type Zoom } from '../../domain/roadmap.ts';
 import styles from './Timeline.module.css';
 
 export interface TimelineHandle {
@@ -372,7 +372,6 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
   return (
     <div
       ref={scroller}
-      data-ui="timeline"
       className={styles.scroller}
       style={{ '--label': `${labelWidth}px` } as CSSProperties}
       onScroll={onScroll}

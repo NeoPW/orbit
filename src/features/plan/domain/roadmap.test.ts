@@ -77,6 +77,14 @@ describe('paceOf', () => {
     expect(paceOf(goal, 0.49, 150).state).toBe('on-pace');
   });
 
+  it('says how far a goal is ahead or behind', () => {
+    const goal = { start: toDay('2026-10-01'), end: toDay('2026-12-31') + 1 };
+    const text = (progress: number) => paceText(paceOf(goal, progress, toDay('2026-11-15')));
+    expect(text(0.7)).toBe('19 days ahead');
+    expect(text(0.3)).toBe('18 days behind');
+    expect(text(0.5)).toBe('On pace');
+  });
+
   it('knows goals that are reached, not started or over', () => {
     expect(paceOf(goal, 1, 150).state).toBe('done');
     expect(paceOf(goal, 0, 90)).toMatchObject({ state: 'not-started', elapsed: 0 });

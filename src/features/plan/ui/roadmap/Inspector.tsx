@@ -1,20 +1,20 @@
 import { ArrowUpRight, Pencil, Plus, X } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
-import { daysUntil } from '../../core/dates/deadline.ts';
-import { shortDate } from '../../core/dates/friendly.ts';
-import { useToday } from '../../core/dates/today.ts';
-import { navigate } from '../../core/routing/useRoute.ts';
-import { Button, IconButton } from '../../core/ui/components/Button.tsx';
-import { DeadlineBadge } from '../../core/ui/components/DeadlineBadge.tsx';
-import { measureProgress, measureValueText } from '../../features/goals/domain/goals.ts';
-import { GoalSheet } from '../../features/goals/ui/GoalSheet.tsx';
-import { MeasureSheet } from '../../features/goals/ui/MeasureSheet.tsx';
-import { ProjectSheet } from '../../features/projects/ui/ProjectSheet.tsx';
-import { TaskList } from '../../features/tasks/ui/TaskRow.tsx';
-import { TaskSheet } from '../../features/tasks/ui/TaskSheet.tsx';
-import type { GoalItem, Item, ProjectItem } from './data.ts';
+import { daysUntil } from '../../../../core/dates/deadline.ts';
+import { shortDate } from '../../../../core/dates/friendly.ts';
+import { useToday } from '../../../../core/dates/today.ts';
+import { navigate } from '../../../../core/routing/useRoute.ts';
+import { Button, IconButton } from '../../../../core/ui/components/Button.tsx';
+import { DeadlineBadge } from '../../../../core/ui/components/DeadlineBadge.tsx';
+import { measureProgress, measureValueText } from '../../../goals/domain/goals.ts';
+import { GoalSheet } from '../../../goals/ui/GoalSheet.tsx';
+import { MeasureSheet } from '../../../goals/ui/MeasureSheet.tsx';
+import { ProjectSheet } from '../../../projects/ui/ProjectSheet.tsx';
+import { TaskList } from '../../../tasks/ui/TaskRow.tsx';
+import { TaskSheet } from '../../../tasks/ui/TaskSheet.tsx';
+import type { GoalItem, Item, ProjectItem } from '../../data/roadmap-loader.ts';
 import { openPage } from './open-page.ts';
-import { paceOf, paceText, toDay } from './roadmap.ts';
+import { paceOf, paceText, toDay } from '../../domain/roadmap.ts';
 import styles from './Inspector.module.css';
 
 interface InspectorProps {
@@ -38,7 +38,6 @@ export function Inspector({ item, projects, onSelect, onClose }: InspectorProps)
 
   return (
     <aside
-      data-ui="inspector"
       className={styles.inspector}
       aria-label={item.title}
       style={{ '--c': item.color } as CSSProperties}

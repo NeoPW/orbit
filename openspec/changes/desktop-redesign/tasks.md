@@ -25,9 +25,9 @@ Each group is one commit. The app works after every group.
 
 ## 4. Roadmap
 
-- [ ] 4.1 Move `roadmap.ts` and `data.ts` to `src/features/plan/domain/roadmap.ts` and `data/roadmap-loader.ts` with their tests; add what is missing of roadmap "Pace of a goal", and loader tests for "Inherited deadline", "Undated task" and "Project with a dated task"
-- [ ] 4.2 Move the components to `src/features/plan/ui/roadmap/`; `PlanScreen.tsx` becomes the screen with Roadmap and List, its styles without `data-exp`; delete the old `PlanScreen`, keeping the styles its sections use
-- [ ] 4.3 `src/app/shortcuts/{keys,screen-keys}.ts`, `ShortcutOverlay`, `PlanScreen.tsx`: the scope and group "Plan"; `keys.test.ts` covers "Zoom" and "Not in the list"
+- [x] 4.1 Move `roadmap.ts` and `data.ts` to `src/features/plan/domain/roadmap.ts` and `data/roadmap-loader.ts` with their tests; add what is missing of roadmap "Pace of a goal", and loader tests for "Inherited deadline", "Undated task" and "Project with a dated task"
+- [x] 4.2 Move the components to `src/features/plan/ui/roadmap/`; `PlanScreen.tsx` becomes the screen with Roadmap and List, its styles without `data-exp`; delete the old `PlanScreen`, keeping the styles its sections use
+- [x] 4.3 `src/app/shortcuts/{keys,screen-keys}.ts`, `ShortcutOverlay`, `PlanScreen.tsx`: the scope and group "Plan"; `keys.test.ts` covers "Zoom" and "Not in the list"
 
 ## 5. Remove the scaffolding
 

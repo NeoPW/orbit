@@ -12,7 +12,7 @@ const press = (key: string, more: Partial<KeyInput> = {}): KeyInput => ({
   onControl: false,
   ...more,
 });
-const action = (input: KeyInput, scope: 'global' | 'home' | 'focus' | 'detail' = 'global') => matchShortcut(input, scope)?.action ?? null;
+const action = (input: KeyInput, scope: 'global' | 'home' | 'plan' | 'focus' | 'detail' = 'global') => matchShortcut(input, scope)?.action ?? null;
 
 describe('F', () => {
   it('opens the launcher beside the dock, also while a session is paused', () => {
@@ -26,6 +26,26 @@ describe('F', () => {
 
   it('opens focus mode while a session runs', () => {
     expect(focusKeyTarget({ running: true, dock: true, onHome: true })).toBe('focus-mode');
+  });
+});
+
+describe('roadmap keys', () => {
+  it('zooms and shows today, on Plan only', () => {
+    expect(action(press('+', { shiftKey: true }), 'plan')).toBe('plan-zoom-in');
+    expect(action(press('-'), 'plan')).toBe('plan-zoom-out');
+    expect(action(press('0'), 'plan')).toBe('plan-today');
+    expect(action(press('+'), 'global')).toBeNull();
+    expect(action(press('0', { editable: true }), 'plan')).toBeNull();
+  });
+
+  it('leaves the arrows and Esc to a focused control', () => {
+    expect(action(press('ArrowDown'), 'plan')).toBe('plan-rows');
+    expect(action(press('Escape'), 'plan')).toBe('plan-deselect');
+    expect(action(press('ArrowDown', { onControl: true }), 'plan')).toBeNull();
+  });
+
+  it('keeps the global keys', () => {
+    expect(action(press('t'), 'plan')).toBe('new-task');
   });
 });
 

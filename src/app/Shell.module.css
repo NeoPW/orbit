@@ -44,6 +44,18 @@
     max-width: 1440px;
   }
 
+  /* The roadmap uses the whole width and height beside the dock and scrolls inside itself. */
+  .content[data-screen='plan'] {
+    max-width: none;
+  }
+
+  .content[data-screen='plan']:has([data-roadmap='roadmap']) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
   /* Pages with a maximum width of their own stand in the middle. The roadmap fills the width: with auto margins it
      would grow to its timeline. No specificity: a screen may differ. */
   :where(.content) > :where(:not([data-roadmap='roadmap'])) {

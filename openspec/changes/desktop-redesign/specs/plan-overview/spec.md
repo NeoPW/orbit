@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Plan layout
-The Plan screen SHALL offer two views, switched in its header: Roadmap (see roadmap), shown first, and List. List SHALL be one page, limited to a readable width, with the sections Goals, Projects without a goal, Backlog, Habits, Areas and Archive and an index that jumps to a section. In List, clicking a goal or project SHALL open its page (see app-shell, "Detail page addresses"); in both views clicking a task SHALL open it in the task popup (see tasks, "Task popup"), never an edit form. Going back from a page SHALL return to Plan in the view it had.
+The Plan screen SHALL offer two views, switched in its header: Roadmap (see roadmap), shown first, and List. Below 640 pixels window width only List SHALL be offered. List SHALL be one page, limited to a readable width, with the sections Goals, Projects without a goal, Backlog, Habits, Areas and Archive and an index that jumps to a section. In List, clicking a goal or project SHALL open its page (see app-shell, "Detail page addresses"); in both views clicking a task SHALL open it in the task popup (see tasks, "Task popup"), never an edit form. Going back from a page SHALL return to Plan in the view it had.
 
 #### Scenario: Plan opens with the Roadmap
 - **WHEN** the app was just started and the user opens Plan

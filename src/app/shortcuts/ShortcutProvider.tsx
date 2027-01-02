@@ -75,6 +75,11 @@ const SCREEN_ACTIONS = new Set<string>([
   'focus-limit',
   'focus-limit-up',
   'focus-limit-down',
+  'plan-zoom-in',
+  'plan-zoom-out',
+  'plan-today',
+  'plan-rows',
+  'plan-deselect',
 ]);
 
 /** The global keyboard shortcuts, the shortcut overlay and the command palette (see openspec keyboard-shortcuts). */
@@ -91,7 +96,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
       ? 'focus'
       : route.name === 'home'
         ? 'home'
-        : route.name === 'goal' || route.name === 'project' || route.name === 'task'
+        : route.name === 'plan'
+          ? 'plan'
+          : route.name === 'goal' || route.name === 'project' || route.name === 'task'
           ? 'detail'
           : 'global';
   // While a session is paused, `F` starts something else.

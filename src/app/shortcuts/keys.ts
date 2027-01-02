@@ -20,17 +20,20 @@ export type TodoAction =
   | 'session-end';
 export type FocusAction =
   'focus-toggle' | 'focus-complete' | 'focus-end' | 'focus-leave' | 'focus-discard' | 'focus-limit' | 'focus-limit-up' | 'focus-limit-down';
-export type ShortcutAction = GlobalAction | TodoAction | FocusAction;
+export type PlanAction = 'plan-zoom-in' | 'plan-zoom-out' | 'plan-today' | 'plan-rows' | 'plan-deselect';
+/** Handled within the calendar, where the focused row decides; here for the overlay. */
+type CalendarAction = 'calendar-marks' | 'calendar-ends' | 'calendar-open';
+export type ShortcutAction = GlobalAction | TodoAction | FocusAction | PlanAction | CalendarAction;
 
 /** Where the keys are pressed: screen keys win over global ones there. */
-export type ShortcutScope = 'global' | 'home' | 'focus' | 'detail';
+export type ShortcutScope = 'global' | 'home' | 'plan' | 'focus' | 'detail';
 
 export interface Shortcut {
   action: ShortcutAction;
   /** As shown to the user, e.g. `Shift+P`. */
   keys: string;
   label: string;
-  group: 'Global' | 'Home' | 'Focus mode';
+  group: 'Global' | 'Home' | 'Plan' | 'Focus mode';
 }
 
 export const SHORTCUTS: Shortcut[] = [
@@ -63,6 +66,14 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'session-resume', keys: 'R', label: 'Resume the paused session', group: 'Home' },
   { action: 'session-complete', keys: 'C', label: 'Complete the session', group: 'Home' },
   { action: 'session-end', keys: 'E', label: 'End the session, its task stays open', group: 'Home' },
+  { action: 'plan-zoom-in', keys: '+', label: 'Zoom in', group: 'Plan' },
+  { action: 'plan-zoom-out', keys: '−', label: 'Zoom out', group: 'Plan' },
+  { action: 'plan-today', keys: '0', label: 'Show today', group: 'Plan' },
+  { action: 'plan-rows', keys: '↑ / ↓', label: 'Previous / next row', group: 'Plan' },
+  { action: 'calendar-marks', keys: '← / →', label: 'Previous / next task of the row', group: 'Plan' },
+  { action: 'calendar-ends', keys: 'Home / End', label: 'First / last row', group: 'Plan' },
+  { action: 'calendar-open', keys: 'Enter', label: 'Open the page of the goal or project', group: 'Plan' },
+  { action: 'plan-deselect', keys: 'Esc', label: 'Close the inspector', group: 'Plan' },
   { action: 'focus-toggle', keys: 'Space', label: 'Pause / resume', group: 'Focus mode' },
   { action: 'focus-complete', keys: 'Enter', label: 'Complete', group: 'Focus mode' },
   { action: 'focus-end', keys: 'E', label: 'End, the task stays open', group: 'Focus mode' },
@@ -144,6 +155,16 @@ const FOCUS_KEYS: Record<string, FocusAction> = {
   '−': 'focus-limit-down',
 };
 
+/** On Plan's Roadmap. Zoom and today work from everywhere; the other two only while no control has the focus. */
+const PLAN_KEYS: Record<string, PlanAction> = {
+  '+': 'plan-zoom-in',
+  '=': 'plan-zoom-in',
+  '-': 'plan-zoom-out',
+  '−': 'plan-zoom-out',
+  '0': 'plan-today',
+};
+const PLAN_PAGE_KEYS: Record<string, PlanAction> = { arrowdown: 'plan-rows', escape: 'plan-deselect' };
+
 /**
  * The action a key press triggers in `scope`, or null. Nothing fires while typing, while a dialog is open or with
  * Ctrl/Alt/Meta held, except Ctrl+K and Ctrl+, (also from a field, not over a dialog). Space and Enter on a button or link keep
@@ -169,6 +190,10 @@ export function matchShortcut(input: KeyInput, scope: ShortcutScope): ShortcutMa
 
   if (scope === 'focus') {
     const action = FOCUS_KEYS[key] ?? (input.shiftKey ? undefined : FOCUS_KEYS[named]);
+    if (action) return { action };
+  }
+  if (scope === 'plan') {
+    const action = PLAN_KEYS[key] ?? (input.onControl ? undefined : PLAN_PAGE_KEYS[key]);
     if (action) return { action };
   }
   if (scope === 'detail' && key === 'escape') return { action: 'go-back' };

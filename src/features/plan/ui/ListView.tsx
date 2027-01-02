@@ -1,14 +1,14 @@
 import { useRef, type ComponentType } from 'react';
-import { ArchiveSection } from '../../features/plan/ui/ArchiveSection.tsx';
-import { AreasSection } from '../../features/plan/ui/AreasSection.tsx';
-import { BacklogSection } from '../../features/plan/ui/BacklogSection.tsx';
-import { GoalsSection } from '../../features/plan/ui/GoalsSection.tsx';
-import { HabitsPlanSection } from '../../features/plan/ui/HabitsPlanSection.tsx';
-import { ProjectsWithoutGoalSection } from '../../features/plan/ui/ProjectsWithoutGoalSection.tsx';
-import type { PlanSectionProps } from '../../features/plan/ui/sections.ts';
-import styles from './Roadmap.module.css';
+import { ArchiveSection } from './ArchiveSection.tsx';
+import { AreasSection } from './AreasSection.tsx';
+import { BacklogSection } from './BacklogSection.tsx';
+import { GoalsSection } from './GoalsSection.tsx';
+import { HabitsPlanSection } from './HabitsPlanSection.tsx';
+import { ProjectsWithoutGoalSection } from './ProjectsWithoutGoalSection.tsx';
+import type { PlanSectionProps } from './sections.ts';
+import styles from './roadmap/Roadmap.module.css';
 
-// The sections of the original PlanScreen, in its order; its own header would repeat the title and the "New" menu.
+// In the order of the page.
 const SECTIONS: { label: string; Section: ComponentType<PlanSectionProps> }[] = [
   { label: 'Goals', Section: GoalsSection },
   { label: 'Without a goal', Section: ProjectsWithoutGoalSection },
