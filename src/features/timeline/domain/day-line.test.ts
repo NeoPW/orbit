@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layoutDayLine, spread } from './day-line.ts';
+import { dragRange, layoutDayLine, spread } from './day-line.ts';
 
 const DAY = '2026-10-14';
 const at = (time: string) => new Date(`${DAY}T${time}:00`);
@@ -69,5 +69,28 @@ describe('spread', () => {
   it('stays on the line', () => {
     expect(spread([0, 0, 100, 100], 2)).toEqual([0, 2, 98, 100]);
     expect(Math.max(...spread(Array<number>(80).fill(50), 2))).toBeLessThanOrEqual(100.001);
+  });
+});
+
+describe('dragRange', () => {
+  const { hours } = layoutDayLine([], DAY, at('15:02'));
+  const NOW = 15 * 60 + 2;
+  /** Where a time is on a line of 06:00–22:00, in percent. */
+  const place = (h: number, m = 0) => ((h * 60 + m - 360) / 960) * 100;
+
+  it('reads a range in steps of 5 minutes, in either direction', () => {
+    const range = { from: 13 * 60, to: 14 * 60 + 15 };
+    expect(dragRange(place(13, 1), place(14, 14), hours, NOW)).toEqual(range);
+    expect(dragRange(place(14, 14), place(13, 1), hours, NOW)).toEqual(range);
+  });
+
+  it('ends at now and at the start of the line', () => {
+    expect(dragRange(place(14), place(18), hours, NOW)).toEqual({ from: 14 * 60, to: NOW });
+    expect(dragRange(place(7), -20, hours, NOW)).toEqual({ from: 6 * 60, to: 7 * 60 });
+  });
+
+  it('is nothing after now or without a length', () => {
+    expect(dragRange(place(17), place(14), hours, NOW)).toBeNull();
+    expect(dragRange(place(13), place(13, 1), hours, NOW)).toBeNull();
   });
 });

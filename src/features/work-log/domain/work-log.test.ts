@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  editedOccurrence,
   formatDuration,
   lastLoggedBy,
-  occurrenceTime,
-  parseDuration,
+  readWorkTime,
   recentFirst,
+  storedTime,
   workOnGoal,
   type GoalWorkEntry,
   type WorkLinks,
@@ -16,12 +15,6 @@ describe('duration', () => {
     expect(formatDuration(90)).toBe('1 h 30 min');
     expect(formatDuration(45)).toBe('45 min');
     expect(formatDuration(120)).toBe('2 h');
-  });
-
-  it('rejects an invalid duration', () => {
-    for (const bad of ['0', '1441', '-5', '1.5', 'abc']) expect(parseDuration(bad).ok).toBe(false);
-    expect(parseDuration('')).toEqual({ ok: true, minutes: null });
-    expect(parseDuration('1440')).toEqual({ ok: true, minutes: 1440 });
   });
 });
 
@@ -40,33 +33,54 @@ describe('recent first', () => {
   });
 });
 
-describe('edited entry time', () => {
-  const local = (h: number, m: number) => new Date(2026, 10, 5, h, m);
-  const now = local(15, 0);
-  const entry = (source: string, at: Date, durationMinutes: number | null) => ({
-    source,
-    occurredAt: at.toISOString(),
-    durationMinutes,
-  });
-  const edited = (e: ReturnType<typeof entry>, start: string, minutes: number | null, at: Date = now) => {
-    const r = editedOccurrence(e, start, minutes, at);
-    return r.ok ? r.at.getTime() : r.error;
-  };
+describe('start and end of work', () => {
+  const TODAY = '2026-11-05';
+  const on = (day: number, h: number, m: number) => new Date(2026, 10, day, h, m);
+  const read = (start: string | null, end: string | null, over: { day?: string; now?: Date; mayStartDayBefore?: boolean } = {}) =>
+    readWorkTime({ day: over.day ?? TODAY, start, end, mayStartDayBefore: over.mayStartDayBefore }, over.now ?? on(5, 15, 0));
 
-  it('shortens a manual entry (stored at its end)', () => {
-    expect(edited(entry('manual', local(14, 30), 60), '13:30', 45)).toBe(local(14, 15).getTime());
+  it('takes the minutes between start and end', () => {
+    expect(read('13:00', '14:15')).toEqual({ ok: true, start: on(5, 13, 0), end: on(5, 14, 15), minutes: 75 });
+    expect(read('14:15', '15:00')).toMatchObject({ minutes: 45 });
   });
 
-  it('moves a timer stretch (stored at its start)', () => {
-    expect(edited(entry('timer', local(9, 0), 45), '08:30', 45)).toBe(local(8, 30).getTime());
+  it('has no duration with one time only', () => {
+    expect(read('13:00', null)).toEqual({ ok: true, start: on(5, 13, 0), end: null, minutes: null });
+    expect(read(null, '13:00')).toEqual({ ok: true, start: null, end: on(5, 13, 0), minutes: null });
   });
 
-  it('adds time to a dot', () => {
-    expect(edited(entry('habit', local(7, 10), null), '07:10', 40)).toBe(local(7, 50).getTime());
+  it('rejects an end before the start, the same time and times to come', () => {
+    expect(read('14:00', '13:00')).toMatchObject({ field: 'end', error: 'The end is before the start' });
+    expect(read('13:00', '13:00')).toMatchObject({ field: 'end', error: 'Start and end are the same' });
+    expect(read('14:00', '16:00')).toMatchObject({ field: 'end', error: 'The end is in the future' });
+    expect(read('16:00', null)).toMatchObject({ field: 'start', error: 'The start is in the future' });
+    expect(read('16:00', '17:00')).toMatchObject({ field: 'start' });
+    expect(read('13:00', '14:00', { day: '2026-11-06' })).toMatchObject({ field: 'day', error: 'The day is in the future' });
   });
 
-  it('rejects a start in the future', () => {
-    expect(edited(entry('manual', local(14, 30), 60), '16:00', 60)).toBe('The start time is in the future');
+  it('reads an earlier day', () => {
+    expect(read('13:00', '16:30', { day: '2026-11-04' })).toMatchObject({ start: on(4, 13, 0), end: on(4, 16, 30), minutes: 210 });
+  });
+
+  it('ends work over midnight the day after', () => {
+    expect(read('23:00', '00:30', { day: '2026-11-03' })).toEqual({ ok: true, start: on(3, 23, 0), end: on(4, 0, 30), minutes: 90 });
+  });
+
+  it("starts today's work over midnight the evening before, only where that is allowed", () => {
+    const now = on(5, 0, 40);
+    expect(read('23:00', '00:30', { now, mayStartDayBefore: true })).toEqual({ ok: true, start: on(4, 23, 0), end: on(5, 0, 30), minutes: 90 });
+    expect(read('23:00', '00:30', { now })).toMatchObject({ field: 'start' });
+    // Late in the evening it is an end still to come, not last night.
+    expect(read('23:00', '00:30', { now: on(5, 23, 30), mayStartDayBefore: true })).toMatchObject({ field: 'end' });
+  });
+
+  it('stores a timer entry at its start and any other at its end', () => {
+    const time = { start: on(5, 8, 30), end: on(5, 9, 45) };
+    expect(storedTime('timer', time)).toEqual(time.start);
+    expect(storedTime('manual', time)).toEqual(time.end);
+    expect(storedTime('habit', { start: time.start, end: null })).toEqual(time.start);
+    expect(storedTime('timer', { start: null, end: time.end })).toEqual(time.end);
+    expect(storedTime('manual', { start: null, end: null })).toBeNull();
   });
 });
 
@@ -147,34 +161,5 @@ describe('work on a goal', () => {
     expect(result.total.count).toBe(3);
     expect(result.week.count).toBe(0);
     expect(result.entries[0]?.occurredAt).toBe('2026-10-13T10:00:00Z');
-  });
-});
-
-describe('occurrenceTime', () => {
-  const now = new Date(2026, 10, 6, 15, 0);
-  const at = (h: number, m: number) => new Date(2026, 10, 6, h, m);
-
-  it('is now without a start time', () => {
-    expect(occurrenceTime(null, 45, now)).toEqual({ ok: true, at: now });
-    expect(occurrenceTime('', 45, now)).toEqual({ ok: true, at: now });
-  });
-
-  it('ends at the start plus the duration', () => {
-    expect(occurrenceTime('13:00', 90, now)).toEqual({
-      ok: true,
-      at: at(14, 30),
-    });
-  });
-
-  it('is the start itself without a duration', () => {
-    expect(occurrenceTime('13:00', null, now)).toEqual({
-      ok: true,
-      at: at(13, 0),
-    });
-  });
-
-  it('rejects a start in the future', () => {
-    expect(occurrenceTime('16:00', 30, now).ok).toBe(false);
-    expect(occurrenceTime('15:00', 30, now).ok).toBe(true);
   });
 });

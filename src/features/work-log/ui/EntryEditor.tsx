@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { useServices } from '../../../app/services.ts';
+import { localToday } from '../../../core/dates/deadline.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { pathOf } from '../../../core/routing/routes.ts';
 import { navigate, useRoute } from '../../../core/routing/useRoute.ts';
@@ -7,16 +8,14 @@ import { Button } from '../../../core/ui/components/Button.tsx';
 import { ConfirmDialog } from '../../../core/ui/components/ConfirmDialog.tsx';
 import { Sheet } from '../../../core/ui/components/Sheet.tsx';
 import { TextField } from '../../../core/ui/components/TextField.tsx';
-import { TimeField } from '../../../core/ui/components/TimeField.tsx';
 import { blockTimes } from '../../timeline/domain/day-timeline.ts';
 import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
 import { deleteLogEntry, getLogEntry, updateLogEntry, type LogEntry } from '../data/log-repository.ts';
-import { editedOccurrence, formatDuration, parseDuration } from '../domain/work-log.ts';
+import { clockText, formatDuration, readWorkTime, storedTime, type WorkTimeField } from '../domain/work-log.ts';
+import { WorkTimeFields } from './WorkTimeFields.tsx';
 import styles from './EntryEditor.module.css';
 
 const clock = () => new Date();
-const pad = (n: number) => String(n).padStart(2, '0');
-const clockText = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 const EntryEditorContext = createContext<((entryIds: string[]) => void) | null>(null);
 
@@ -84,35 +83,38 @@ function EntryEditorHost({ ids, onClose }: { ids: string[]; onClose: () => void 
 function EntryForm({ entry, onClose }: { entry: LogEntry; onClose: () => void }) {
   const { db } = useServices();
   const openTask = useOpenTask();
-  const [start, setStart] = useState<string | null>(() => clockText(blockTimes(entry).start));
-  const [startValid, setStartValid] = useState(true);
-  const [startError, setStartError] = useState<string | undefined>();
-  const [duration, setDuration] = useState(entry.durationMinutes === null ? '' : String(entry.durationMinutes));
-  const [durationError, setDurationError] = useState<string | undefined>();
+  const [times] = useState(() => {
+    const { start, end } = blockTimes(entry);
+    return { day: localToday(start), start: clockText(start), end: entry.durationMinutes === null ? null : clockText(end) };
+  });
+  const [start, setStart] = useState<string | null>(times.start);
+  const [end, setEnd] = useState<string | null>(times.end);
+  const [valid, setValid] = useState({ start: true, end: true });
+  const [error, setError] = useState<{ field: WorkTimeField; text: string } | null>(null);
+  const unchanged = start === times.start && end === times.end;
+  const length = readWorkTime({ day: times.day, start, end }, clock());
+  const minutes = unchanged ? entry.durationMinutes : length.ok ? length.minutes : null;
   const [note, setNote] = useState(entry.note);
   const [deleting, setDeleting] = useState(false);
 
   async function save() {
-    const parsed = parseDuration(duration);
-    if (!parsed.ok) {
-      setDurationError(parsed.error);
-      return;
+    if (!valid.start || !valid.end) return;
+    // Untouched times stay exactly as stored, with their seconds.
+    let values = { occurredAt: entry.occurredAt, durationMinutes: entry.durationMinutes };
+    if (!unchanged) {
+      const read = readWorkTime({ day: times.day, start, end }, clock());
+      if (!read.ok) {
+        setError({ field: read.field, text: read.error });
+        return;
+      }
+      const at = storedTime(entry.source, read);
+      if (!at) {
+        setError({ field: 'start', text: 'Enter when you worked' });
+        return;
+      }
+      values = { occurredAt: at.toISOString(), durationMinutes: read.minutes };
     }
-    if (!startValid) return;
-    if (start === null) {
-      setStartError('Enter a time as HH:mm');
-      return;
-    }
-    const when = editedOccurrence(entry, start, parsed.minutes, clock());
-    if (!when.ok) {
-      setStartError(when.error);
-      return;
-    }
-    await updateLogEntry(db, clock, entry.id, {
-      occurredAt: when.at.toISOString(),
-      durationMinutes: parsed.minutes,
-      note,
-    });
+    await updateLogEntry(db, clock, entry.id, { ...values, note });
     onClose();
   }
 
@@ -145,26 +147,22 @@ function EntryForm({ entry, onClose }: { entry: LogEntry; onClose: () => void })
   return (
     <>
       <Sheet title="Log entry" onClose={onClose} onSave={() => void save()} onDelete={() => setDeleting(true)}>
-        <TimeField
-          label="Start time"
-          required
-          value={start}
-          onChange={(value) => {
+        <WorkTimeFields
+          start={start}
+          end={end}
+          minutes={minutes}
+          onStart={(value) => {
             setStart(value);
-            setStartError(undefined);
+            setError(null);
           }}
-          onValidity={setStartValid}
-          error={startError}
-        />
-        <TextField
-          label="Duration (minutes)"
-          inputMode="numeric"
-          value={duration}
-          error={durationError}
-          onChange={(event) => {
-            setDuration(event.target.value);
-            setDurationError(undefined);
+          onEnd={(value) => {
+            setEnd(value);
+            setError(null);
           }}
+          onStartValidity={(ok) => setValid((v) => ({ ...v, start: ok }))}
+          onEndValidity={(ok) => setValid((v) => ({ ...v, end: ok }))}
+          startError={error && error.field !== 'end' ? error.text : undefined}
+          endError={error?.field === 'end' ? error.text : undefined}
         />
         <TextField label="Note" value={note} onChange={(event) => setNote(event.target.value)} />
         {link && (
