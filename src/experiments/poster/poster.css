@@ -1,0 +1,715 @@
+/*
+ * Poster: the colour of a project or goal is its surface. Coloured things are flat blocks with dark ink, everything
+ * else lies on a neutral dark ground without boxes. Square corners, no shadows, no gradients.
+ *
+ * Elements with a fill define the theme tokens again in ink (see "Fills"), so what they contain follows by itself.
+ * Parts without a `data-ui` hook are found by the local name of their CSS module class (`_goalTitle_`).
+ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('./fonts/bricolage-grotesque-latin-opsz-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: block;
+}
+
+/* --- Ground ------------------------------------------------------------------------------------ */
+
+html[data-exp-poster] {
+  --ink: #141210;
+  --paper: #f3f0e8;
+  --font-heading: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+
+  /* Light enough for ink at 4.5:1 at both levels (poster.test.ts). */
+  --hue-l: 0.82;
+  --hue-c: 0.14;
+  --hue-deep-l: 0.7;
+  --hue-deep-c: 0.15;
+  --pc0: #ff8c42;
+  --pc1: #6fa8ff;
+  --pc2: #45d483;
+  --pc3: #ad97ff;
+  --pc4: #ff85b3;
+  --pc5: #2fcac8;
+  --pc6: #c6e548;
+  --pc7: #e8c78a;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-pill: 0px;
+  --shadow-raised: none;
+}
+
+/* Dialogs and dark blocks inside a fill are ground again. */
+html[data-exp-poster],
+html[data-exp-poster] dialog,
+html[data-exp-poster] :is([class*='_miniProject_'], [class*='_goalLink_']) {
+  --color-bg: #161615;
+  --color-sidebar: #161615;
+  --color-surface: #161615;
+  --color-surface-raised: #262624;
+  --color-surface-hover: #33322f;
+  --color-pressed: #2d2c2a;
+  --color-sheet: #1f1f1d;
+  --color-scrim: rgb(0 0 0 / 0.72);
+  --color-border: #3a3936;
+  --color-text: var(--paper);
+  --color-text-muted: #b3afa5;
+  --color-text-faint: #969289;
+  --color-primary: var(--paper);
+  --color-on-primary: var(--ink);
+  --color-primary-strong: #ffffff;
+  --color-primary-soft: #3b3a36;
+  --color-pressed-primary: #cfccc4;
+  --color-secondary: var(--paper);
+  --color-secondary-soft: #33322f;
+  --color-red: #ff8a7e;
+  --color-overdue-bg: #43160f;
+  --color-red-soft: #43160f;
+  --color-amber: #ffd23f;
+  --color-soon-bg: #3d3005;
+  --color-amber-soft: #3d3005;
+  --color-focus: #ffffff;
+  color: var(--color-text);
+}
+
+/* --- Fills ------------------------------------------------------------------------------------- */
+
+html[data-exp-poster] [data-goal] {
+  --pc: var(--goal-color);
+}
+
+html[data-exp-poster] [class*='_timeline_'] [class*='_block_'] {
+  --pc: var(--c);
+}
+
+html[data-exp-poster] [data-ui='task-row'][class*='_neutral_'] {
+  --pc: #d5d0c4;
+}
+
+html[data-exp-poster]
+  :is(
+    article[data-ui='tile'][data-railed],
+    article[data-goal],
+    [data-ui='focus-panel'][data-running],
+    [data-ui='focus-mode'],
+    li:first-child [data-zone='todo'] [data-ui='task-row'],
+    [data-ui='task-row'] [class*='_leading_'],
+    [class*='_timeline_'] [class*='_block_']
+  ) {
+  --fill: var(--pc, var(--paper));
+  --color-bg: color-mix(in srgb, var(--fill) 60%, white);
+  --color-surface: var(--fill);
+  --color-surface-raised: color-mix(in srgb, var(--fill) 74%, white);
+  --color-surface-hover: color-mix(in srgb, var(--fill) 60%, white);
+  --color-pressed: color-mix(in srgb, var(--fill) 50%, white);
+  --color-border: color-mix(in srgb, var(--ink) 40%, var(--fill));
+  --color-text: var(--ink);
+  --color-text-muted: color-mix(in srgb, var(--ink) 84%, var(--fill));
+  --color-text-faint: color-mix(in srgb, var(--ink) 84%, var(--fill));
+  --color-primary: var(--ink);
+  --color-on-primary: var(--fill);
+  --color-primary-strong: var(--ink);
+  --color-primary-soft: color-mix(in srgb, var(--fill) 60%, white);
+  --color-secondary: var(--ink);
+  --color-secondary-soft: color-mix(in srgb, var(--fill) 60%, white);
+  --color-red: var(--ink);
+  --color-red-soft: var(--ink);
+  --color-amber: var(--ink);
+  --color-amber-soft: var(--ink);
+  --color-focus: var(--ink);
+  background: var(--fill);
+  color: var(--ink);
+}
+
+/* An older fixed colour can be dark: lift it to the lightness ink needs. */
+@supports (color: oklch(from red max(l, 0.7) c h)) {
+  html[data-exp-poster]
+    :is(
+      article[data-ui='tile'][data-railed],
+      article[data-goal],
+      [data-ui='focus-panel'][data-running],
+      [data-ui='focus-mode'],
+      li:first-child [data-zone='todo'] [data-ui='task-row'],
+      [data-ui='task-row'] [class*='_leading_'],
+      [class*='_timeline_'] [class*='_block_']
+    ) {
+    --fill: oklch(from var(--pc, var(--paper)) max(l, 0.7) c h);
+  }
+}
+
+/* Deadlines keep red and yellow on every fill: there the soft colours are ink, so they sit on a dark block. */
+html[data-exp-poster] [data-ui='chip'][class*='_red_'],
+html[data-exp-poster] [class*='_compactDue_'][class*='_overdue_'] {
+  background: var(--color-red-soft);
+  color: #ff8a7e;
+}
+
+html[data-exp-poster] [data-ui='chip'][class*='_amber_'],
+html[data-exp-poster] [class*='_compactDue_'][class*='_soon_'] {
+  background: var(--color-amber-soft);
+  color: #ffd23f;
+}
+
+/* --- Type -------------------------------------------------------------------------------------- */
+
+html[data-exp-poster] :is(h1, h2, h3) {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: normal;
+  text-wrap: balance;
+}
+
+html[data-exp-poster] [data-ui='page-header'] {
+  align-items: flex-end;
+  margin-bottom: var(--space-6);
+}
+
+html[data-exp-poster] [data-ui='page-header'] h1 {
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+}
+
+html[data-exp-poster] [data-ui='section'] > header h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+html[data-exp-poster] :is([data-ui='tile-header'] h2, [class*='_sideHead_'] h2) {
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+html[data-exp-poster] article[data-ui='tile'] h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+/* Small headings in sentence case. */
+html[data-exp-poster] :is([class*='_subheading_'], [class*='_figureLabel_'], [class*='_groupLabel_'], [class*='_state_'], [class*='_notes_'] h2) {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+/* --- Quiet parts ------------------------------------------------------------------------------- */
+
+html[data-exp-poster] [data-ui='sidebar'] {
+  border-right: 0;
+}
+
+html[data-exp-poster] [data-ui='sidebar'] a {
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+html[data-exp-poster] [data-ui='sidebar'] a[aria-current='page'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+html[data-exp-poster] [data-ui='sidebar'] [class*='_brand_'] {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+html[data-exp-poster] :is([data-ui='sidebar'] [class*='_logo_']) {
+  border-radius: 0;
+}
+
+/* A tile without a fill is a rule and its content, no box. With a colour the rule takes it. */
+html[data-exp-poster] section[data-ui='tile'] {
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--color-border);
+}
+
+html[data-exp-poster] section[data-ui='tile'][data-railed] {
+  border-top: 3px solid var(--pc);
+}
+
+html[data-exp-poster] [data-ui='tile'][data-railed]::before {
+  display: none;
+}
+
+html[data-exp-poster] section[data-ui='tile'] > :is([data-ui='tile-header'], [data-ui='tile-body']) {
+  padding-inline: 0;
+  background: none;
+}
+
+html[data-exp-poster] :is([class*='_figure_']:is(div, section)) {
+  padding-inline: 0;
+  border: 0;
+  border-top: 2px solid var(--color-border);
+}
+
+html[data-exp-poster] [class*='_figureValue_'] {
+  font-family: var(--font-heading);
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+html[data-exp-poster] [class*='_sideHead_'] {
+  padding-inline: 0;
+}
+
+html[data-exp-poster] h3 {
+  letter-spacing: -0.01em;
+}
+
+html[data-exp-poster] [data-ui='focus-panel'] > [class*='_heading_'] {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+html[data-exp-poster] :is([class*='_barOther_'], [class*='_barShown_']) {
+  rx: 0;
+}
+
+html[data-exp-poster] [data-ui='empty-state'] {
+  align-items: flex-start;
+  padding-inline: 0;
+  border: 0;
+  text-align: left;
+}
+
+html[data-exp-poster] section[data-ui='focus-panel']:not([data-running]) {
+  padding-inline: 0;
+  border: 0;
+  border-top: 2px solid var(--color-border);
+  border-radius: 0;
+}
+
+/* The cards of the weekly review: a rule for a project, a fill for a goal. */
+html[data-exp-poster] [class*='_card_']:is(article) {
+  border: 0;
+}
+
+html[data-exp-poster] article[class*='_card_']:not([data-goal]) {
+  padding-inline: 0;
+  border-top: 2px solid var(--color-border);
+}
+
+html[data-exp-poster] [class*='_cardTitle_'] {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+html[data-exp-poster] [class*='_areaTile_'] {
+  border: 0;
+  background: #212120;
+}
+
+html[data-exp-poster] label > [class*='_track_']::after {
+  border-radius: 0;
+}
+
+/* Fields: a flat block with a line under it. */
+html[data-exp-poster] :is([class*='_control_'], textarea[class*='_field_']) {
+  border-color: transparent;
+  border-bottom-color: var(--color-text-faint);
+  background: var(--color-surface-raised);
+}
+
+html[data-exp-poster] :is([class*='_control_'], textarea[class*='_field_']):focus {
+  border-color: var(--color-focus);
+}
+
+html[data-exp-poster] [data-ui='button'][data-variant='secondary'] {
+  border-color: transparent;
+}
+
+html[data-exp-poster] [class*='_segment_']:is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* --- Tiles of a project or goal ---------------------------------------------------------------- */
+
+html[data-exp-poster] article[data-ui='tile'][data-railed] {
+  border: 0;
+}
+
+html[data-exp-poster] article[data-ui='tile'] > [data-ui='tile-header'] {
+  background: none;
+}
+
+html[data-exp-poster] article[data-railed] :is([class*='_projectTitle_'], [class*='_tileTitle_']) {
+  font-family: var(--font-heading);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* A task has four actions: they go under its title instead of squeezing it. */
+html[data-exp-poster] :is(dialog, [data-screen='task']) article[data-ui='tile'] > [data-ui='tile-header'] > [class*='_title_'] {
+  flex-basis: 100%;
+}
+
+html[data-exp-poster] :is(dialog, [data-screen='task']) article[data-ui='tile'] > [data-ui='tile-header'] > [class*='_actions_'] {
+  margin-left: 0;
+}
+
+/* An area's dot gets an outline so it shows on any fill; it stays round, because squares are for ticking. */
+html[data-exp-poster] article[data-railed] [class*='_dot_'] {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+}
+
+html[data-exp-poster] article[data-railed] [data-ui='chip'][class*='_area_'] {
+  border-color: var(--ink);
+  background: none;
+}
+
+html[data-exp-poster] article[data-railed] [data-ui='chip'][class*='_neutral_'] {
+  padding-inline: 0;
+  background: none;
+  color: var(--ink);
+}
+
+html[data-exp-poster] :is(article[data-railed], [data-ui='focus-panel'], [data-ui='focus-mode']) [data-ui='chip'][class*='_project_'] {
+  padding-inline: 0;
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+
+html[data-exp-poster] :is(article[data-railed], [data-ui='focus-panel'], [data-ui='focus-mode']) [data-ui='chip'][class*='_project_'] [class*='_dot_'] {
+  display: none;
+}
+
+html[data-exp-poster] :is(article[data-railed], article[data-goal]) [data-ui='button'][data-variant='danger'] {
+  border-color: var(--ink);
+}
+
+html[data-exp-poster] :is(article[data-railed], article[data-goal]) [data-ui='button'][data-variant='danger']:hover {
+  background: var(--ink);
+  color: #ff8a7e;
+}
+
+/* The original brightens a chip on hover, which shifts the hue of a light fill. */
+html[data-exp-poster] [data-ui='chip'][class*='_clickable_']:hover {
+  filter: none;
+  background: var(--color-pressed);
+}
+
+/* Projects are squares, areas are dots. */
+html[data-exp-poster] [data-ui='chip'][class*='_project_'] [class*='_dot_'] {
+  border-radius: 0;
+}
+
+/* Checkboxes: an outline in ink on a fill. */
+html[data-exp-poster] :is(article[data-railed], article[data-goal], [data-ui='task-row']) label > [class*='_box_'] {
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: transparent;
+}
+
+html[data-exp-poster] :is(article[data-railed], article[data-goal], [data-ui='task-row']) input:checked + [class*='_box_'] {
+  background: var(--ink);
+}
+
+/* Progress in ink. */
+html[data-exp-poster] :is(article[data-railed], article[data-goal]) :is([class*='_goalTrack_'], [class*='_measureTrack_'], [data-ui='progress'] > [role='progressbar']),
+html[data-exp-poster] [data-ui='focus-panel'][data-running] [class*='_progress_'],
+html[data-exp-poster] [data-ui='focus-mode'] [class*='_bar_'] {
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink) 20%, var(--fill));
+}
+
+html[data-exp-poster] :is(article[data-railed], article[data-goal]) :is([class*='_goalFill_'], [class*='_measureFill_'], [data-ui='progress'] [class*='_fill_']),
+html[data-exp-poster] [data-ui='focus-panel'][data-running] [class*='_progressFill_'],
+html[data-exp-poster] [data-ui='focus-mode'] [class*='_bar_'] > * {
+  border-radius: 0;
+  background: var(--ink) !important;
+}
+
+html[data-exp-poster] article[data-railed] > [data-ui='tile-header']:has([class*='_goalHeadRow_']) {
+  padding-top: var(--space-5);
+}
+
+html[data-exp-poster] [class*='_goalHeadRow_'] {
+  align-items: flex-end;
+}
+
+html[data-exp-poster] [class*='_goalTitle_'] {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+}
+
+html[data-exp-poster] [class*='_goalPercent_'] {
+  font-family: var(--font-heading);
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.85;
+  color: var(--ink);
+}
+
+/* Projects inside a goal (and the goal of a project) are dark blocks with a square of their own colour. */
+html[data-exp-poster] :is([class*='_miniProject_'], [class*='_goalLink_']) {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding-left: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg);
+}
+
+html[data-exp-poster] :is([class*='_miniProject_'], [class*='_goalLink_'])::before {
+  content: '';
+  position: static;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--pc);
+}
+
+html[data-exp-poster] [class*='_goalLink_']::before {
+  background: var(--goal-color);
+}
+
+html[data-exp-poster] [class*='_miniTitle_'] {
+  flex: 1;
+}
+
+html[data-exp-poster] :is([class*='_miniProject_'], [class*='_goalLink_']):hover {
+  background: var(--color-surface-hover);
+}
+
+html[data-exp-poster] article[data-railed] [class*='_miniProject_'] [data-ui='chip'][class*='_neutral_'] {
+  color: var(--color-text-muted);
+}
+
+/* --- To do ------------------------------------------------------------------------------------- */
+
+/* The handles stand in the margin, so the blocks start where the headings start. */
+html[data-exp-poster] section[data-ui='tile'] [class*='_todoList_'] {
+  margin: 0;
+}
+
+html[data-exp-poster] section[data-ui='tile'] [class*='_sortable_'] {
+  margin-left: -24px;
+}
+
+html[data-exp-poster] [data-ui='task-row'] {
+  margin: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: #212120;
+}
+
+html[data-exp-poster] [data-ui='task-row'] > [data-ui='list-row'] {
+  align-items: stretch;
+  min-height: 52px;
+  padding: 0 var(--space-3) 0 0;
+}
+
+html[data-exp-poster] [data-ui='task-row'] [class*='_text_'] {
+  justify-content: center;
+  padding-block: var(--space-2);
+}
+
+html[data-exp-poster] [data-ui='task-row'] [class*='_trailing_'] {
+  align-self: center;
+}
+
+html[data-exp-poster] [data-ui='task-row']::before {
+  display: none;
+}
+
+/* A block of the project's colour holds the checkbox; all of it is clickable. */
+html[data-exp-poster] [data-ui='task-row'] [class*='_leading_'] {
+  align-self: stretch;
+}
+
+html[data-exp-poster] [data-ui='task-row'] [class*='_leading_'] label {
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 52px;
+}
+
+html[data-exp-poster] [class*='_compactProject_'] {
+  color: inherit;
+}
+
+html[data-exp-poster] [class*='_compactDot_'] {
+  display: none;
+}
+
+html[data-exp-poster] [class*='_compactDue_']:is([class*='_overdue_'], [class*='_soon_']) {
+  padding: 3px 8px;
+  font-weight: 600;
+}
+
+html[data-exp-poster] [class*='_startOnHover_']:not(:hover):not(:focus-within) {
+  opacity: 0.6;
+}
+
+/* The first task is the poster. */
+html[data-exp-poster] li:first-child [data-zone='todo'] [data-ui='task-row'] {
+  margin: 0 0 6px;
+  background: var(--fill);
+}
+
+html[data-exp-poster] li:first-child [data-zone='todo'] [data-ui='task-row'] > [data-ui='list-row'] {
+  position: relative;
+  flex-wrap: wrap;
+  min-height: 104px;
+  padding: var(--space-3) var(--space-3) var(--space-3) 64px;
+  background: none;
+}
+
+/* In a narrow column the project and deadline go under the title. */
+html[data-exp-poster] li:first-child [data-zone='todo'] [data-ui='list-row'] [class*='_leading_'] {
+  position: absolute;
+  inset: 0 auto 0 0;
+  align-items: stretch;
+}
+
+html[data-exp-poster] li:first-child [data-zone='todo'] [data-ui='list-row'] [class*='_text_'] {
+  flex: 1 1 320px;
+}
+
+html[data-exp-poster] li:first-child [data-zone='todo'] [data-ui='list-row'] [class*='_title_'] {
+  font-family: var(--font-heading);
+  font-size: clamp(1.5rem, 2.1vw, 2.125rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[data-exp-poster] [data-ui='task-row'][data-highlighted] {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* --- Habits ------------------------------------------------------------------------------------ */
+
+html[data-exp-poster] [class*='_habit_'] {
+  border: 2px solid transparent;
+  border-radius: 0;
+  background: #212120;
+}
+
+html[data-exp-poster] [class*='_habitBox_'] {
+  border-radius: 0;
+}
+
+html[data-exp-poster] [class*='_habitDot_'] {
+  width: 9px;
+  height: 9px;
+  border-radius: 0;
+}
+
+html[data-exp-poster] [class*='_habitStart_'] {
+  border-radius: 0;
+}
+
+/* --- Timeline ---------------------------------------------------------------------------------- */
+
+html[data-exp-poster] [class*='_timeline_'] [class*='_block_'] {
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-exp-poster] [class*='_timeline_'] [class*='_block_'][class*='_running_'] {
+  border-left: 6px solid var(--ink);
+}
+
+html[data-exp-poster] [class*='_timeline_'] [class*='_clickable_'][class*='_block_']:hover {
+  background: var(--color-surface-hover);
+}
+
+html[data-exp-poster] [class*='_timeline_'] [class*='_dot_'] {
+  border-radius: 0;
+}
+
+html[data-exp-poster] [class*='_nowLine_']::before {
+  border-radius: 0;
+}
+
+/* --- Focus ------------------------------------------------------------------------------------- */
+
+html[data-exp-poster] [data-ui='focus-panel'][data-running] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-exp-poster] [data-ui='focus-panel'] [class*='_title_'] {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+html[data-exp-poster] [data-ui='focus-panel'] [role='timer'] {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+html[data-exp-poster] [data-ui='focus-mode'] h1 {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+}
+
+html[data-exp-poster] [data-ui='focus-mode'] [role='timer'] {
+  font-size: clamp(6rem, 19vw, 16rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+html[data-exp-poster] [data-ui='focus-mode'] [class*='_column_'] {
+  width: min(1100px, 100%);
+}
+
+html[data-exp-poster] [data-ui='focus-mode'] [class*='_notes_'] {
+  max-width: 640px;
+  border: 0;
+  border-top: 2px solid var(--ink);
+  background: none;
+  box-shadow: none;
+}
