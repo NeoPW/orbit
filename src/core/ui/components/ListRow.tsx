@@ -13,12 +13,10 @@ export interface ListRowProps {
   onOpen?: () => void;
   /** Draws the row faded, for example a completed task. */
   muted?: boolean;
-  /** What the row stands for (`project:<id>`), so a screen change can follow it. */
-  'data-morph'?: string;
 }
 
 /** One row of a list: leading control, title with meta below, trailing controls. */
-export function ListRow({ leading, title, meta, trailing, onOpen, muted = false, 'data-morph': morph }: ListRowProps) {
+export function ListRow({ leading, title, meta, trailing, onOpen, muted = false }: ListRowProps) {
   const text = (
     <>
       <span className={styles.title}>{title}</span>
@@ -26,7 +24,7 @@ export function ListRow({ leading, title, meta, trailing, onOpen, muted = false,
     </>
   );
   return (
-    <div data-ui="list-row" data-morph={morph} className={`${styles.row} ${muted ? styles.muted : ''}`}>
+    <div data-ui="list-row" className={`${styles.row} ${muted ? styles.muted : ''}`}>
       {leading && <div className={styles.leading}>{leading}</div>}
       {onOpen ? (
         <button type="button" className={`${styles.text} ${styles.open}`} onClick={onOpen}>

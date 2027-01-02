@@ -31,7 +31,6 @@ export function ProjectRow({ view, area, showStatus = false, showGoal = false, t
   const { project, deadline } = view;
   return (
     <ListRow
-      data-morph={`project:${project.id}`}
       leading={<span className={styles.swatch} style={{ '--pc': view.color } as CSSProperties} aria-hidden="true" />}
       title={project.title}
       onOpen={() => navigate({ name: 'project', id: project.id })}

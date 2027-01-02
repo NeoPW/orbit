@@ -7,14 +7,7 @@ import type { Db } from './drizzle.ts';
 /** Schedules `callback` for the next frame and returns a function that cancels it. */
 export type FrameScheduler = (callback: () => void) => () => void;
 
-/** Set while the browser draws no frames (a view transition waiting for the new screen): loading then does not wait for one. */
-export const frames = { held: false };
-
 export const animationFrame: FrameScheduler = (callback) => {
-  if (frames.held) {
-    const timer = setTimeout(callback);
-    return () => clearTimeout(timer);
-  }
   const id = requestAnimationFrame(callback);
   return () => cancelAnimationFrame(id);
 };

@@ -50,7 +50,6 @@ export function ProjectsWithoutGoalSection({ onCreate }: PlanSectionProps) {
           return (
             <Tile
               key={view.project.id}
-              data-morph={`project:${view.project.id}`}
               as="article"
               color={view.color}
               tinted
