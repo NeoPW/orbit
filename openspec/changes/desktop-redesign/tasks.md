@@ -31,12 +31,12 @@ Each group is one commit. The app works after every group.
 
 ## 5. Remove the scaffolding
 
-- [ ] 5.1 Delete `src/experiments/`; remove its code from `index.html`, `src/main.tsx`, `src/app/Shell.tsx` and `src/features/settings/ui/SettingsScreen.tsx`, and the `data-ui` and `data-railed` hooks from `src/core/ui/components/`, `TaskRow.tsx` and `FocusPanel.tsx`. A search for `experiment`, `data-exp` and `data-ui` in `src/` and `index.html` finds nothing left over
+- [x] 5.1 Delete `src/experiments/`; remove its code from `index.html`, `src/main.tsx`, `src/app/Shell.tsx` and `src/features/settings/ui/SettingsScreen.tsx`, and the `data-ui` and `data-railed` hooks from `src/core/ui/components/`, `TaskRow.tsx` and `FocusPanel.tsx`. A search for `experiment`, `data-exp` and `data-ui` in `src/` and `index.html` finds nothing left over
 
 ## 6. Documentation and verification
 
-- [ ] 6.1 `docs/SPEC.md`: §6 (dock instead of sidebar), §6.1 (Day line Home), §6.3 and §6.6a (mentions of project cards and sidebar), §6.4 (Roadmap and List), §6.7 (shortcuts, themes, phone layout)
-- [ ] 6.2 `npm run check` passes
+- [x] 6.1 `docs/SPEC.md`: §6 (dock instead of sidebar), §6.1 (Day line Home), §6.3 and §6.6a (mentions of project cards and sidebar), §6.4 (Roadmap and List), §6.7 (shortcuts, themes, phone layout)
+- [x] 6.2 `npm run check` passes
 - [ ] 6.3 Desktop app and browser at 1440 and 700 px: navigate and start, pause and end a session from the dock on Plan; on Home, Now card with "Not now" and Undo, drag in To do, open a block of the day line; on Plan, select, zoom, open a page and go back, and the List; `?` lists the Plan keys. End from Home, focus mode and while paused leaves the task in To do and the time on the day line
-- [ ] 6.4 Browser at 360 px: Home, Today and the bottom navigation as before, with End in the focus panel
+- [x] 6.4 Browser at 360 px: Home, Today and the bottom navigation as before, with End in the focus panel
 - [ ] 6.5 When archiving: the Purpose of `app-shell`, `home`, `plan-overview` and `day-timeline` still describes the sidebar, the project cards and the old Plan; update them, and write one for `dock` and `roadmap`
