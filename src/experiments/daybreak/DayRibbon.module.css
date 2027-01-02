@@ -1,0 +1,237 @@
+/* One band, 136 px: the time of day above, the work in the middle, habit ticks on the line, the hours below. */
+.ribbon {
+  --work-top: 26px;
+  --work-height: 64px;
+  --line: 102px;
+  container-type: inline-size;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-bg));
+}
+
+.plot {
+  position: relative;
+  height: 136px;
+  margin: 0 28px;
+}
+
+/* The part of the day that is over. */
+.elapsed {
+  position: absolute;
+  inset: 0 auto 0 -28px;
+  width: calc(28px + var(--now));
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  background: color-mix(in srgb, var(--color-text) 5%, transparent);
+}
+
+.hour {
+  position: absolute;
+  top: var(--work-top);
+  bottom: 0;
+  width: 0;
+}
+
+.hour::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: calc(var(--line) - var(--work-top));
+  border-left: 1px solid var(--color-border);
+  opacity: 0.7;
+}
+
+.hour span {
+  position: absolute;
+  bottom: 7px;
+  left: 0;
+  translate: -50% 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 16px;
+}
+
+@container (max-width: 960px) {
+  .hour[data-odd] span {
+    display: none;
+  }
+}
+
+.axis {
+  position: absolute;
+  top: var(--line);
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-text-muted) 55%, var(--color-bg));
+}
+
+.block {
+  position: absolute;
+  top: calc(var(--work-top) + var(--work-height) * var(--lane) / var(--lanes));
+  height: calc(var(--work-height) / var(--lanes) - 2px);
+  container-type: inline-size;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-right: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c) 30%, var(--color-bg));
+  background-clip: padding-box;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.block[data-running] {
+  border-right: 0;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  background: color-mix(in srgb, var(--c) 52%, var(--color-bg));
+}
+
+.blockLabel {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  left: 7px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 14px;
+}
+
+/* In half-height lanes the text sits closer to the edge. */
+.block[data-shared] .blockLabel {
+  top: 1px;
+}
+
+.blockLabel[data-hidden] {
+  display: none;
+}
+
+/* Too narrow for a word: the colour stays, the name is in the tooltip. */
+@container (max-width: 50px) {
+  .blockLabel {
+    display: none;
+  }
+}
+
+.tick {
+  position: absolute;
+  top: var(--line);
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--color-bg);
+  cursor: pointer;
+  translate: -50% -50%;
+}
+
+/* A larger target than the mark. */
+.tick::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.tick[data-habit] {
+  width: 15px;
+  height: 15px;
+}
+
+.tick svg {
+  width: 10px;
+  height: 10px;
+  stroke-width: 4;
+}
+
+.block:focus-visible,
+.tick:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .block:hover {
+    background-color: color-mix(in srgb, var(--c) 42%, var(--color-bg));
+  }
+
+  .block[data-running]:hover {
+    background-color: color-mix(in srgb, var(--c) 60%, var(--color-bg));
+  }
+}
+
+.now {
+  position: absolute;
+  top: 22px;
+  left: var(--now);
+  z-index: 2;
+  width: 2px;
+  height: calc(var(--line) - 22px + 4px);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--color-text);
+  pointer-events: none;
+}
+
+.nowLabel {
+  position: absolute;
+  top: 4px;
+  left: var(--now);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 18px;
+  translate: -50% 0;
+}
+
+.empty {
+  position: absolute;
+  top: calc(var(--work-top) + var(--work-height) / 2);
+  padding: 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  translate: 0 -50%;
+}
+
+.empty[data-side='before'] {
+  background: color-mix(in srgb, var(--color-text) 8%, var(--color-bg));
+  right: calc(100% - var(--now));
+}
+
+.empty[data-side='after'] {
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-bg));
+  left: var(--now);
+}
+
+.tip {
+  position: absolute;
+  top: calc(var(--line) + 14px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 220px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.tip span {
+  color: var(--color-text-muted);
+}
