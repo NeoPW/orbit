@@ -1,0 +1,514 @@
+.nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+  font-size: var(--text-sm);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Destinations: one row, only the current one has its name. */
+.destinations {
+  display: flex;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2);
+}
+
+.destination {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.destination svg {
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+}
+
+.destination .name {
+  display: none;
+}
+
+.destination[aria-current] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-strong);
+}
+
+.destination[aria-current] .name {
+  display: inline;
+}
+
+@media (hover: hover) {
+  .destination:hover:not([aria-current]) {
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+}
+
+/* The map scrolls between the destinations and the foot. */
+.map {
+  flex: 1;
+  min-height: 0;
+  container-type: inline-size;
+  padding: var(--space-2) var(--space-2) var(--space-5);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* The mark sits on the line of its goal; only the text beside it lights up, so the line stays whole. */
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.row:focus-visible {
+  outline: none;
+}
+
+.row:focus-visible .body {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 100%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .row:hover .body {
+    background: var(--color-surface-raised);
+  }
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-kind='goal'] .title {
+  font-weight: 600;
+}
+
+.row[data-kind='backlog'],
+.row[data-kind='backlog'] ~ .row {
+  color: var(--color-text-muted);
+}
+
+/* You are here. */
+.row[data-here='page'] .body {
+  background: color-mix(in srgb, var(--pc) 20%, transparent);
+  color: var(--color-text);
+}
+
+.row[data-here='page'] .title {
+  font-weight: 600;
+}
+
+.row[data-here='inside'] .body {
+  background: color-mix(in srgb, var(--pc, var(--color-text-muted)) 9%, transparent);
+}
+
+.count {
+  min-width: 18px;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.hint {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.hint[data-tone='soon'] {
+  color: var(--color-amber);
+}
+
+.hint[data-tone='overdue'] {
+  color: var(--color-red);
+}
+
+/* Little room: the title matters more than the words of the deadline. */
+@container (max-width: 223px) {
+  .hint {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--radius-pill);
+    background: currentcolor;
+  }
+
+  .hint span {
+    display: none;
+  }
+}
+
+.chevron {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 18px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--color-text-faint);
+}
+
+.chevron svg {
+  width: 14px;
+  height: 14px;
+  transition: rotate var(--motion-fast) var(--ease-out);
+}
+
+.chevron[data-open='true'] svg {
+  rotate: 90deg;
+}
+
+@media (hover: hover) {
+  .chevron:hover {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+  }
+}
+
+/* Marks: a goal is a ring filled by its progress, a project a stop on the line below it. */
+.ring {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: color-mix(in srgb, var(--pc) 30%, var(--color-sidebar));
+  stroke-width: 3;
+}
+
+.arc {
+  stroke: var(--pc);
+  stroke-linecap: butt;
+}
+
+.station {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--pc);
+  box-shadow: 0 0 0 2px var(--color-sidebar);
+  font-size: 0;
+}
+
+.row[data-here='page'] .station {
+  box-shadow:
+    0 0 0 2px var(--color-sidebar),
+    0 0 0 4px var(--pc);
+}
+
+.inbox {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-muted);
+}
+
+.branch {
+  --line: var(--color-border);
+  --line-color: color-mix(in srgb, var(--line) 45%, var(--color-sidebar));
+}
+
+.branch .row::before {
+  content: none;
+  position: absolute;
+  left: 13px;
+  width: 2px;
+  background: var(--line-color);
+}
+
+.branch[data-open='true'] .row::before {
+  content: '';
+  top: 0;
+  bottom: 0;
+}
+
+.branch[data-open='true'] .row:first-child::before {
+  top: calc(50% + 10px);
+}
+
+.branch[data-open='true'] .row:last-child::before {
+  bottom: 50%;
+}
+
+.caption {
+  display: block;
+  padding: 0 6px var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  padding: 0 var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* The rail shows a deadline as a small flag on the mark. */
+.flag {
+  display: none;
+}
+
+/* Foot */
+.foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+}
+
+.footRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-3) 0 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--pc) 18%, var(--color-sidebar));
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .session:hover {
+    background: color-mix(in srgb, var(--pc) 26%, var(--color-sidebar));
+  }
+}
+
+.session svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  fill: currentcolor;
+  color: var(--pc);
+}
+
+/* Drag to resize: a wide grip with a thin line. */
+.separator {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.separator::after {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  background: var(--color-focus);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.separator:hover::after,
+.separator:active::after,
+.separator:focus-visible::after {
+  opacity: 1;
+}
+
+.separator:focus-visible {
+  outline: none;
+}
+
+.tip {
+  position: fixed;
+  z-index: 90;
+  max-width: 320px;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  pointer-events: none;
+  animation: tip var(--motion-fast) 250ms var(--ease-out) backwards;
+}
+
+@keyframes tip {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Rail: the same map without its words. */
+.nav[data-rail='true'] {
+  width: 56px;
+}
+
+.nav[data-rail='true'] .destinations {
+  flex-direction: column;
+  align-items: center;
+}
+
+.nav[data-rail='true'] .destination .name,
+.nav[data-rail='true'] .body,
+.nav[data-rail='true'] .caption,
+.nav[data-rail='true'] .session .title {
+  display: none;
+}
+
+.nav[data-rail='true'] .map {
+  padding-inline: 0;
+  scrollbar-width: none;
+}
+
+.nav[data-rail='true'] .map::-webkit-scrollbar {
+  display: none;
+}
+
+.nav[data-rail='true'] .row {
+  justify-content: center;
+  height: 32px;
+}
+
+.nav[data-rail='true'] .branch .row::before {
+  left: calc(50% - 1px);
+}
+
+.nav[data-rail='true'] .mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+
+.nav[data-rail='true'] .ring {
+  width: 22px;
+  height: 22px;
+}
+
+.nav[data-rail='true'] .station {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--pc) 32%, var(--color-sidebar));
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.nav[data-rail='true'] .row[data-here='page'] .station {
+  box-shadow:
+    0 0 0 2px var(--color-sidebar),
+    0 0 0 4px var(--pc);
+}
+
+.nav[data-rail='true'] .row[data-here] .ring,
+.nav[data-rail='true'] .row[data-here] .inbox {
+  border-radius: 7px;
+  outline: 2px solid var(--pc, var(--color-text-muted));
+  outline-offset: 3px;
+}
+
+.nav[data-rail='true'] .row:focus-visible .mark {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .nav[data-rail='true'] .row:hover .station {
+    background: color-mix(in srgb, var(--pc) 48%, var(--color-sidebar));
+  }
+}
+
+.nav[data-rail='true'] .flag {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-amber);
+  box-shadow: 0 0 0 2px var(--color-sidebar);
+}
+
+.nav[data-rail='true'] .flag[data-tone='overdue'] {
+  background: var(--color-red);
+}
+
+.nav[data-rail='true'] .loose {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.nav[data-rail='true'] .footRow {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.nav[data-rail='true'] .session {
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0;
+  font-size: 11px;
+}
