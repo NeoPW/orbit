@@ -37,6 +37,6 @@ Each group is one commit. The app works after every group.
 
 - [x] 6.1 `docs/SPEC.md`: §6 (dock instead of sidebar), §6.1 (Day line Home), §6.3 and §6.6a (mentions of project cards and sidebar), §6.4 (Roadmap and List), §6.7 (shortcuts, themes, phone layout)
 - [x] 6.2 `npm run check` passes
-- [ ] 6.3 Desktop app and browser at 1440 and 700 px: navigate and start, pause and end a session from the dock on Plan; on Home, Now card with "Not now" and Undo, drag in To do, open a block of the day line; on Plan, select, zoom, open a page and go back, and the List; `?` lists the Plan keys. End from Home, focus mode and while paused leaves the task in To do and the time on the day line
+- [x] 6.3 Desktop app and browser at 1440 and 700 px: navigate and start, pause and end a session from the dock on Plan; on Home, Now card with "Not now" and Undo, drag in To do, open a block of the day line; on Plan, select, zoom, open a page and go back, and the List; `?` lists the Plan keys. End from Home, focus mode and while paused leaves the task in To do and the time on the day line
 - [x] 6.4 Browser at 360 px: Home, Today and the bottom navigation as before, with End in the focus panel
-- [ ] 6.5 When archiving: the Purpose of `app-shell`, `home`, `plan-overview` and `day-timeline` still describes the sidebar, the project cards and the old Plan; update them, and write one for `dock` and `roadmap`
+- [x] 6.5 When archiving: the Purpose of `app-shell`, `home`, `plan-overview` and `day-timeline` still describes the sidebar, the project cards and the old Plan; update them, and write one for `dock` and `roadmap`

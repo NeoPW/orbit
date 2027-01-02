@@ -2,32 +2,32 @@
 
 ## Purpose
 
-Defines the Home tab, the daily view of the app: the habits due today, upcoming deadlines, the active projects in order of deadline with their next steps, and the entry point for logging work.
+Defines the Home tab, the daily view of the app: the day line, one answer to "what now?", To do, the habits due today, the active projects in order of deadline, and the entry point for logging work.
 
 ## Requirements
 
 ### Requirement: Home layout
-Home SHALL show a main column with, from top to bottom, today's weekday and date with "New task" and "Log work" next to it, the focus panel (see work-timer), "Today's note", "Habits due today", "To do" and "Done today", and a side column with the "Today" timeline (see day-timeline) above the active projects. Below 960 pixels window width the side column SHALL move below the main column. A section without items SHALL show an empty state, except "Done today", which SHALL be hidden while no task was completed today.
+At 640 pixels and wider, Home SHALL show today's weekday and date with "New task" and "Log work", below it the day line over the full width (see day-timeline, "Day line on Home"), and below that, in as many columns as the width allows, up to three: the Now card with "Today's note"; "To do"; and a side column with "Habits due today" above the active projects. "Done today" SHALL follow below them. In a narrower window the columns SHALL move below each other without horizontal scrolling. A section without items SHALL show an empty state, except "Done today" and the active projects, which SHALL be hidden. The phone follows mobile-layout, "Home on the phone".
 
 #### Scenario: Wide window
-- **WHEN** Home is shown in a 1280 pixel wide window
-- **THEN** the Today timeline and below it the active projects are shown in a column to the right of the main column
+- **WHEN** Home is shown in a 1440 pixel wide window
+- **THEN** the Now card, To do and the side column stand beside each other below the day line
+
+#### Scenario: Narrow desktop window
+- **WHEN** Home is shown in a 700 pixel wide window
+- **THEN** every section is reachable by scrolling down and nothing scrolls sideways
 
 #### Scenario: Empty section
 - **WHEN** no habit is due today
 - **THEN** "Habits due today" shows an empty state and the other sections are still shown
 
-#### Scenario: Timeline above projects
-- **WHEN** Home is shown
-- **THEN** the Today timeline is directly above "Active projects" in the side column
-
 #### Scenario: Nothing done yet
 - **WHEN** no task was completed today
 - **THEN** "Done today" is not shown
 
-#### Scenario: Note under the focus panel
-- **WHEN** Home is shown
-- **THEN** "Today's note" is directly below the focus panel and above "Habits due today"
+#### Scenario: Phone unchanged
+- **WHEN** Home is shown in a 390 pixel wide window
+- **THEN** it has no day line, no Now card and no active projects
 
 ### Requirement: Habits due today on Home
 The "Habits due today" section SHALL show every active habit that is due today (see habits) or already checked today as a chip with its title, labeled with the title of its linked project, or of its goal when it has no project, and visibly marked when checked today. Tapping a chip SHALL check or uncheck the habit for today.
@@ -47,48 +47,6 @@ The "Habits due today" section SHALL show every active habit that is due today (
 #### Scenario: Check from Home
 - **WHEN** the user taps the chip of an unchecked habit
 - **THEN** the habit is shown as checked and a log entry for it exists
-
-### Requirement: Active project entries
-Each active project in the side column SHALL show its title, its area color, its deadline badge (see visual-design, "Deadline badge text"; marked when inherited from the goal) and at most 3 of its open tasks as checkbox rows, in the project's open task order (next steps first; see tasks, "Reorder open tasks"). When the project has more open tasks, the card SHALL show a "+N more" link with the number of tasks not shown, which opens the project detail. Values that are not set SHALL be left out.
-
-#### Scenario: Badge in days
-- **WHEN** the lead time is 7 days, today is 2026-10-05 and a project's effective deadline is 2026-10-08
-- **THEN** it shows "In 3 days"
-
-#### Scenario: Next steps first
-- **WHEN** an active project has the next step "Draft outline" and the other open tasks "Book venue" and "Send invites", in that order
-- **THEN** its card lists "Draft outline", "Book venue" and "Send invites" and no "+N more" link
-
-#### Scenario: More than three tasks
-- **WHEN** an active project has 5 open tasks
-- **THEN** its card lists the first 3 and a "+2 more" link
-
-#### Scenario: Open the project from "+N more"
-- **WHEN** the user clicks "+2 more" on a project card
-- **THEN** the project detail opens
-
-#### Scenario: No next steps
-- **WHEN** an active project has no open next step and the open task "Book venue"
-- **THEN** its card lists "Book venue"
-
-#### Scenario: No open tasks
-- **WHEN** an active project has no open task
-- **THEN** it is listed with its title and badges and no task rows
-
-### Requirement: Act on a project card
-Ticking the checkbox of a task in the side column SHALL complete that task, with Undo; for the project's last next step the prompt for a new next step SHALL follow (see tasks, "Prompt after the last next step"). Clicking the project elsewhere SHALL open the project detail.
-
-#### Scenario: Complete next step from Home
-- **WHEN** the user ticks the only next step "Draft outline" of a project without other open tasks and chooses to skip a new next step
-- **THEN** the task is done and the project is listed without task rows
-
-#### Scenario: Complete another task from Home
-- **WHEN** the user ticks "Book venue", which is not a next step, on a project card
-- **THEN** the task is done, no next-step prompt is shown and the card lists the project's next open task in its place, if any
-
-#### Scenario: Open detail
-- **WHEN** the user clicks a project in the side column outside its task rows
-- **THEN** the project detail opens
 
 ### Requirement: Today follows the calendar
 Home SHALL use the device's local date for "today". When the date changes while the app is open, or when the app returns to the foreground on a later date, Home SHALL recompute the date, due habits and deadline badges for the new date.
@@ -161,14 +119,14 @@ Each chip in "Habits due today" SHALL have a small start button beside its check
 - **THEN** the habit is checked and no session starts
 
 ### Requirement: Open tasks on Home
-Clicking a task in To do, in Done today or among the next steps of a project card on Home SHALL open it in the task popup (see tasks, "Task popup"). Home SHALL stay selected behind it.
+Clicking a task in To do, in Done today or the title in the Now card on Home SHALL open it in the task popup (see tasks, "Task popup"). Home SHALL stay selected behind it.
 
 #### Scenario: Open from To do
 - **WHEN** the user clicks "Rerun benchmarks" in To do
 - **THEN** the popup of "Rerun benchmarks" opens over Home and the Home tab stays selected
 
-#### Scenario: From a project card
-- **WHEN** the user clicks the next step "Case study copy" in the card of "Portfolio site"
+#### Scenario: From the Now card
+- **WHEN** the user clicks the title "Case study copy" in the Now card
 - **THEN** the popup of "Case study copy" opens
 
 #### Scenario: Complete moves it to Done today
@@ -310,3 +268,45 @@ The user SHALL be able to move a task below the toggle within its project's grou
 #### Scenario: Other project's group
 - **WHEN** the user drags P's task "B" into Q's group
 - **THEN** "B" stays in P's group at its place and still belongs to P
+
+### Requirement: Now card
+At 640 pixels and wider, Home SHALL show one answer to "what now?" in a "Now" card. With a session it SHALL show the session (see work-timer, "Focus panel on Home"). Otherwise it SHALL show the first To do task with its project or goal, title, notes and deadline badge, with "Start focus", "Complete" and, when To do has further tasks, "Not now", and the focus field below. Without a session and To do tasks it SHALL show the focus field only. Clicking the title SHALL open the task popup. "Not now" SHALL move the task to the end of To do, with Undo putting it back first. The card's task SHALL stay in To do and be marked there.
+
+#### Scenario: First To do task
+- **WHEN** no session exists and To do reads "Draft outline", "Tax return"
+- **THEN** the card shows "Draft outline" and To do marks "Draft outline"
+
+#### Scenario: Not now
+- **WHEN** To do reads "Draft outline", "Tax return", "Call the bank" and the user clicks "Not now"
+- **THEN** To do reads "Tax return", "Call the bank", "Draft outline" and the card shows "Tax return"
+
+#### Scenario: Undo Not now
+- **WHEN** the user then uses Undo
+- **THEN** To do and the card start with "Draft outline" again
+
+#### Scenario: Session running
+- **WHEN** a session for "Tax return" runs
+- **THEN** the card shows its time and buttons, and To do marks "Tax return" if it is listed
+
+#### Scenario: After ending a session
+- **WHEN** the user ends the session in the card
+- **THEN** the card shows the first To do task and the empty focus field
+
+#### Scenario: Nothing to do
+- **WHEN** To do is empty and no session exists
+- **THEN** the card shows only the focus field and Start
+
+### Requirement: Active projects on Home
+At 640 pixels and wider, each active project SHALL be one entry with its title in the project's colour, its deadline (as in visual-design, "Deadline badge text") and the number of its open tasks as "N open". Values that are not set, and a count of 0, SHALL be left out. Clicking an entry SHALL open the project page. Without active projects the section SHALL be hidden.
+
+#### Scenario: Project with deadline and tasks
+- **WHEN** the lead time is 7 days, today is 2026-10-05 and "Thesis" has the deadline 2026-10-08 and 5 open tasks
+- **THEN** its entry reads "Thesis", "In 3 days" and "5 open"
+
+#### Scenario: Nothing set
+- **WHEN** a project has no deadline and no open task
+- **THEN** its entry shows only its title
+
+#### Scenario: Open the project
+- **WHEN** the user clicks the entry "Thesis"
+- **THEN** the project page of "Thesis" opens

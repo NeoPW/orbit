@@ -105,7 +105,7 @@ Workouts and Exercises are sorted by name, and each has a button that opens the 
 - **THEN** the row of "Push day" has a start button and the screen offers starting an empty session
 
 ### Requirement: Workouts only in the phone layout
-The Workouts screen SHALL exist only in the phone layout. In a window 640 pixels or wider, its address SHALL lead to Home, and no workout entry SHALL appear in the sidebar.
+The Workouts screen SHALL exist only in the phone layout. In a window 640 pixels or wider, its address SHALL lead to Home, and no workout entry SHALL appear in the dock.
 
 #### Scenario: Wide window
 - **WHEN** the Workouts screen's address is opened in a 1280 pixel wide window
