@@ -1,5 +1,6 @@
-import { CircleCheck, Focus, Maximize2, Pause, Play } from 'lucide-react';
+import { CircleCheck, Focus, Maximize2, Pause, Play, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { focusFieldRequest, sessionRequest } from '../../../app/shortcuts/requests.ts';
 import { useNow } from '../../../core/dates/today.ts';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
@@ -18,7 +19,7 @@ import { quickStartPlan, type QuickStartPlan } from '../domain/quick-start.ts';
 import { QuickStartField } from './QuickStartField.tsx';
 import { TimerReadout } from './TimerReadout.tsx';
 import { useStartFocus } from './useStartFocus.ts';
-import { useSessionActions } from './useSessionActions.tsx';
+import { useSessionActions, type SessionActions } from './useSessionActions.tsx';
 
 const clock = () => new Date();
 
@@ -27,7 +28,7 @@ export interface FocusPanelProps {
   projects: ActiveProjectItem[];
 }
 
-/** Home's focus panel: type what to work on and start (also while a session is paused), or the running session with Pause, Complete and Focus mode. */
+/** Home's focus panel: type what to work on and start (also while a session is paused), or the running session with Pause, Complete, End and Focus mode. */
 export function FocusPanel({ projects }: FocusPanelProps) {
   const view = useLiveQuery(getTimerView, []);
   if (view === undefined) return <section className={styles.panel} aria-label="Focus" />;
@@ -172,15 +173,26 @@ function SessionProgress({ session, limitMinutes }: { session: SessionClock; lim
   );
 }
 
-/** `P`, `R` and `C` on Home (sent only while a session exists): pause a running session, resume a paused one, open the Complete dialog. */
-function useSessionKeys({ pause, resume, askComplete }: { pause: () => void; resume: () => void; askComplete: () => void }) {
+/** `P`, `R`, `C` and `E` on Home (sent only while a session exists): pause a running session, resume a paused one, open the Complete dialog, end it. */
+function useSessionKeys({ pause, resume, askComplete, end }: SessionActions) {
   useEffect(
-    () => sessionRequest.subscribe((what) => (what === 'pause' ? pause() : what === 'resume' ? resume() : askComplete())),
-    [pause, resume, askComplete],
+    () => sessionRequest.subscribe((what) => (what === 'pause' ? pause() : what === 'resume' ? resume() : what === 'end' ? end() : askComplete())),
+    [pause, resume, askComplete, end],
   );
 }
 
-/** A paused session, compact above the field: what it ran for, its time, Resume, Complete and Focus mode. */
+/** Ends the session; its task stays open. An icon on the phone, where the buttons share one row. */
+function EndButton({ onEnd }: { onEnd: () => void }) {
+  const isPhone = useIsPhone();
+  if (isPhone) return <IconButton label="End" tooltip="none" icon={<Square />} className={styles.iconAction} onClick={onEnd} />;
+  return (
+    <Button icon={<Square />} onClick={onEnd} title={withShortcut('End, the task stays open', 'session-end')}>
+      End
+    </Button>
+  );
+}
+
+/** A paused session, compact above the field: what it ran for, its time, Resume, Complete, End and Focus mode. */
 function PausedSession({ view }: { view: TimerView }) {
   const actions = useSessionActions(view);
   useSessionKeys(actions);
@@ -201,6 +213,7 @@ function PausedSession({ view }: { view: TimerView }) {
         <Button icon={<CircleCheck />} onClick={actions.askComplete}>
           Complete
         </Button>
+        <EndButton onEnd={actions.end} />
         <IconButton label="Focus mode" icon={<Maximize2 />} onClick={() => navigate({ name: 'focus' })} />
       </div>
       {actions.dialogs}
@@ -254,9 +267,10 @@ function Running({ view }: { view: TimerView }) {
           <Button icon={<CircleCheck />} onClick={actions.askComplete}>
             Complete
           </Button>
+          <EndButton onEnd={actions.end} />
         </div>
         {isPhone ? (
-          <IconButton label="Focus mode" tooltip="none" icon={<Maximize2 />} className={styles.focusMode} onClick={focusMode} />
+          <IconButton label="Focus mode" tooltip="none" icon={<Maximize2 />} className={styles.iconAction} onClick={focusMode} />
         ) : (
           <Button icon={<Maximize2 />} onClick={focusMode}>
             Focus mode

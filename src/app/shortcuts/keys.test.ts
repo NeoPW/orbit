@@ -77,15 +77,17 @@ describe('Esc on detail pages', () => {
 });
 
 describe('session keys on Home', () => {
-  it('resumes with R and completes with C', () => {
+  it('resumes with R, completes with C and ends with E', () => {
     expect(action(press('p'), 'home')).toBe('session-pause');
     expect(action(press('r'), 'home')).toBe('session-resume');
     expect(action(press('c'), 'home')).toBe('session-complete');
+    expect(action(press('e'), 'home')).toBe('session-end');
   });
 
   it('leaves R and C alone elsewhere, while typing and with Shift', () => {
     expect(action(press('r'), 'global')).toBeNull();
     expect(action(press('c', { editable: true }), 'home')).toBeNull();
+    expect(action(press('e', { editable: true }), 'home')).toBeNull();
     expect(action(press('R', { shiftKey: true }), 'home')).toBe('go-review');
     expect(action(press('P', { shiftKey: true }), 'home')).toBe('go-plan');
   });
@@ -137,9 +139,10 @@ describe('To do keys on Home', () => {
 });
 
 describe('focus mode keys', () => {
-  it('maps pause, complete, leave, discard and the limit', () => {
+  it('maps pause, complete, end, leave, discard and the limit', () => {
     expect(action(press(' '), 'focus')).toBe('focus-toggle');
     expect(action(press('Enter'), 'focus')).toBe('focus-complete');
+    expect(action(press('e'), 'focus')).toBe('focus-end');
     expect(action(press('Escape'), 'focus')).toBe('focus-leave');
     expect(action(press('Delete'), 'focus')).toBe('focus-discard');
     expect(action(press('l'), 'focus')).toBe('focus-limit');

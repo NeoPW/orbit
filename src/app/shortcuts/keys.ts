@@ -16,9 +16,10 @@ export type TodoAction =
   | 'habit-select-n'
   | 'session-pause'
   | 'session-resume'
-  | 'session-complete';
+  | 'session-complete'
+  | 'session-end';
 export type FocusAction =
-  'focus-toggle' | 'focus-complete' | 'focus-leave' | 'focus-discard' | 'focus-limit' | 'focus-limit-up' | 'focus-limit-down';
+  'focus-toggle' | 'focus-complete' | 'focus-end' | 'focus-leave' | 'focus-discard' | 'focus-limit' | 'focus-limit-up' | 'focus-limit-down';
 export type ShortcutAction = GlobalAction | TodoAction | FocusAction;
 
 /** Where the keys are pressed: screen keys win over global ones there. */
@@ -61,8 +62,10 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'session-pause', keys: 'P', label: 'Pause the running session', group: 'Home' },
   { action: 'session-resume', keys: 'R', label: 'Resume the paused session', group: 'Home' },
   { action: 'session-complete', keys: 'C', label: 'Complete the session', group: 'Home' },
+  { action: 'session-end', keys: 'E', label: 'End the session, its task stays open', group: 'Home' },
   { action: 'focus-toggle', keys: 'Space', label: 'Pause / resume', group: 'Focus mode' },
   { action: 'focus-complete', keys: 'Enter', label: 'Complete', group: 'Focus mode' },
+  { action: 'focus-end', keys: 'E', label: 'End, the task stays open', group: 'Focus mode' },
   { action: 'focus-leave', keys: 'Esc', label: 'Leave focus mode', group: 'Focus mode' },
   { action: 'focus-discard', keys: 'Delete', label: 'Discard', group: 'Focus mode' },
   { action: 'focus-limit', keys: 'L', label: 'Time limit', group: 'Focus mode' },
@@ -126,11 +129,13 @@ const TODO_KEYS: Record<string, TodoAction> = {
   p: 'session-pause',
   r: 'session-resume',
   c: 'session-complete',
+  e: 'session-end',
 };
 
 const FOCUS_KEYS: Record<string, FocusAction> = {
   ' ': 'focus-toggle',
   enter: 'focus-complete',
+  e: 'focus-end',
   escape: 'focus-leave',
   delete: 'focus-discard',
   l: 'focus-limit',

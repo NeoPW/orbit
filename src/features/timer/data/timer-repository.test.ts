@@ -5,7 +5,7 @@ import { logEntries, tasks, timers } from '../../../core/db/schema.ts';
 import { openTestDatabase } from '../../../core/db/testing.ts';
 import { createHabit, listChecksSince, listHabits } from '../../habits/data/habits-repository.ts';
 import { applyPage } from '../../sync/data/pull.ts';
-import { completeTimer, discardTimer, getTimer, pauseTimer, resumeTimer, setTimerLimit, startTimer } from './timer-repository.ts';
+import { completeTimer, discardTimer, endTimer, getTimer, pauseTimer, resumeTimer, setTimerLimit, startTimer } from './timer-repository.ts';
 
 const at =
   (hhmm: string, seconds = '00') =>
@@ -170,6 +170,53 @@ describe('timer repository', () => {
     const [row] = await db.select().from(tasks).where(eq(tasks.id, task.id));
     expect(row).toMatchObject({ status: 'done' });
     expect((await entries(db)).find((e) => e.source === 'timer')).toMatchObject({ durationMinutes: 40, note: 'Called three venues' });
+  });
+
+  it('ends a running task session with its time logged and the task open', async () => {
+    const { db } = await openTestDatabase();
+    const task = { ...createFields(at('08:00')), title: 'Book venue', status: 'open' as const };
+    await db.insert(tasks).values(task);
+    await startTimer(db, at('14:00'), { taskId: task.id });
+    expect(await endTimer(db, at('14:40'))).toBe(true);
+    expect(await getTimer(db)).toBeUndefined();
+    expect(await entries(db)).toMatchObject([
+      { taskId: task.id, occurredAt: '2026-11-05T14:00:00.000Z', durationMinutes: 40, note: '', source: 'timer' },
+    ]);
+    const [row] = await db.select().from(tasks).where(eq(tasks.id, task.id));
+    expect(row).toMatchObject({ status: 'open' });
+    expect(await endTimer(db, at('14:41'))).toBeNull();
+  });
+
+  it('ends a paused task session without a further entry', async () => {
+    const { db } = await openTestDatabase();
+    const task = { ...createFields(at('08:00')), title: 'Book venue', status: 'open' as const };
+    await db.insert(tasks).values(task);
+    await startTimer(db, at('14:00'), { taskId: task.id });
+    await pauseTimer(db, at('14:30'));
+    expect(await endTimer(db, at('15:00'))).toBe(false);
+    expect(await getTimer(db)).toBeUndefined();
+    expect(await entries(db)).toMatchObject([{ durationMinutes: 30 }]);
+    const [row] = await db.select().from(tasks).where(eq(tasks.id, task.id));
+    expect(row).toMatchObject({ status: 'open' });
+  });
+
+  it('ends a habit session without checking the habit', async () => {
+    const { db } = await openTestDatabase();
+    const habit = await createHabit(db, at('08:00'), {
+      title: 'Run 5 km',
+      projectId: null,
+      goalId: null,
+      scheduleType: 'daily',
+      weekdays: [],
+      timesPerWeek: null,
+      reminderTime: null,
+      active: true,
+    });
+    if (!habit.ok) throw new Error('habit invalid');
+    await startTimer(db, at('09:00'), { habitId: habit.id });
+    await endTimer(db, at('09:20'));
+    expect(await entries(db)).toMatchObject([{ habitId: habit.id, durationMinutes: 20 }]);
+    expect(await listChecksSince(db, '2026-11-01')).toHaveLength(0);
   });
 
   it('leaves a project alone when its session is completed', async () => {

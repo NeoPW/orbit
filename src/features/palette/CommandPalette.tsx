@@ -7,7 +7,7 @@ import { focusModeRequest } from '../../app/shortcuts/requests.ts';
 import { useLiveQuery } from '../../core/db/live.ts';
 import { notDeleted } from '../../core/db/records.ts';
 import { goals, projects } from '../../core/db/schema.ts';
-import { navigate } from '../../core/routing/useRoute.ts';
+import { navigate, useRoute } from '../../core/routing/useRoute.ts';
 import { projectColor } from '../../core/ui/colors.ts';
 import { useMessages } from '../../core/ui/messages/MessageProvider.tsx';
 import { THEMES } from '../../core/ui/themes.ts';
@@ -16,7 +16,7 @@ import { listActiveHabitOptions } from '../home/data/home-queries.ts';
 import { useSettings } from '../settings/data/settings.ts';
 import { useSync } from '../sync/ui/SyncRunner.tsx';
 import { createTask, listOpenTasks } from '../tasks/data/tasks-repository.ts';
-import { getTimer, pauseTimer, resumeTimer } from '../timer/data/timer-repository.ts';
+import { endTimer, getTimer, pauseTimer, resumeTimer } from '../timer/data/timer-repository.ts';
 import { quickStartPlan, type QuickProject, type QuickTask } from '../timer/domain/quick-start.ts';
 import { useStartFocus } from '../timer/ui/useStartFocus.ts';
 import { buildEntries, filterEntries, type PaletteCommand, type PaletteData, type PaletteEntry } from './entries.ts';
@@ -63,6 +63,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const loaded = useLiveQuery(loadPalette, []);
   const { connected, syncNow } = useSync();
   const { save } = useSettings();
+  const route = useRoute();
   const openSheet = useOpenAppSheet();
   const { start } = useStartFocus();
   const messages = useMessages();
@@ -119,6 +120,12 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       case 'session':
         if (command.action === 'pause') return pauseTimer(db, clock);
         if (command.action === 'resume') return resumeTimer(db, clock);
+        // Focus mode ends its own session, as it then closes.
+        if (command.action === 'end' && route.name !== 'focus') {
+          const logged = await endTimer(db, clock);
+          if (logged !== null) messages.show({ text: logged ? 'Work logged' : 'Session ended' });
+          return;
+        }
         navigate({ name: 'focus' });
         return focusModeRequest.request(command.action);
       case 'theme':

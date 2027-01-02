@@ -68,6 +68,7 @@ const SCREEN_ACTIONS = new Set<string>([
   'todo-more',
   'focus-toggle',
   'focus-complete',
+  'focus-end',
   'focus-leave',
   'focus-discard',
   'focus-limit',
@@ -141,6 +142,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
           return;
         case 'session-complete':
           if (session) sessionRequest.request('complete');
+          return;
+        case 'session-end':
+          if (session) sessionRequest.request('end');
           return;
         case 'go-back':
           return goBack({ name: 'plan' });

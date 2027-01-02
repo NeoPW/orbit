@@ -210,11 +210,11 @@
     flex: 1;
   }
 
-  .buttons .actions > button {
+  .buttons .actions > button:not(.iconAction) {
     flex: 1;
   }
 
-  button.focusMode {
+  button.iconAction {
     flex-shrink: 0;
     border: 1px solid var(--color-border);
     color: var(--color-text);
@@ -233,6 +233,21 @@
 
   .paused .actions {
     flex-basis: 100%;
+  }
+}
+
+/* Small phones: the labels need the room of their icons for the four buttons to share the row. */
+@media (max-width: 419px) {
+  .actions > button:not(.iconAction, [aria-label]) {
+    padding-inline: var(--space-2);
+  }
+
+  .actions > button:not(.iconAction, [aria-label]) svg {
+    display: none;
+  }
+
+  .paused .actions > button:not(.iconAction, [aria-label]) {
+    flex: 1;
   }
 }
 

@@ -299,3 +299,8 @@
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
+
+/* The session's buttons share one line in this narrow column. */
+.now[data-state='session'] .focus > section > div:last-of-type button[data-variant] {
+  padding-inline: var(--space-3);
+}

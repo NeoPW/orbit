@@ -1,4 +1,4 @@
-import { ArrowLeft, CircleCheck, Pause, Play, Timer, Trash2 } from 'lucide-react';
+import { ArrowLeft, CircleCheck, Pause, Play, Square, Timer, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
@@ -24,7 +24,7 @@ function leave() {
   else navigate({ name: 'home' });
 }
 
-/** Full-window focus mode at `/focus`: only what the session runs for, its notes, the timer, the time limit, Pause or Resume, Complete and Discard (top right). */
+/** Full-window focus mode at `/focus`: only what the session runs for, its notes, the timer, the time limit, Pause or Resume, Complete, End and Discard (top right). */
 export function FocusMode() {
   const view = useLiveQuery(getTimerView, []);
 
@@ -61,12 +61,13 @@ function FocusSession({ view }: { view: TimerView }) {
   }, []);
   const setLimit = (minutes: number | null) => void setTimerLimit(db, () => new Date(), minutes);
 
-  // Esc, Space, Enter, Delete, L, + and − (see openspec keyboard-shortcuts, "Focus mode keys"); a dialog closes first,
+  // Esc, Space, Enter, E, Delete, L, + and − (see openspec keyboard-shortcuts, "Focus mode keys"); a dialog closes first,
   // as no shortcut fires while one is open.
   useScreenShortcuts((match) => {
     if (match.action === 'focus-leave') leave();
     else if (match.action === 'focus-toggle') (paused ? actions.resume : actions.pause)();
     else if (match.action === 'focus-complete') actions.askComplete();
+    else if (match.action === 'focus-end') actions.end();
     else if (match.action === 'focus-discard') actions.askDiscard();
     else if (match.action === 'focus-limit') openLimit.current?.();
     else if (match.action === 'focus-limit-up' || match.action === 'focus-limit-down') {
@@ -74,11 +75,12 @@ function FocusSession({ view }: { view: TimerView }) {
     }
   });
 
-  // "Complete" and "Set time limit" from the command palette.
+  // "Complete", "End" and "Set time limit" from the command palette.
   useEffect(
     () =>
       focusModeRequest.subscribe((what) => {
         if (what === 'complete') actions.askComplete();
+        else if (what === 'end') actions.end();
         else openLimit.current?.();
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -109,6 +111,9 @@ function FocusSession({ view }: { view: TimerView }) {
             )}
             <Button icon={<CircleCheck />} onClick={actions.askComplete} title={withShortcut('Complete', 'focus-complete')}>
               Complete
+            </Button>
+            <Button icon={<Square />} onClick={actions.end} title={withShortcut('End, the task stays open', 'focus-end')}>
+              End
             </Button>
           </div>
           <div className={styles.limit}>
