@@ -18,7 +18,6 @@ export function MessageHost() {
       {message && (
         <div
           key={message.id}
-          data-ui="message"
           className={`${styles.card} ${styles[message.kind]}`}
           onPointerEnter={messenger.pause}
           onPointerLeave={(event) => {

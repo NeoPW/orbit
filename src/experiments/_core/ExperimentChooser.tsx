@@ -15,7 +15,7 @@ interface OptionProps {
 
 function Option({ name, description, icon: Icon, selected, onSelect }: OptionProps) {
   return (
-    <button type="button" data-ui="choice" className={styles.option} aria-pressed={selected} onClick={onSelect}>
+    <button type="button" className={styles.option} aria-pressed={selected} onClick={onSelect}>
       <Icon aria-hidden="true" />
       <span className={styles.text}>
         <span className={styles.name}>{name}</span>

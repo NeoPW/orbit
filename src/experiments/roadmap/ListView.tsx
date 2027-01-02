@@ -30,8 +30,8 @@ export function ListView({ onCreate }: PlanSectionProps) {
   }
 
   return (
-    <div data-ui="section-list" className={styles.list}>
-      <nav aria-label="Sections of Plan" data-ui="section-index" className={styles.index}>
+    <div className={styles.list}>
+      <nav aria-label="Sections of Plan" className={styles.index}>
         {SECTIONS.map(({ label }, i) => (
           <button key={label} type="button" onClick={() => jump(i)}>
             {label}

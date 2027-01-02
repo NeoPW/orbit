@@ -17,7 +17,7 @@ export function NotesSection({ targetType, targetId, color }: { targetType: Note
     <Section title="Weekly notes" tile color={color} count={notes?.length}>
       {notes && notes.length === 0 && <EmptyState icon={NotebookPen} text="No weekly notes yet" />}
       {notes?.map((note) => (
-        <article key={note.id} data-ui="note" className={styles.note}>
+        <article key={note.id} className={styles.note}>
           <h3>{formatWeekFull(note.weekStart, formatDay)}</h3>
           <p>{note.note}</p>
         </article>

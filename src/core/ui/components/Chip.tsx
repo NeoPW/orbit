@@ -34,7 +34,6 @@ export function Chip({
   const className = [styles.chip, projectColor ? styles.project : color ? styles.area : styles[tone], onClick ? styles.clickable : undefined]
     .filter(Boolean)
     .join(' ');
-  const kind = projectColor ? 'project' : color ? 'area' : tone;
   const style = projectColor ? ({ '--pc': projectColor } as CSSProperties) : color ? ({ '--chip-color': color } as CSSProperties) : undefined;
   const content = (
     <>
@@ -45,13 +44,13 @@ export function Chip({
   );
   if (onClick) {
     return (
-      <button type="button" data-ui="chip" data-tone={kind} className={className} style={style} onClick={onClick} title={title} aria-haspopup={haspopup} aria-expanded={expanded}>
+      <button type="button" data-ui="chip" className={className} style={style} onClick={onClick} title={title} aria-haspopup={haspopup} aria-expanded={expanded}>
         {content}
       </button>
     );
   }
   return (
-    <span data-ui="chip" data-tone={kind} className={className} style={style} title={title}>
+    <span data-ui="chip" className={className} style={style} title={title}>
       {content}
     </span>
   );

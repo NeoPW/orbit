@@ -19,8 +19,8 @@ export interface ListRowProps {
 export function ListRow({ leading, title, meta, trailing, onOpen, muted = false }: ListRowProps) {
   const text = (
     <>
-      <span data-part="title" className={styles.title}>{title}</span>
-      {meta && <span data-part="meta" className={styles.meta}>{meta}</span>}
+      <span className={styles.title}>{title}</span>
+      {meta && <span className={styles.meta}>{meta}</span>}
     </>
   );
   return (

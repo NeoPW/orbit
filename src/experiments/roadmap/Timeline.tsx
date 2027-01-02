@@ -250,7 +250,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
           type="button"
           tabIndex={-1}
           data-stop
-          data-part="tick" className={styles.tick}
+          className={styles.tick}
           data-overdue={group.some(({ task }) => toDay(task.dueDate as string) < today) || undefined}
           style={{ left }}
           aria-label={group.length === 1 ? `Task ${text}` : `${group.length} tasks: ${text}`}
@@ -287,7 +287,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
   }
 
   const endLabel = (date: string) => (
-    <span data-ui="due" className={styles.end} data-tone={dateTone(date)}>
+    <span className={styles.end} data-tone={dateTone(date)}>
       {shortDate(date, todayDate)}
     </span>
   );
@@ -316,15 +316,14 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
       bar && startDate && endDate && (
         <>
           <div
-            data-ui="goal-bar"
-            data-part="goal-bar" className={styles.goalBar}
+            className={styles.goalBar}
             style={bar}
             onClick={() => onSelect(goal.id)}
             {...tipProps(`${goal.title}\n${shortDate(startDate, todayDate)} – ${shortDate(endDate, todayDate)}${pace ? `\n${paceText(pace)}` : ''}`)}
           />
-          {fill && <div data-ui="goal-fill" data-part="goal-fill" className={styles.fill} style={fill} />}
-          {gap && <div data-ui="goal-gap" data-part="goal-gap" className={styles.gap} style={gap} />}
-          {pace && pace.state !== 'done' && pace.state !== 'not-started' && <div data-ui="goal-today" data-part="goal-elapsed" className={styles.elapsed} style={{ left: x(pace.expected) }} />}
+          {fill && <div className={styles.fill} style={fill} />}
+          {gap && <div className={styles.gap} style={gap} />}
+          {pace && pace.state !== 'done' && pace.state !== 'not-started' && <div className={styles.elapsed} style={{ left: x(pace.expected) }} />}
         </>
       ),
     );
@@ -344,14 +343,13 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
       bar && project.span && deadline && (
         <>
           <div
-            data-bar="project"
-            data-part="project-bar" className={styles.projectBar}
+            className={styles.projectBar}
             data-inherited={deadline.inherited || undefined}
             style={bar}
             onClick={() => onSelect(project.id)}
             {...tipProps(`${project.title}\n${deadline.inherited ? 'Ends with its goal, ' : 'Due '}${shortDate(deadline.date, todayDate)}`)}
           />
-          {late && <div data-part="late" className={styles.late} style={late} />}
+          {late && <div className={styles.late} style={late} />}
         </>
       ),
     );
@@ -388,10 +386,10 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
     >
       {width > 0 && (
         <div className={styles.canvas} style={{ width: labelWidth + (span.end - span.start) * px }}>
-          <div data-ui="timeline-rail" data-part="rail" className={styles.rail} aria-hidden="true">
+          <div className={styles.rail} aria-hidden="true">
             <div />
           </div>
-          <div data-ui="timeline-grid" data-part="grid" className={styles.grid} aria-hidden="true">
+          <div className={styles.grid} aria-hidden="true">
             {(zoom === 'month' ? axis.minor.filter((part) => part.strong) : axis.minor).map((part) => (
               <div key={part.start} style={{ left: x(part.start) }} />
             ))}
@@ -399,13 +397,13 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
               <div key={`major-${part.start}`} data-strong style={{ left: x(part.start) }} />
             ))}
           </div>
-          <div data-part="today" className={styles.today} style={{ left: labelWidth + x(today + 0.5) }} aria-hidden="true" />
+          <div className={styles.today} style={{ left: labelWidth + x(today + 0.5) }} aria-hidden="true" />
 
-          <div data-ui="timeline-axis" data-part="axis" className={styles.axis} aria-hidden="true">
-            <div data-ui="timeline-rail" data-part="corner" className={styles.corner}>
+          <div className={styles.axis} aria-hidden="true">
+            <div className={styles.corner}>
               <span>Due</span>
             </div>
-            <div data-part="major" className={styles.major}>
+            <div className={styles.major}>
               {axis.major.map((part) => (
                 <div key={part.start} style={{ left: x(part.start), width: (part.end - part.start) * px }}>
                   <span>{part.label}</span>
@@ -450,11 +448,11 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
             </div>
           )}
           {data.lanes.map((lane) => (
-            <ul key={lane.goal?.id ?? 'none'} data-part="lane" className={styles.lane} aria-label={lane.goal?.title ?? 'Projects without a goal'}>
+            <ul key={lane.goal?.id ?? 'none'} className={styles.lane} aria-label={lane.goal?.title ?? 'Projects without a goal'}>
               {lane.goal ? (
                 goalRow(lane.goal)
               ) : (
-                <li data-ui="lane-title" data-part="lane-title" className={styles.laneTitle}>
+                <li className={styles.laneTitle}>
                   <span>Without a goal</span>
                 </li>
               )}
@@ -462,8 +460,8 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
             </ul>
           ))}
           {others.length > 0 && (
-            <div data-part="lane" className={styles.lane} data-row={OTHER_ROW} role="group" aria-label="Other tasks">
-              <div data-ui="lane-title" data-part="lane-title" className={styles.laneTitle}>
+            <div className={styles.lane} data-row={OTHER_ROW} role="group" aria-label="Other tasks">
+              <div className={styles.laneTitle}>
                 <span>Other tasks</span>
               </div>
               <div className={styles.track} style={{ height: (Math.max(...lines) + 1) * 28 }}>
@@ -473,7 +471,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
                     type="button"
                     data-stop
                     tabIndex={tabRow === OTHER_ROW && i === 0 ? 0 : -1}
-                    data-part="other-task" className={styles.otherTask}
+                    className={styles.otherTask}
                     data-overdue={toDay(task.dueDate as string) < today || undefined}
                     style={{ left, top: (lines[i] ?? 0) * 28, maxWidth: max }}
                     aria-label={`Task ${taskTip(task)}`}

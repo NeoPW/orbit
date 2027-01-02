@@ -83,7 +83,7 @@ export function ProjectPage() {
   if (isPhone) return <PhoneProjectScreen key={project.id} view={view} goalTitle={goal?.goal.title} status={statusMenu} />;
 
   return (
-    <div data-ui="item-page" className={styles.page}>
+    <div className={styles.page}>
       <Tile
         as="article"
         color={view.color}
@@ -108,7 +108,6 @@ export function ProjectPage() {
         {goal && (
           <button
             type="button"
-            data-ui="goal-link"
             className={styles.goalLink}
             style={
               {
@@ -121,7 +120,7 @@ export function ProjectPage() {
           </button>
         )}
       </Tile>
-      <div data-ui="item-sections" className={styles.sections}>
+      <div className={styles.sections}>
         {SECTIONS.map((SectionComponent, i) => (
           <SectionComponent key={i} view={view} />
         ))}

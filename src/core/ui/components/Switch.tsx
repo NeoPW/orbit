@@ -14,7 +14,7 @@ export function Switch({ checked, onChange, label, disabled }: SwitchProps) {
   return (
     <label className={fieldStyles.toggle}>
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
-      <span data-ui="switch" className={fieldStyles.track} aria-hidden="true" />
+      <span className={fieldStyles.track} aria-hidden="true" />
       <span>{label}</span>
     </label>
   );

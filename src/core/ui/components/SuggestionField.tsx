@@ -95,7 +95,6 @@ export function SuggestionField({ label, labelHidden, placeholder, value, onChan
           role="combobox"
           autoComplete="off"
           enterKeyHint={onSubmit ? 'go' : form.enterKeyHint}
-          data-ui="control"
           className={fieldStyles.control}
           placeholder={placeholder}
           value={value}

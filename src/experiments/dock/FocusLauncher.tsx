@@ -50,7 +50,7 @@ export function FocusLauncher({ onClose }: { onClose: () => void }) {
 
   const startOn = (target: LogTarget) => void start(target);
   return (
-    <div ref={panel} role="dialog" aria-label="Start focus" data-ui="focus-launcher" className={styles.panel} onKeyDown={onKeyDown}>
+    <div ref={panel} role="dialog" aria-label="Start focus" className={styles.panel} onKeyDown={onKeyDown}>
       {options.next.length > 0 && (
         <ul className={styles.next} aria-label="Next tasks">
           {options.next.map((task) => (

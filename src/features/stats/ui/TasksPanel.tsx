@@ -8,7 +8,7 @@ import { TrendChart } from '../../../core/ui/components/TrendChart.tsx';
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div data-ui="figure" className={styles.figure}>
+    <div className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
     </div>
@@ -27,7 +27,7 @@ export function TasksPanel({ detail, period, today }: { detail: StatsDetail; per
   }));
   return (
     <Section tile title="Tasks">
-      <div data-ui="figures" className={styles.figures}>
+      <div className={styles.figures}>
         <Figure label="Completed" value={String(figures.completed)} />
         <Figure label="Created" value={String(figures.created)} />
         <Figure label="Median time to done" value={figures.medianMinutes === null ? '–' : formatTimeToDone(figures.medianMinutes)} />

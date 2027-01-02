@@ -24,7 +24,7 @@ export function AreasSection() {
     >
       <div className={styles.areaGrid}>
         {areas?.map((area) => (
-          <button key={area.id} type="button" data-ui="area-tile" className={styles.areaTile} style={{ '--pc': areaColor(area) } as CSSProperties} onClick={() => setSheet({ area })}>
+          <button key={area.id} type="button" className={styles.areaTile} style={{ '--pc': areaColor(area) } as CSSProperties} onClick={() => setSheet({ area })}>
             <span className={styles.areaDot} aria-hidden="true" />
             <span className={styles.areaName}>{area.name}</span>
           </button>

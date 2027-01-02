@@ -91,7 +91,7 @@ function GoalCard({ data, weekStart }: { data: GoalWithMeasures; weekStart: stri
   const color = goalColor(goal, data.index);
   const progress = goalProgress(measures.map((m) => measureProgress(m, m.checkIns)));
   return (
-    <article data-ui="card" className={styles.card} style={{ '--goal-color': color } as CSSProperties} aria-label={goal.title} data-goal>
+    <article className={styles.card} style={{ '--goal-color': color } as CSSProperties} aria-label={goal.title} data-goal>
       <header className={styles.cardHead}>
         <button type="button" className={styles.cardTitle} onClick={() => navigate({ name: 'goal', id: goal.id })}>
           {goal.title}
@@ -137,7 +137,7 @@ export function GoalsStep({ weekStart }: { weekStart: string }) {
   if (!goals) return null;
   if (goals.length === 0) return <EmptyState icon={Target} text="No active goals" />;
   return (
-    <div data-ui="panes" className={styles.cards}>
+    <div className={styles.cards}>
       {goals.map((data) => (
         <GoalCard key={data.goal.id} data={data} weekStart={weekStart} />
       ))}

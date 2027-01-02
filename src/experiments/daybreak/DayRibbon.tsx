@@ -66,11 +66,11 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
 
   return (
     <section data-ui="day-ribbon" className={styles.ribbon} aria-label="Today">
-      <div data-part="plot" className={styles.plot} style={{ '--now': `${ribbon.now}%` } as CSSProperties}>
-        <div data-part="elapsed" className={styles.elapsed} aria-hidden="true" />
+      <div className={styles.plot} style={{ '--now': `${ribbon.now}%` } as CSSProperties}>
+        <div className={styles.elapsed} aria-hidden="true" />
         <div aria-hidden="true">
           {ribbon.hours.map(({ hour, left }) => (
-            <div key={hour} data-part="hour" className={styles.hour} data-odd={hour % 2 === 1 || undefined} style={{ left: `${left}%` }}>
+            <div key={hour} className={styles.hour} data-odd={hour % 2 === 1 || undefined} style={{ left: `${left}%` }}>
               <span>{pad(hour)}:00</span>
             </div>
           ))}
@@ -81,7 +81,6 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
           <button
             key={item.id}
             {...itemProps(item)}
-            data-part="block"
             className={styles.block}
             data-running={item.running || undefined}
             data-shared={lanes > 1 || undefined}
@@ -107,7 +106,6 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
             <button
               key={item.id}
               {...itemProps(item)}
-              data-part="tick"
               className={styles.tick}
               data-habit={isHabit || undefined}
               style={{ '--c': color(item), left: `${left}%` } as CSSProperties}

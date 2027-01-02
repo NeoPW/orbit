@@ -72,7 +72,7 @@ export function GoalPage() {
   const count = measures.length;
 
   return (
-    <div data-ui="item-page" className={styles.page} style={{ '--goal-color': color } as CSSProperties}>
+    <div className={styles.page} style={{ '--goal-color': color } as CSSProperties}>
       <Tile
         as="article"
         color={color}
@@ -113,7 +113,7 @@ export function GoalPage() {
         {goal.description && <p className={styles.description}>{goal.description}</p>}
         {progress !== null && <ProgressBar value={progress} color={color} label={`Progress of ${goal.title}`} />}
       </Tile>
-      <div data-ui="item-sections" className={styles.sections}>
+      <div className={styles.sections}>
         {SECTIONS.map((SectionComponent, i) => (
           <SectionComponent key={i} data={loaded} color={color} />
         ))}

@@ -43,7 +43,7 @@ export function BacklogSection({ onCreate }: PlanSectionProps) {
           {data && data.views.length > 0 && (
             <div role="group" aria-label="Filter by area" className={styles.filters}>
               {[{ value: ALL, label: 'All areas' }, { value: NONE, label: 'No area' }, ...data.areas.map((a) => ({ value: a.id, label: a.name }))].map((o) => (
-                <button key={o.value} type="button" aria-pressed={choice === o.value} data-ui="filter" className={styles.filterChip} onClick={() => setChoice(o.value)}>
+                <button key={o.value} type="button" aria-pressed={choice === o.value} className={styles.filterChip} onClick={() => setChoice(o.value)}>
                   {o.label}
                 </button>
               ))}

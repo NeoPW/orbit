@@ -132,7 +132,6 @@ function StartFocus({ onHome, compact = false }: { onHome: boolean; compact?: bo
       <button
         ref={button}
         type="button"
-        data-part="start"
         className={compact ? styles.round : `${styles.round} ${styles.start}`}
         aria-label={compact ? 'Focus on something else' : 'Start focus'}
         aria-haspopup="dialog"

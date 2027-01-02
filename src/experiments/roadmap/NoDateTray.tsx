@@ -18,7 +18,7 @@ export function NoDateTray({ undated, selected, onSelect }: NoDateTrayProps) {
   if (count === 0) return null;
 
   return (
-    <section data-ui="tray" className={styles.tray} aria-label="No date">
+    <section className={styles.tray} aria-label="No date">
       <button type="button" className={styles.trayToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
         No date
@@ -28,7 +28,7 @@ export function NoDateTray({ undated, selected, onSelect }: NoDateTrayProps) {
         <ul className={styles.trayItems}>
           {undated.items.map((item) => (
             <li key={item.id} style={{ '--c': item.color } as CSSProperties}>
-              <button type="button" data-ui="tray-item" className={styles.trayItem} aria-pressed={selected === item.id} title={item.title} onClick={() => onSelect(item.id)}>
+              <button type="button" className={styles.trayItem} aria-pressed={selected === item.id} title={item.title} onClick={() => onSelect(item.id)}>
                 {item.kind === 'goal' ? <Target aria-label="Goal" /> : <FolderKanban aria-label="Project" />}
                 <span>{item.title}</span>
               </button>
@@ -38,7 +38,7 @@ export function NoDateTray({ undated, selected, onSelect }: NoDateTrayProps) {
             const context = projectTitle ?? goalTitle;
             return (
               <li key={task.id} style={{ '--c': projectColor ?? 'var(--color-text-muted)' } as CSSProperties}>
-                <button type="button" data-ui="tray-item" className={styles.trayItem} title={context ? `${task.title} · ${context}` : task.title} onClick={() => openTask(task.id)}>
+                <button type="button" className={styles.trayItem} title={context ? `${task.title} · ${context}` : task.title} onClick={() => openTask(task.id)}>
                   <i aria-hidden="true" />
                   <span>{task.title}</span>
                 </button>

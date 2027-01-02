@@ -39,7 +39,7 @@ export function SegmentedControl<T extends string | number>({ label, options, va
 
   const tabbable = options.some((option) => option.value === value) ? value : options[0]?.value;
   return (
-    <div ref={group} data-ui="segments" className={fieldStyles.segments} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    <div ref={group} className={fieldStyles.segments} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
       {options.map((option) => (
         <button
           key={option.value}

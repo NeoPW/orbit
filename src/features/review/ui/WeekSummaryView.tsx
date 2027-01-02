@@ -35,7 +35,7 @@ const workText = (work: { count: number; minutes: number }) =>
 function GoalBlock({ goal }: { goal: GoalSummary }) {
   const color = goalColor(goal, goal.index);
   return (
-    <div data-ui="week-goal" className={styles.goal} style={{ '--goal-color': color } as CSSProperties}>
+    <div className={styles.goal} style={{ '--goal-color': color } as CSSProperties}>
       <div className={styles.goalHead}>
         <button type="button" className={styles.link} onClick={() => navigate({ name: 'goal', id: goal.goalId })}>
           {goal.title}
@@ -80,7 +80,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div data-ui="figure" className={styles.figure}>
+    <div className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
       {note && <span className={styles.figureNote}>{note}</span>}
@@ -95,7 +95,7 @@ function Figures({ summary }: { summary: WeekSummary }) {
   const done = summary.completedTasks.length;
   const finished = summary.finishedProjects.length;
   return (
-    <div data-ui="figures" className={styles.figures}>
+    <div className={styles.figures}>
       <Figure
         label="Time worked"
         value={time(t.totalMinutes)}
@@ -139,9 +139,9 @@ export function WeekSummaryView({ summary, plan, history }: WeekSummaryViewProps
   ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 
   return (
-    <div data-ui="panes" className={styles.dashboard}>
+    <div className={styles.dashboard}>
       <Figures summary={summary} />
-      <div data-ui="panes" data-part="panels" className={styles.grid}>
+      <div className={styles.grid}>
         <div className={plan === undefined ? styles.full : styles.span7}>
           <Section tile title="Goals" count={goals.length || undefined}>
             {goals.length === 0 ? (

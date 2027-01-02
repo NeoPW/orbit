@@ -186,10 +186,10 @@ function PausedSession({ view }: { view: TimerView }) {
   useSessionKeys(actions);
   const project = runningProject(view);
   return (
-    <div data-ui="session-paused" className={styles.paused} style={project ? ({ '--pc': project.color } as CSSProperties) : undefined}>
+    <div className={styles.paused} style={project ? ({ '--pc': project.color } as CSSProperties) : undefined}>
       <div className={styles.pausedWhat}>
         {project && <Chip projectColor={project.color}>{project.name}</Chip>}
-        <span data-ui="session-title" className={styles.pausedTitle}>{view.title}</span>
+        <span className={styles.pausedTitle}>{view.title}</span>
       </div>
       <div className={styles.pausedReadout}>
         <TimerReadout session={view.timer} limitMinutes={view.timer.plannedMinutes} />
@@ -233,7 +233,7 @@ function Running({ view }: { view: TimerView }) {
             </span>
             {project && <Chip projectColor={project.color}>{project.name}</Chip>}
           </div>
-          <span data-ui="session-title" className={styles.title}>{view.title}</span>
+          <span className={styles.title}>{view.title}</span>
         </div>
         <div className={styles.readout}>
           <TimerReadout session={timer} limitMinutes={timer.plannedMinutes} />

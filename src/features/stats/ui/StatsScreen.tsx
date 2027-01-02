@@ -37,7 +37,7 @@ const signed = (n: number, unit: string) => `${n > 0 ? '+' : n < 0 ? '−' : '±
 
 function Figure({ label, value, note, change }: { label: string; value: string; note?: string; change?: string | null }) {
   return (
-    <div data-ui="figure" className={styles.figure}>
+    <div className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
       {note && <span className={styles.figureNote}>{note}</span>}
@@ -51,7 +51,7 @@ function Figures({ stats }: { stats: PeriodStats }) {
   const previous = stepPeriod(period, -1);
   const against = (text: string | null) => (text && previous ? `${text} vs ${periodLabel(previous)}` : null);
   return (
-    <div data-ui="figures" className={styles.figures}>
+    <div className={styles.figures}>
       <Figure label="Time worked" value={time(h.minutes)} />
       <Figure
         label="Daily average"
@@ -93,7 +93,7 @@ function Trends({ stats }: { stats: PeriodStats }) {
   const goals = stats.trend.map((p) => point(p, p.goalShare, p.goalShare === null ? '–' : `${p.goalShare} %`));
   const percent = (v: number) => `${v} %`;
   return (
-    <div data-ui="panes" data-part="panels" className={styles.trends}>
+    <div className={styles.trends}>
       <TrendChart title="Hours worked" points={hours} format={(v) => time(v)} />
       <TrendChart title="Review score" points={score} max={10} format={(v) => String(v)} />
       <TrendChart title="Habit adherence" points={habits} max={100} format={percent} />
@@ -138,7 +138,7 @@ export function StatsScreen() {
         (stats.headline.empty ? (
           <EmptyState icon={ChartNoAxesCombined} text="Nothing to show for this period yet" />
         ) : (
-          <div data-ui="panes" className={styles.content}>
+          <div className={styles.content}>
             <Figures stats={stats} />
             <Trends stats={stats} />
             {detail && (

@@ -299,7 +299,6 @@ export function HomeScreen({ arrange }: { arrange?: (parts: HomeParts) => ReactN
                   <div
                     key={habit.id}
                     ref={highlightedHabit?.id === habit.id ? (node) => node?.scrollIntoView({ block: 'nearest' }) : undefined}
-                    data-ui="habit"
                     className={`${styles.habitRow} ${highlightedHabit?.id === habit.id ? styles.highlighted : ''}`}
                     data-highlighted={highlightedHabit?.id === habit.id || undefined}
                   >
@@ -309,7 +308,7 @@ export function HomeScreen({ arrange }: { arrange?: (parts: HomeParts) => ReactN
                       aria-pressed={habit.checked}
                       onClick={() => toggleHabit(habit)}
                     >
-                      <span data-ui="checkbox" className={styles.habitBox} aria-hidden="true">
+                      <span className={styles.habitBox} aria-hidden="true">
                         {habit.checked && <Check />}
                       </span>
                       <span className={styles.habitTitle}>{habit.title}</span>

@@ -39,7 +39,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
           }
         />
       )}
-      <div data-ui="goal-list" className={styles.goalList}>
+      <div className={styles.goalList}>
         {goals?.map(({ goal, index, measures }, goalIndex) => {
           const projects = sortViewsForPlan(data!.projects.filter((v) => v.project.goalId === goal.id));
           const tasks = data!.goalTasks[goalIndex] ?? [];
@@ -56,9 +56,9 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
               tinted
               aria-label={goal.title}
               title={
-                <div data-ui="goal-head" className={styles.goalHeadRow}>
+                <div className={styles.goalHeadRow}>
                   <button type="button" className={styles.goalHead} onClick={open}>
-                    <span data-ui="goal-title" className={styles.goalTitle}>{goal.title}</span>
+                    <span className={styles.goalTitle}>{goal.title}</span>
                     <span className={styles.goalMeta}>
                       {goal.startDate && goal.endDate && <span>{formatDateRange(goal.startDate, goal.endDate)}</span>}
                       {goal.endDate && <DeadlineBadge deadline={goal.endDate} />}
@@ -68,7 +68,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
                     <div className={styles.goalProgress}>
                       <div className={styles.goalProgressTop}>
                         <span>Progress</span>
-                        <span data-ui="goal-percent" className={styles.goalPercent}>{percent} %</span>
+                        <span className={styles.goalPercent}>{percent} %</span>
                       </div>
                       <div
                         className={styles.goalTrack}
@@ -123,7 +123,6 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
                       <button
                         key={view.project.id}
                         type="button"
-                        data-ui="mini-project"
                         className={styles.miniProject}
                         style={{ '--pc': view.color } as CSSProperties}
                         onClick={() => navigate({ name: 'project', id: view.project.id })}

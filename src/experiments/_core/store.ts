@@ -5,10 +5,10 @@ import { choose, cleanSelection, type Selection } from './selection.ts';
 import type { Area, Experiment } from './types.ts';
 
 /** localStorage key, also read by the inline script in index.html before React starts: `{ on: string[], ground: string | null }`. */
-const KEY = 'orbit-experiments-2';
+const KEY = 'orbit-experiments';
 
 /** On until something else was chosen on this device. */
-const DEFAULT_ON: Selection = ['workbench', 'dock', 'daybreak', 'roadmap', 'immersion'];
+const DEFAULT_ON: Selection = ['dock', 'daybreak', 'roadmap', 'immersion'];
 
 const listeners = new Set<() => void>();
 let selection: Selection = read();

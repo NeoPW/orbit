@@ -19,7 +19,7 @@ function Bars({ items, grouping }: { items: TimeItem[]; grouping: TimeGrouping }
   if (items.length === 0) return <p className={styles.empty}>No time logged</p>;
   const max = Math.max(...items.map((i) => i.minutes));
   return (
-    <ul data-ui="time-bars" className={styles.bars}>
+    <ul className={styles.bars}>
       {items.map((item) => (
         <li key={item.id ?? 'other'} style={{ '--item-color': item.color ?? 'var(--color-text-faint)' } as CSSProperties}>
           {item.id !== null && grouping !== 'area' ? (
@@ -29,7 +29,7 @@ function Bars({ items, grouping }: { items: TimeItem[]; grouping: TimeGrouping }
           ) : (
             <span className={styles.itemTitle}>{item.title}</span>
           )}
-          <div data-ui="time-bar" className={styles.track}>
+          <div className={styles.track}>
             <div className={styles.fill} style={{ width: `${(item.minutes / max) * 100}%` }} />
           </div>
           <span className={styles.itemTime}>{duration(item.minutes)}</span>
