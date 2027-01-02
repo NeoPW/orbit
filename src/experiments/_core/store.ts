@@ -8,7 +8,7 @@ import type { Area, Experiment } from './types.ts';
 const KEY = 'orbit-experiments';
 
 /** On until something else was chosen on this device. */
-const DEFAULT_ON: Selection = [];
+const DEFAULT_ON: Selection = ['paper', 'dock', 'dial', 'roadmap', 'immersion', 'continuity'];
 
 const listeners = new Set<() => void>();
 let selection: Selection = read();
@@ -34,8 +34,19 @@ function applyAttributes(): void {
   root.style.removeProperty('background');
 }
 
+/** Keeps the choice on this device, with the ground index.html paints before the app is drawn. */
+function save(): void {
+  const ground = EXPERIMENTS.find((e) => isOn(e) && e.ground)?.ground ?? null;
+  try {
+    globalThis.localStorage?.setItem(KEY, JSON.stringify({ on: selection, ground }));
+  } catch {
+    // Without storage the choice lasts until the page is closed.
+  }
+}
+
 /** Applies the stored choice, and again when the window becomes or stops being phone-sized. */
 export function startExperiments(): void {
+  save();
   applyAttributes();
   window.matchMedia(PHONE_QUERY).addEventListener('change', applyAttributes);
 }
@@ -43,12 +54,7 @@ export function startExperiments(): void {
 /** Turns an experiment on for its area, or the original design with null. Kept on this device only. */
 export function chooseExperiment(area: Area, id: string | null): void {
   selection = choose(EXPERIMENTS, selection, area, id);
-  const ground = EXPERIMENTS.find((e) => isOn(e) && e.ground)?.ground ?? null;
-  try {
-    globalThis.localStorage?.setItem(KEY, JSON.stringify({ on: selection, ground }));
-  } catch {
-    // Without storage the choice lasts until the page is closed.
-  }
+  save();
   applyAttributes();
   for (const listener of [...listeners]) listener();
 }

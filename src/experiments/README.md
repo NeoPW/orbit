@@ -16,3 +16,5 @@ default. The registry finds it by itself, so an experiment edits no shared file 
   freely and keeps their behaviour.
 - Experiments of different areas are on at the same time and must not assume each other.
 - Do not import `_core/registry.ts` or `_core/store.ts` from an experiment (import cycle).
+- Where two experiments that are on together clash, `_core/combinations.css` has a rule that names both.
+- What is on at the first start is `DEFAULT_ON` in `_core/store.ts`.

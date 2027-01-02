@@ -1,0 +1,96 @@
+/* Where two experiments that are on together need to know of each other. Every rule names both, so it does nothing once one of them is removed. */
+
+/* Dock centres the screens with auto margins, which lets the roadmap, a flex item, grow to the width of its timeline. */
+html[data-exp-dock][data-exp-roadmap] [data-roadmap]:not([data-roadmap='list']) {
+  width: 100%;
+  margin-inline: 0;
+}
+
+/* The roadmap's fixed labels and axis cover the bars that scroll below them, so their ground cannot be glass. */
+html[data-exp-observatory][data-exp-roadmap] [data-ui='main'] [data-roadmap] {
+  --color-bg: #090b13;
+}
+
+/* To do stands on the picture itself without the tile around it: the rows become glass. */
+html[data-exp-observatory]:is([data-exp-dial], [data-exp-daybreak]) [data-ui='main'] [data-zone] [data-ui='task-row'] {
+  background: var(--color-surface);
+}
+
+/* Inside the dial the focus panel has no card, so no rule above it either. */
+html[data-exp-dial]:is([data-exp-paper], [data-exp-poster]) [data-ui='content'] section[aria-label='Today'] [data-ui='focus-panel'] {
+  border: 0;
+}
+
+/* Poster sets the few links of the sidebar big; Atlas has many. */
+html[data-exp-poster][data-exp-atlas] [data-ui='sidebar'] [role='tree'] a {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Both Paper and Day line hang the handles of To do in the margin and rule its rows: once is enough. */
+html[data-exp-paper][data-exp-daybreak] [data-ui='content'] [data-ui='tile'] [class*='_sortable_'] {
+  margin-left: 0;
+}
+
+html[data-exp-paper][data-exp-daybreak] [data-ui='content'] [data-zone] [data-ui='task-row'] {
+  border-bottom: 0;
+}
+
+/* The Now card is the poster of Day line already; the same task in To do keeps its colour but the size of the others. */
+html[data-exp-poster][data-exp-daybreak] li:first-child [data-zone='todo'] [data-ui='task-row'] > [data-ui='list-row'] {
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+
+html[data-exp-poster][data-exp-daybreak] li:first-child [data-zone='todo'] [data-ui='list-row'] [class*='_title_'] {
+  overflow: hidden;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-exp-poster][data-exp-daybreak] li:first-child [data-zone='todo'] [data-ui='list-row'] [class*='_text_'] {
+  flex: 1 1 0;
+}
+
+html[data-exp-poster][data-exp-daybreak] li:first-child [data-zone='todo'] [data-ui='task-row'] > [data-ui='list-row']::after {
+  align-self: center;
+}
+
+/* A session, or the focus field alone, fills the Now card and has the card's own edge. */
+html[data-exp-paper][data-exp-daybreak] [data-ui='content'] section[data-state]:not([data-state='task']) [data-ui='focus-panel'] {
+  border-top: 0;
+}
+
+/* The Now card is a full block of its colour, with the ink of Poster's other blocks. */
+html[data-exp-poster][data-exp-daybreak] [data-ui='content'] section[data-state] {
+  border-radius: 0;
+}
+
+html[data-exp-poster][data-exp-daybreak] [data-ui='content'] section[data-state='task'] {
+  --fill: var(--pc, var(--paper));
+  --color-bg: var(--fill);
+  --color-surface: var(--fill);
+  --color-surface-raised: color-mix(in srgb, var(--fill) 74%, white);
+  --color-surface-hover: color-mix(in srgb, var(--fill) 60%, white);
+  --color-border: color-mix(in srgb, var(--ink) 40%, var(--fill));
+  --color-text: var(--ink);
+  --color-text-muted: color-mix(in srgb, var(--ink) 84%, var(--fill));
+  --color-text-faint: var(--color-text-muted);
+  --color-primary: var(--ink);
+  --color-on-primary: var(--fill);
+  --color-primary-strong: var(--ink);
+  --color-red-soft: var(--ink);
+  --color-amber-soft: var(--ink);
+  --color-focus: var(--ink);
+  background: var(--fill);
+  color: var(--ink);
+}
+
+html[data-exp-poster][data-exp-daybreak] [data-ui='content'] section[data-state='task'] > * {
+  --pc: var(--ink);
+}
