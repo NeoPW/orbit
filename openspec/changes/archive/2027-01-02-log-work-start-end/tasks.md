@@ -17,4 +17,4 @@
 
 - [x] 3.1 `docs/SPEC.md` §6.1 and §6.8: start, end and day in Log work, start and end in the entry editor, dragging on the day line, Log work on past days on the phone.
 - [x] 3.2 `npm run check` once, and the production build.
-- [ ] 3.3 Look at it in the browser at 1440 px and 360 px and in the desktop app: log by typing, log by dragging, edit an entry, work over midnight.
+- [x] 3.3 Look at it in the browser at 1440 px and 360 px and in the desktop app: log by typing, log by dragging, edit an entry, work over midnight.
