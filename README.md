@@ -56,6 +56,7 @@ The Flutter version of the app is kept under the git tag `flutter-final`.
 | Run the sync server locally (http://localhost:8787) | `npm run server:dev` |
 | Check a running sync server | `npm run server:smoke -- <url> <token>` |
 | Create a device token | `npm run server:token` |
+| Show this computer's sync address and token (Linux) | `scripts/sync-connection.sh` |
 | Deploy the sync server and the browser build | `npm run server:deploy` |
 | Run on Android (emulator or phone, debug) | `npm run android` |
 | Build a debug APK (`--target aarch64` or `x86_64`) | `npm run android:build -- --target aarch64` |
