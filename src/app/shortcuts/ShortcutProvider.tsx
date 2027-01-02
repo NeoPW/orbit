@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLiveQuery } from '../../core/db/live.ts';
 import { goBack, navigate, useRoute } from '../../core/routing/useRoute.ts';
+import { useIsPhone } from '../../core/ui/useIsPhone.ts';
 import { getTimer } from '../../features/timer/data/timer-repository.ts';
 import { CommandPalette } from '../../features/palette/CommandPalette.tsx';
 import { useOpenAppSheet } from './AppSheets.tsx';
-import { matchShortcut, type KeyInput, type ShortcutScope } from './keys.ts';
+import { focusKeyTarget, matchShortcut, type KeyInput, type ShortcutScope } from './keys.ts';
 import { screenHandler, type ScreenMatch } from './screen-keys.ts';
-import { dailyNoteRequest, focusFieldRequest, sessionRequest } from './requests.ts';
+import { dailyNoteRequest, focusFieldRequest, launcherRequest, paletteRequest, sessionRequest } from './requests.ts';
 import { useShiftEnterSubmit } from './useShiftEnterSubmit.ts';
 import { ShortcutOverlay } from './ShortcutOverlay.tsx';
 
@@ -81,6 +82,7 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
   useShiftEnterSubmit();
   const route = useRoute();
   const openSheet = useOpenAppSheet();
+  const isPhone = useIsPhone();
   const session = useLiveQuery(getTimer, []);
   const [overlay, setOverlay] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -92,7 +94,7 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
         : route.name === 'goal' || route.name === 'project' || route.name === 'task'
           ? 'detail'
           : 'global';
-  // A paused session leaves `F` to the focus field, where something else can be started.
+  // While a session is paused, `F` starts something else.
   const running = session !== undefined && session.pausedAt === null;
 
   useEffect(() => {
@@ -117,9 +119,17 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
         case 'log-work':
           return openSheet('log');
         case 'focus-field':
-          if (running) return navigate({ name: 'focus' });
-          navigate({ name: 'home' });
-          return focusFieldRequest.request();
+          // Focus mode and the phone have no dock.
+          switch (focusKeyTarget({ running, dock: !isPhone && scope !== 'focus', onHome: scope === 'home' })) {
+            case 'focus-mode':
+              return navigate({ name: 'focus' });
+            case 'launcher':
+              return launcherRequest.request();
+            case 'home-field':
+              navigate({ name: 'home' });
+              return focusFieldRequest.request();
+          }
+          return;
         case 'daily-note':
           navigate({ name: 'home' });
           return dailyNoteRequest.request();
@@ -156,7 +166,9 @@ export function ShortcutProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [openSheet, scope, running, session]);
+  }, [openSheet, scope, running, session, isPhone]);
+
+  useEffect(() => paletteRequest.subscribe(() => setPalette(true)), []);
 
   return (
     <>

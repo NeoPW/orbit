@@ -1,6 +1,6 @@
-import { Check, Pause, Play } from 'lucide-react';
+import { Check, Pause, Play, Square } from 'lucide-react';
 import type { CSSProperties } from 'react';
-import { withShortcut, type ShortcutAction } from '../../app/shortcuts/keys.ts';
+import { withShortcut, type ShortcutAction } from '../shortcuts/keys.ts';
 import { useNow } from '../../core/dates/today.ts';
 import { navigate } from '../../core/routing/useRoute.ts';
 import type { TimerView } from '../../features/timer/data/timer-view.ts';
@@ -11,11 +11,11 @@ import { sessionReadout, sessionSubline } from './session.ts';
 export interface SessionSegmentProps {
   view: TimerView;
   actions: SessionActions;
-  /** P, R and C work on Home only, so only there the tooltips name them. */
+  /** P, R, C and E work on Home only, so only there the tooltips name them. */
   onHome: boolean;
 }
 
-/** The session in the dock: what it runs for and its time (opens focus mode), pause or resume, and complete. */
+/** The session in the dock: what it runs for and its time (opens focus mode), pause or resume, complete and end. */
 export function SessionSegment({ view, actions, onHome }: SessionSegmentProps) {
   const { timer, title, projectName, projectColor } = view;
   const paused = timer.pausedAt !== null;
@@ -25,7 +25,6 @@ export function SessionSegment({ view, actions, onHome }: SessionSegmentProps) {
   return (
     <div
       className={styles.session}
-      data-ui="dock-session"
       data-paused={paused || undefined}
       style={projectColor ? ({ '--pc': projectColor } as CSSProperties) : undefined}
       role="group"
@@ -59,6 +58,9 @@ export function SessionSegment({ view, actions, onHome }: SessionSegmentProps) {
       </button>
       <button type="button" className={styles.round} aria-label="Complete" data-tip={tip('Complete', 'session-complete')} onClick={actions.askComplete}>
         <Check aria-hidden="true" />
+      </button>
+      <button type="button" className={styles.round} aria-label="End" data-tip={tip('End, the task stays open', 'session-end')} onClick={() => void actions.end()}>
+        <Square aria-hidden="true" />
       </button>
     </div>
   );

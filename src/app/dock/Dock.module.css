@@ -95,7 +95,7 @@
   color: var(--color-on-primary);
 }
 
-/* The session at the foot of the dock: its time in the project's colour, pause or resume, complete. */
+/* The session at the foot of the dock: its time in the project's colour, pause or resume, complete, end. */
 .session {
   --pc: var(--color-primary);
   position: relative;

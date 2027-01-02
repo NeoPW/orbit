@@ -29,7 +29,7 @@ import { ExperimentSwitcher } from '../experiments/_core/ExperimentSwitcher.tsx'
 import { useActiveExperiments } from '../experiments/_core/store.ts';
 import { NotFound } from './NotFound.tsx';
 import { useServices } from './services.ts';
-import { Sidebar } from './Sidebar.tsx';
+import { Dock } from './dock/Dock.tsx';
 import { BottomNav } from './BottomNav.tsx';
 import styles from './Shell.module.css';
 import { AppSheets } from './shortcuts/AppSheets.tsx';
@@ -69,7 +69,6 @@ export function Shell() {
   const replaced = experiments.find((e) => e.screens?.[route.name])?.screens;
   const Screen = replaced?.[route.name] ?? SCREENS[route.name] ?? NotFound;
   const Focus = replaced?.focus ?? FocusMode;
-  const Nav = experiments.find((e) => e.Nav)?.Nav ?? Sidebar;
   const { scroller, content, onScroll } = useScreenNavigation(route, isPhone);
 
   // The Today and workout screens exist only in the phone layout; wide windows show Home.
@@ -78,7 +77,7 @@ export function Shell() {
     if (phoneOnlyOnWide) navigate({ name: 'home' });
   }, [phoneOnlyOnWide]);
 
-  // Focus mode fills the window without the sidebar or the bottom navigation.
+  // Focus mode fills the window without the dock or the bottom navigation.
   if (route.name === 'focus') {
     return (
       <CompleteTaskProvider>
@@ -111,7 +110,7 @@ export function Shell() {
               <ShortcutProvider>
                 <div data-ui="shell" className={`${styles.shell} ${isPhone ? styles.phone : ''}`}>
                   {experiments.map(({ id, Layer }) => Layer && <Layer key={id} />)}
-                  {!isPhone && <Nav current={sectionOf(route)} />}
+                  {!isPhone && <Dock current={sectionOf(route)} />}
                   <div ref={scroller} data-ui="main" className={styles.main} onScroll={onScroll}>
                     {storage === 'memory' && (
                       <p className={styles.banner} role="alert">

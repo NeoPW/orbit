@@ -1,6 +1,7 @@
 .shell {
   display: grid;
-  grid-template-columns: auto 1fr;
+  /* The dock, and the screens beside it. */
+  grid-template-columns: 72px minmax(0, 1fr);
   height: 100%;
 }
 
@@ -34,6 +35,20 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-6) var(--space-6) var(--space-7);
+}
+
+@media (min-width: 640px) {
+  /* The two overviews use more of the width; reading and form pages keep their line length. */
+  .content[data-screen='home'],
+  .content[data-screen='stats'] {
+    max-width: 1440px;
+  }
+
+  /* Pages with a maximum width of their own stand in the middle. The roadmap fills the width: with auto margins it
+     would grow to its timeline. No specificity: a screen may differ. */
+  :where(.content) > :where(:not([data-roadmap='roadmap'])) {
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 959px) {

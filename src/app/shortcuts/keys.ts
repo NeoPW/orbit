@@ -36,7 +36,7 @@ export interface Shortcut {
 export const SHORTCUTS: Shortcut[] = [
   { action: 'new-task', keys: 'T', label: 'New task', group: 'Global' },
   { action: 'log-work', keys: 'L', label: 'Log work', group: 'Global' },
-  { action: 'focus-field', keys: 'F', label: 'Focus field (focus mode while a session runs)', group: 'Global' },
+  { action: 'focus-field', keys: 'F', label: 'Start focus (focus mode while a session runs)', group: 'Global' },
   { action: 'daily-note', keys: 'N', label: "Today's note", group: 'Global' },
   { action: 'go-home', keys: 'Shift+H', label: 'Home', group: 'Global' },
   { action: 'go-plan', keys: 'Shift+P', label: 'Plan', group: 'Global' },
@@ -182,6 +182,12 @@ export function matchShortcut(input: KeyInput, scope: ShortcutScope): ShortcutMa
   }
   const action = GLOBAL_KEYS[named];
   return action ? { action } : null;
+}
+
+/** Where `F` leads: to the running session, else to a place to start one, beside the dock or, without it, on Home. */
+export function focusKeyTarget({ running, dock, onHome }: { running: boolean; dock: boolean; onHome: boolean }): 'focus-mode' | 'home-field' | 'launcher' {
+  if (running) return 'focus-mode';
+  return dock && !onHome ? 'launcher' : 'home-field';
 }
 
 /** Shift+Enter (no Ctrl, Alt or Meta, not while an IME composes) saves the form it is pressed in. */

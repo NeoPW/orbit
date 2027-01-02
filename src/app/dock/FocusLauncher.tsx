@@ -1,6 +1,6 @@
 import { Play } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { useServices } from '../../app/services.ts';
+import { useServices } from '../services.ts';
 import { useLiveQuery } from '../../core/db/live.ts';
 import { Button } from '../../core/ui/components/Button.tsx';
 import { createTask } from '../../features/tasks/data/tasks-repository.ts';
@@ -8,7 +8,7 @@ import { quickStartPlan } from '../../features/timer/domain/quick-start.ts';
 import { QuickStartField } from '../../features/timer/ui/QuickStartField.tsx';
 import { useStartFocus } from '../../features/timer/ui/useStartFocus.ts';
 import type { LogTarget } from '../../features/work-log/data/log-repository.ts';
-import { loadFocusOptions } from './data.ts';
+import { loadFocusOptions } from './focus-options.ts';
 import styles from './FocusLauncher.module.css';
 
 const clock = () => new Date();

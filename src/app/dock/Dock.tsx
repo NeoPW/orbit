@@ -1,9 +1,9 @@
 import { CalendarCheck, CircleCheck, Focus, FolderKanban, NotebookPen, Plus, Search, Target } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
-import { MAIN, SETTINGS, type Entry } from '../../app/Sidebar.tsx';
-import { useOpenAppSheet } from '../../app/shortcuts/AppSheets.tsx';
-import { keyInput } from '../../app/shortcuts/ShortcutProvider.tsx';
-import { matchShortcut, withShortcut } from '../../app/shortcuts/keys.ts';
+import { DESTINATIONS, type Destination } from '../destinations.ts';
+import { useOpenAppSheet } from '../shortcuts/AppSheets.tsx';
+import { withShortcut } from '../shortcuts/keys.ts';
+import { launcherRequest, paletteRequest } from '../shortcuts/requests.ts';
 import { useLiveQuery } from '../../core/db/live.ts';
 import { pathOf, type Section } from '../../core/routing/routes.ts';
 import { navigate } from '../../core/routing/useRoute.ts';
@@ -15,12 +15,7 @@ import styles from './Dock.module.css';
 import { FocusLauncher } from './FocusLauncher.tsx';
 import { SessionSegment } from './SessionSegment.tsx';
 
-/** The palette belongs to the shortcuts, which open it on Ctrl+K only; so the button presses that. */
-function openPalette() {
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, cancelable: true }));
-}
-
-function Destination({ entry, selected }: { entry: Entry; selected: boolean }) {
+function DestinationLink({ entry, selected }: { entry: Destination; selected: boolean }) {
   const Icon = entry.icon;
 
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -53,16 +48,16 @@ export function Dock({ current }: { current: Section | null }) {
   const view = useLiveQuery(getTimerView, []);
   return (
     <div className={styles.place}>
-      <nav data-ui="dock" className={styles.dock} aria-label="Main">
+      <nav className={styles.dock} aria-label="Main">
         <ul className={styles.destinations}>
-          {[...MAIN, SETTINGS].map((entry) => (
+          {DESTINATIONS.map((entry) => (
             <li key={entry.section}>
-              <Destination entry={entry} selected={entry.section === current} />
+              <DestinationLink entry={entry} selected={entry.section === current} />
             </li>
           ))}
         </ul>
         <span className={styles.divider} aria-hidden="true" />
-        <button type="button" className={styles.round} aria-label="Search" data-tip={withShortcut('Search', 'palette')} onClick={openPalette}>
+        <button type="button" className={styles.round} aria-label="Search" data-tip={withShortcut('Search', 'palette')} onClick={() => paletteRequest.request()}>
           <Search aria-hidden="true" />
         </button>
         <Menu
@@ -81,7 +76,7 @@ export function Dock({ current }: { current: Section | null }) {
           ]}
         />
         {/* Undefined until it is known whether a session exists: no button that turns into the session. */}
-        {view === null && <StartFocus onHome={current === 'home'} />}
+        {view === null && <StartFocus />}
         {view && <Session view={view} onHome={current === 'home'} />}
       </nav>
     </div>
@@ -93,32 +88,22 @@ function Session({ view, onHome }: { view: TimerView; onHome: boolean }) {
   return (
     <>
       {/* As on Home, something else can be started while the session is paused. */}
-      {view.timer.pausedAt !== null && <StartFocus onHome={onHome} compact />}
+      {view.timer.pausedAt !== null && <StartFocus compact />}
       <SessionSegment view={view} actions={actions} onHome={onHome} />
       {actions.dialogs}
     </>
   );
 }
 
-/** Opens the launcher beside the dock. `F` does too, except on Home, where it goes to the focus field of the screen. */
-function StartFocus({ onHome, compact = false }: { onHome: boolean; compact?: boolean }) {
+/** Opens the launcher beside the dock, as `F` does (see `focusKeyTarget`). */
+function StartFocus({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const slot = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
   const dismiss = useCallback(() => setOpen(false), []);
   useOutsidePress(open, [slot], dismiss);
 
-  useEffect(() => {
-    if (onHome) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (matchShortcut(keyInput(event), 'global')?.action !== 'focus-field') return;
-      event.preventDefault();
-      setOpen(true);
-    };
-    // Before the shortcuts of the app, which would go to Home.
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [onHome]);
+  useEffect(() => launcherRequest.subscribe(() => setOpen(true)), []);
 
   return (
     <div

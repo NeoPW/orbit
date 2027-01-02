@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFormSubmitKey, matchShortcut, SHORTCUTS, withShortcut, type KeyInput } from './keys.ts';
+import { focusKeyTarget, isFormSubmitKey, matchShortcut, SHORTCUTS, withShortcut, type KeyInput } from './keys.ts';
 
 const press = (key: string, more: Partial<KeyInput> = {}): KeyInput => ({
   key,
@@ -13,6 +13,21 @@ const press = (key: string, more: Partial<KeyInput> = {}): KeyInput => ({
   ...more,
 });
 const action = (input: KeyInput, scope: 'global' | 'home' | 'focus' | 'detail' = 'global') => matchShortcut(input, scope)?.action ?? null;
+
+describe('F', () => {
+  it('opens the launcher beside the dock, also while a session is paused', () => {
+    expect(focusKeyTarget({ running: false, dock: true, onHome: false })).toBe('launcher');
+  });
+
+  it("goes to Home's field on Home and where there is no dock", () => {
+    expect(focusKeyTarget({ running: false, dock: true, onHome: true })).toBe('home-field');
+    expect(focusKeyTarget({ running: false, dock: false, onHome: false })).toBe('home-field');
+  });
+
+  it('opens focus mode while a session runs', () => {
+    expect(focusKeyTarget({ running: true, dock: true, onHome: true })).toBe('focus-mode');
+  });
+});
 
 describe('global shortcuts', () => {
   it('maps the letters and Shift letters', () => {

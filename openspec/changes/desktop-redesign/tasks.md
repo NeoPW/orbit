@@ -11,10 +11,10 @@ Each group is one commit. The app works after every group.
 
 ## 2. Dock
 
-- [ ] 2.1 Move `src/experiments/dock/` to `src/app/dock/` and the destination list to `src/app/destinations.ts`; `src/app/Shell.tsx` and `Shell.module.css` use the dock, its column and the page widths directly; delete `Sidebar.tsx` and `Sidebar.module.css`. The moved `session.test.ts` passes
-- [ ] 2.2 `src/app/shortcuts/requests.ts`, `ShortcutProvider.tsx`, `src/app/dock/{Dock,FocusLauncher}.tsx`: requests for the palette and the launcher replace the simulated `Ctrl+K` and the own `F` listener. Put the choice of what `F` does in a pure function in `keys.ts` and test the keyboard-shortcuts scenarios "Focus field", "Focus field on Home", "Focus field while paused" and "Focus mode with a session"
-- [ ] 2.3 `src/app/dock/SessionSegment.tsx`: End after Complete, with `E` in its tooltip on Home; the dock still fits a window 600 px high with a paused session
-- [ ] 2.4 Test for `src/app/dock/` focus options: dock "At most four tasks"
+- [x] 2.1 Move `src/experiments/dock/` to `src/app/dock/` and the destination list to `src/app/destinations.ts`; `src/app/Shell.tsx` and `Shell.module.css` use the dock, its column and the page widths directly; delete `Sidebar.tsx` and `Sidebar.module.css`. The moved `session.test.ts` passes
+- [x] 2.2 `src/app/shortcuts/requests.ts`, `ShortcutProvider.tsx`, `src/app/dock/{Dock,FocusLauncher}.tsx`: requests for the palette and the launcher replace the simulated `Ctrl+K` and the own `F` listener. Put the choice of what `F` does in a pure function in `keys.ts` and test the keyboard-shortcuts scenarios "Focus field", "Focus field on Home", "Focus field while paused" and "Focus mode with a session"
+- [x] 2.3 `src/app/dock/SessionSegment.tsx`: End after Complete, with `E` in its tooltip on Home; the dock still fits a window 600 px high with a paused session
+- [x] 2.4 Test for `src/app/dock/` focus options: dock "At most four tasks"
 
 ## 3. Day line Home
 
