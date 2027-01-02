@@ -24,7 +24,7 @@ export function ListRow({ leading, title, meta, trailing, onOpen, muted = false 
     </>
   );
   return (
-    <div className={`${styles.row} ${muted ? styles.muted : ''}`}>
+    <div data-ui="list-row" className={`${styles.row} ${muted ? styles.muted : ''}`}>
       {leading && <div className={styles.leading}>{leading}</div>}
       {onOpen ? (
         <button type="button" className={`${styles.text} ${styles.open}`} onClick={onOpen}>

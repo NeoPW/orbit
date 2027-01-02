@@ -25,6 +25,8 @@ import { SessionSummary } from '../features/workouts/ui/SessionSummary.tsx';
 import { WorkoutsScreen } from '../features/workouts/ui/WorkoutsScreen.tsx';
 import { WorkoutSummaryProvider } from '../features/workouts/ui/WorkoutSummary.tsx';
 import { TodayScreen } from '../features/timeline/ui/TodayScreen.tsx';
+import { ExperimentSwitcher } from '../experiments/_core/ExperimentSwitcher.tsx';
+import { useActiveExperiments } from '../experiments/_core/store.ts';
 import { NotFound } from './NotFound.tsx';
 import { useServices } from './services.ts';
 import { Sidebar } from './Sidebar.tsx';
@@ -63,7 +65,11 @@ export function Shell() {
   const route = useRoute();
   const { storage } = useServices();
   const isPhone = useIsPhone();
-  const Screen = SCREENS[route.name] ?? NotFound;
+  const experiments = useActiveExperiments();
+  const replaced = experiments.find((e) => e.screens?.[route.name])?.screens;
+  const Screen = replaced?.[route.name] ?? SCREENS[route.name] ?? NotFound;
+  const Focus = replaced?.focus ?? FocusMode;
+  const Nav = experiments.find((e) => e.Nav)?.Nav ?? Sidebar;
   const { scroller, content, onScroll } = useScreenNavigation(route, isPhone);
 
   // The Today and workout screens exist only in the phone layout; wide windows show Home.
@@ -83,7 +89,7 @@ export function Shell() {
               <AppSheets>
                 <ShortcutProvider>
                   <div className={styles.fullWindow}>
-                    <FocusMode />
+                    <Focus />
                   </div>
                 </ShortcutProvider>
               </AppSheets>
@@ -103,16 +109,17 @@ export function Shell() {
             <NotificationClicks />
             <AppSheets>
               <ShortcutProvider>
-                <div className={`${styles.shell} ${isPhone ? styles.phone : ''}`}>
-                  {!isPhone && <Sidebar current={sectionOf(route)} />}
-                  <div ref={scroller} className={styles.main} onScroll={onScroll}>
+                <div data-ui="shell" className={`${styles.shell} ${isPhone ? styles.phone : ''}`}>
+                  {experiments.map(({ id, Layer }) => Layer && <Layer key={id} />)}
+                  {!isPhone && <Nav current={sectionOf(route)} />}
+                  <div ref={scroller} data-ui="main" className={styles.main} onScroll={onScroll}>
                     {storage === 'memory' && (
                       <p className={styles.banner} role="alert">
                         <TriangleAlert aria-hidden="true" />
                         This browser offers no storage for Orbit: data is not saved and is lost when the page is closed.
                       </p>
                     )}
-                    <main ref={content} className={styles.content}>
+                    <main ref={content} data-ui="content" data-screen={route.name} className={styles.content}>
                       <Suspense fallback={null}>
                         <Screen />
                       </Suspense>
@@ -120,6 +127,7 @@ export function Shell() {
                   </div>
                   {/* The task screen has its own action bar at the bottom. */}
                   {isPhone && route.name !== 'task' && <BottomNav current={sectionOf(route)} />}
+                  {!isPhone && <ExperimentSwitcher />}
                   <MessageHost />
                 </div>
               </ShortcutProvider>

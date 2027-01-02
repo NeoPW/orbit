@@ -17,7 +17,7 @@ export function ProgressBar({ value, color, label, gain = 0 }: ProgressBarProps)
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100);
   const gained = Math.min(percent, Math.round(Math.min(1, Math.max(0, gain)) * 100));
   return (
-    <div className={styles.progress}>
+    <div data-ui="progress" className={styles.progress}>
       <div className={styles.track} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent}>
         <div className={styles.fill} style={{ width: `${percent - gained}%`, background: color }} />
         {gained > 0 && (

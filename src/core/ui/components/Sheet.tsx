@@ -104,6 +104,7 @@ export function Sheet({
         }}
       >
         <form
+          data-ui="sheet"
           className={styles.panel}
           tabIndex={autoFocus ? undefined : -1}
           onSubmit={submit}

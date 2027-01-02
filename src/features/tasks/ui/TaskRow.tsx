@@ -113,6 +113,7 @@ export function TaskRow({
   return colored ? (
     <div
       ref={wrapper}
+      data-ui="task-row"
       className={`${styles.colored} ${compact ? styles.outlined : ''}${mark}`}
       data-highlighted={highlighted || undefined}
       style={{ '--pc': projectColor } as CSSProperties}
@@ -120,7 +121,7 @@ export function TaskRow({
       {content}
     </div>
   ) : compact ? (
-    <div ref={wrapper} className={`${styles.outlined} ${styles.neutral}${mark}`} data-highlighted={highlighted || undefined}>
+    <div ref={wrapper} data-ui="task-row" className={`${styles.outlined} ${styles.neutral}${mark}`} data-highlighted={highlighted || undefined}>
       {content}
     </div>
   ) : (

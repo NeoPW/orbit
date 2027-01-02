@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ChevronUp, FolderKanban, ListTodo, NotebookPen, Play, Plus, Repeat } from 'lucide-react';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
 import { useServices } from '../../../app/services.ts';
@@ -48,7 +48,33 @@ function weekday(date: string): string {
   });
 }
 
-export function HomeScreen() {
+/** The blocks of Home with their behaviour (shortcuts, dragging, sheets), for a layout to place. Use each one at most once. */
+export interface HomeParts {
+  header: ReactNode;
+  focus: ReactNode;
+  note: ReactNode;
+  habits: ReactNode;
+  todo: ReactNode;
+  /** Null while nothing is done today. */
+  done: ReactNode;
+  timeline: ReactNode;
+  projects: ReactNode;
+  data: {
+    todo: Awaited<ReturnType<typeof listTodo>>;
+    more: Awaited<ReturnType<typeof listMoreTodo>>;
+    projects: Awaited<ReturnType<typeof listActiveProjects>>;
+    habits: HabitItem[];
+    done: Awaited<ReturnType<typeof listDoneToday>>;
+  };
+  /** Local date, `yyyy-mm-dd`. */
+  today: string;
+  toggleHabit: (habit: HabitItem) => void;
+  createTask: () => void;
+  logWork: () => void;
+}
+
+/** Home; `arrange` places its blocks differently (design experiments). */
+export function HomeScreen({ arrange }: { arrange?: (parts: HomeParts) => ReactNode } = {}) {
   const { db } = useServices();
   const today = useToday();
   const isPhone = useIsPhone();
@@ -221,8 +247,8 @@ export function HomeScreen() {
     void (habit.checked ? uncheckHabit(db, clock, habit.id, today) : checkHabit(db, clock, habit.id, today));
   }
 
-  return (
-    <>
+  const parts: HomeParts = {
+    header: (
       <PageHeader
         title={`${weekday(today)} ${formatDay(today)}`}
         actions={
@@ -239,12 +265,10 @@ export function HomeScreen() {
           )
         }
       />
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <FocusPanel projects={projects} />
-
-          <DailyNoteField date={today} />
-
+    ),
+    focus: <FocusPanel projects={projects} />,
+    note: <DailyNoteField date={today} />,
+    habits: (
           <Tile
             title={<h2 className={styles.tileTitle}>Habits due today</h2>}
             actions={
@@ -312,7 +336,8 @@ export function HomeScreen() {
               </div>
             )}
           </Tile>
-
+    ),
+    todo: (
           <Tile title={<h2 className={styles.tileTitle}>To do</h2>} actions={<span className={styles.count}>{todo.length}</span>}>
             <div ref={dragArea}>
               {todo.length === 0 ? (
@@ -369,8 +394,8 @@ export function HomeScreen() {
               )}
             </div>
           </Tile>
-
-          {done.length > 0 && (
+    ),
+    done: done.length > 0 ? (
             <Tile title={<h2 className={styles.tileTitle}>Done today</h2>} actions={<span className={styles.count}>{done.length}</span>}>
               <div className={styles.todoList}>
                 {done.map((item) => (
@@ -400,12 +425,10 @@ export function HomeScreen() {
                 ))}
               </div>
             </Tile>
-          )}
-        </div>
-
-        {!isPhone && (
-          <aside className={styles.side}>
-            <TodayTile onLogWork={() => setLogging(true)} />
+          ) : null,
+    timeline: <TodayTile onLogWork={() => setLogging(true)} />,
+    projects: (
+      <>
             <div className={styles.sideHead}>
               <h2 className={styles.tileTitle}>Active projects</h2>
               <span className={styles.count}>{projects.length}</span>
@@ -477,12 +500,44 @@ export function HomeScreen() {
                 </div>
               )}
             </div>
-          </aside>
-        )}
-      </div>
+      </>
+    ),
+    data,
+    today,
+    toggleHabit,
+    createTask: () => setCreating(true),
+    logWork: () => setLogging(true),
+  };
+
+  return (
+    <>
+      {arrange ? arrange(parts) : <DefaultArrangement parts={parts} isPhone={isPhone} />}
       {creating && (isPhone ? <QuickAddSheet onClose={() => setCreating(false)} /> : <TaskSheet onClose={() => setCreating(false)} />)}
       {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
       {isPhone && <FloatingButton label="New task" icon={<Plus />} onClick={() => setCreating(true)} />}
+    </>
+  );
+}
+
+function DefaultArrangement({ parts, isPhone }: { parts: HomeParts; isPhone: boolean }) {
+  return (
+    <>
+      {parts.header}
+      <div className={styles.layout}>
+        <div className={styles.main}>
+          {parts.focus}
+          {parts.note}
+          {parts.habits}
+          {parts.todo}
+          {parts.done}
+        </div>
+        {!isPhone && (
+          <aside className={styles.side}>
+            {parts.timeline}
+            {parts.projects}
+          </aside>
+        )}
+      </div>
     </>
   );
 }

@@ -12,7 +12,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, text, action }: EmptyStateProps) {
   return (
-    <div className={styles.empty}>
+    <div data-ui="empty-state" className={styles.empty}>
       <Icon className={styles.icon} aria-hidden="true" />
       <p className={styles.text}>{text}</p>
       {action}

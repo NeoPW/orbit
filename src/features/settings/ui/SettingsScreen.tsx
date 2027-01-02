@@ -2,6 +2,7 @@ import { ThemeSwitcher } from '../../../core/ui/components/ThemeSwitcher.tsx';
 import { Section } from '../../../core/ui/components/Section.tsx';
 import { PageHeader } from '../../../core/ui/components/PageHeader.tsx';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
+import { ExperimentChooser } from '../../../experiments/_core/ExperimentChooser.tsx';
 import { SyncPanel } from '../../sync/ui/SyncPanel.tsx';
 import { useSettings } from '../data/settings.ts';
 import { ExampleDataSection } from './ExampleDataSection.tsx';
@@ -23,6 +24,9 @@ function SettingsTiles() {
       <Section tile title="Appearance">
         <ThemeSwitcher showNames value={settings.theme} onChange={(id) => void save('theme', id)} />
         <SpreadColours />
+      </Section>
+      <Section tile title="Design experiments">
+        <ExperimentChooser />
       </Section>
       <Section tile title="Reminders">
         <ReminderSettings />

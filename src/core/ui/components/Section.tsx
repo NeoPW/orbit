@@ -36,7 +36,7 @@ export function Section({ title, count, actions, tile = false, color, children }
     );
   }
   return (
-    <section className={styles.section} aria-labelledby={id}>
+    <section data-ui="section" className={styles.section} aria-labelledby={id}>
       <header className={styles.header}>
         <h2 id={id}>{title}</h2>
         {count !== undefined && <span className={styles.count}>{count}</span>}

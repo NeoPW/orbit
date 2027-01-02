@@ -108,7 +108,7 @@ function Idle({ projects, paused }: FocusPanelProps & { paused: TimerView | null
   }
 
   return (
-    <section ref={panel} className={styles.panel} aria-label="Focus">
+    <section ref={panel} data-ui="focus-panel" className={styles.panel} aria-label="Focus">
       {!isPhone && (
         <h2 className={styles.heading}>
           <Focus aria-hidden="true" /> Focus
@@ -218,6 +218,8 @@ function Running({ view }: { view: TimerView }) {
   const focusMode = () => navigate({ name: 'focus' });
   return (
     <section
+      data-ui="focus-panel"
+      data-running
       className={`${styles.panel} ${styles.raised}`}
       aria-label="Focus"
       style={project ? ({ '--pc': project.color } as CSSProperties) : undefined}

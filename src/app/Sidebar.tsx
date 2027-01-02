@@ -6,7 +6,7 @@ import { pathOf, type Route, type Section } from '../core/routing/routes.ts';
 import styles from './Sidebar.module.css';
 import { SHORTCUTS, withShortcut, type GlobalAction } from './shortcuts/keys.ts';
 
-interface Entry {
+export interface Entry {
   route: Route;
   section: Section;
   label: string;
@@ -14,14 +14,14 @@ interface Entry {
   shortcut: GlobalAction;
 }
 
-const MAIN: Entry[] = [
+export const MAIN: Entry[] = [
   { route: { name: 'home' }, section: 'home', label: 'Home', icon: House, shortcut: 'go-home' },
   { route: { name: 'plan' }, section: 'plan', label: 'Plan', icon: CalendarRange, shortcut: 'go-plan' },
   { route: { name: 'review' }, section: 'review', label: 'Review', icon: NotebookPen, shortcut: 'go-review' },
   { route: { name: 'stats' }, section: 'stats', label: 'Stats', icon: ChartNoAxesCombined, shortcut: 'go-stats' },
 ];
 
-const SETTINGS: Entry = { route: { name: 'settings' }, section: 'settings', label: 'Settings', icon: Settings, shortcut: 'go-settings' };
+export const SETTINGS: Entry = { route: { name: 'settings' }, section: 'settings', label: 'Settings', icon: Settings, shortcut: 'go-settings' };
 
 function NavLink({ entry, current }: { entry: Entry; current: Section | null }) {
   const selected = entry.section === current;
@@ -55,7 +55,7 @@ function NavLink({ entry, current }: { entry: Entry; current: Section | null }) 
 /** Destinations on the left: icons and labels in wide windows, icons with tooltips below 960 px. */
 export function Sidebar({ current }: { current: Section | null }) {
   return (
-    <nav className={styles.sidebar} aria-label="Main">
+    <nav data-ui="sidebar" className={styles.sidebar} aria-label="Main">
       <div className={styles.brand}>
         <img src={orbitIcon} alt="" className={styles.logo} />
         <span className={styles.label}>Orbit</span>
