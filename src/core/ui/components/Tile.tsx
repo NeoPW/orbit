@@ -14,15 +14,17 @@ export interface TileProps {
   actions?: ReactNode;
   /** Accessible name when there is no visible `title`. */
   'aria-label'?: string;
+  /** What the tile stands for (`project:<id>`), so a screen change can follow it. */
+  'data-morph'?: string;
   children?: ReactNode;
 }
 
 /** A card: 16 px radius, 1 px border, surface background; optional colour rail and header row. */
-export function Tile({ as: Tag = 'section', color, tinted = false, title, actions, children, 'aria-label': ariaLabel }: TileProps) {
+export function Tile({ as: Tag = 'section', color, tinted = false, title, actions, children, 'aria-label': ariaLabel, 'data-morph': morph }: TileProps) {
   const hasHeader = title !== undefined || actions !== undefined;
   const className = [styles.tile, color ? styles.rail : undefined].filter(Boolean).join(' ');
   return (
-    <Tag data-ui="tile" data-railed={color ? true : undefined} className={className} style={color ? ({ '--pc': color } as CSSProperties) : undefined} aria-label={ariaLabel}>
+    <Tag data-ui="tile" data-morph={morph} data-railed={color ? true : undefined} className={className} style={color ? ({ '--pc': color } as CSSProperties) : undefined} aria-label={ariaLabel}>
       {hasHeader && (
         <header data-ui="tile-header" className={`${styles.header} ${tinted && color ? styles.tinted : ''}`}>
           {title !== undefined && <div className={styles.title}>{title}</div>}

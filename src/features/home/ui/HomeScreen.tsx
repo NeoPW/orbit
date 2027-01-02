@@ -445,6 +445,7 @@ export function HomeScreen({ arrange }: { arrange?: (parts: HomeParts) => ReactN
                   {projects.map(({ view, area, tasks: cardTasks, openCount }) => (
                     <Tile
                       key={view.project.id}
+                      data-morph={`project:${view.project.id}`}
                       as="article"
                       color={view.color}
                       tinted

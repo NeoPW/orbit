@@ -86,6 +86,7 @@ export function ProjectPage() {
     <div className={styles.page}>
       <Tile
         as="article"
+        data-morph={`project:${project.id}`}
         color={view.color}
         tinted
         title={
@@ -109,6 +110,7 @@ export function ProjectPage() {
           <button
             type="button"
             className={styles.goalLink}
+            data-morph={`goal:${goal.goal.id}`}
             style={
               {
                 '--goal-color': goalColor(goal.goal, goal.index),

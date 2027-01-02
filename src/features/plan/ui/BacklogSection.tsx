@@ -74,6 +74,7 @@ export function BacklogSection({ onCreate }: PlanSectionProps) {
               return (
                 <ListRow
                   key={view.project.id}
+                  data-morph={`project:${view.project.id}`}
                   leading={<span className={styles.dot} style={{ '--pc': view.color } as CSSProperties} aria-hidden="true" />}
                   title={view.project.title}
                   onOpen={() => navigate({ name: 'project', id: view.project.id })}

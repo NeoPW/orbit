@@ -51,6 +51,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
           return (
             <Tile
               key={goal.id}
+              data-morph={`goal:${goal.id}`}
               as="article"
               color={color}
               tinted
@@ -122,6 +123,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
                     {projects.map((view) => (
                       <button
                         key={view.project.id}
+                        data-morph={`project:${view.project.id}`}
                         type="button"
                         className={styles.miniProject}
                         style={{ '--pc': view.color } as CSSProperties}

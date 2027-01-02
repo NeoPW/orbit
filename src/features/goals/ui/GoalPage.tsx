@@ -75,6 +75,7 @@ export function GoalPage() {
     <div className={styles.page} style={{ '--goal-color': color } as CSSProperties}>
       <Tile
         as="article"
+        data-morph={`goal:${goal.id}`}
         color={color}
         tinted
         title={
