@@ -1,23 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { layoutRibbon, spread } from './ribbon.ts';
+import { layoutDayLine, spread } from './day-line.ts';
 
 const DAY = '2026-10-14';
 const at = (time: string) => new Date(`${DAY}T${time}:00`);
 const block = (start: string, end: string, running = false) => ({ kind: 'block' as const, start: at(start), end: at(end), running });
 const mark = (time: string) => ({ kind: 'marker' as const, start: at(time), end: at(time), running: false });
 
-describe('layoutRibbon', () => {
+describe('layoutDayLine', () => {
   it('places blocks in percent of 06:00–22:00', () => {
-    const ribbon = layoutRibbon([block('10:00', '12:00')], DAY, at('14:00'));
-    expect(ribbon.blocks[0]).toMatchObject({ left: 25, width: 12.5, lane: 0, lanes: 1 });
-    expect(ribbon.now).toBe(50);
-    expect(ribbon.hours).toHaveLength(17);
-    expect(ribbon.hours.at(-1)).toEqual({ hour: 22, left: 100 });
+    const line = layoutDayLine([block('10:00', '12:00')], DAY, at('14:00'));
+    expect(line.blocks[0]).toMatchObject({ left: 25, width: 12.5, lane: 0, lanes: 1 });
+    expect(line.now).toBe(50);
+    expect(line.hours).toHaveLength(17);
+    expect(line.hours.at(-1)).toEqual({ hour: 22, left: 100 });
   });
 
   it('gives overlapping blocks their own lanes', () => {
-    const ribbon = layoutRibbon([block('10:00', '12:00'), block('11:00', '13:00'), block('14:00', '15:00')], DAY, at('16:00'));
-    expect(ribbon.blocks.map((b) => [b.lane, b.lanes])).toEqual([
+    const line = layoutDayLine([block('10:00', '12:00'), block('11:00', '13:00'), block('14:00', '15:00')], DAY, at('16:00'));
+    expect(line.blocks.map((b) => [b.lane, b.lanes])).toEqual([
       [0, 2],
       [1, 2],
       [0, 1],
@@ -25,25 +25,25 @@ describe('layoutRibbon', () => {
   });
 
   it('grows a running block up to now', () => {
-    const ribbon = layoutRibbon([block('10:00', '10:01', true)], DAY, at('14:00'));
-    expect(ribbon.blocks[0]).toMatchObject({ left: 25, width: 25 });
+    const line = layoutDayLine([block('10:00', '10:01', true)], DAY, at('14:00'));
+    expect(line.blocks[0]).toMatchObject({ left: 25, width: 25 });
   });
 
   it('draws a session that has just started back from now', () => {
-    const [b] = layoutRibbon([block('14:00', '14:00', true)], DAY, at('14:01')).blocks;
-    const now = layoutRibbon([], DAY, at('14:01')).now;
+    const [b] = layoutDayLine([block('14:00', '14:00', true)], DAY, at('14:01')).blocks;
+    const now = layoutDayLine([], DAY, at('14:01')).now;
     expect(b!.left + b!.width).toBeCloseTo(now);
   });
 
   it('extends the line to work and to now outside the usual hours', () => {
-    const ribbon = layoutRibbon([block('04:30', '05:00')], DAY, at('23:10'));
-    expect(ribbon.hours[0]?.hour).toBe(4);
-    expect(ribbon.hours.at(-1)?.hour).toBe(24);
-    expect(ribbon.now).toBeLessThan(100);
+    const line = layoutDayLine([block('04:30', '05:00')], DAY, at('23:10'));
+    expect(line.hours[0]?.hour).toBe(4);
+    expect(line.hours.at(-1)?.hour).toBe(24);
+    expect(line.now).toBeLessThan(100);
   });
 
   it('keeps ticks at the same time apart', () => {
-    const [a, b] = layoutRibbon([mark('14:00'), mark('14:00')], DAY, at('15:00')).ticks;
+    const [a, b] = layoutDayLine([mark('14:00'), mark('14:00')], DAY, at('15:00')).ticks;
     expect(a!.left).toBeCloseTo(49.1);
     expect(b!.left).toBeCloseTo(50.9);
   });
@@ -51,7 +51,7 @@ describe('layoutRibbon', () => {
 
 describe('ticks around now', () => {
   it('stay on their side of it', () => {
-    const { ticks, now } = layoutRibbon([mark('14:00'), mark('14:01'), mark('14:05')], DAY, at('14:00'));
+    const { ticks, now } = layoutDayLine([mark('14:00'), mark('14:01'), mark('14:05')], DAY, at('14:00'));
     expect(ticks[1]!.left).toBeCloseTo(now);
     expect(ticks[2]!.left).toBeGreaterThan(now);
   });

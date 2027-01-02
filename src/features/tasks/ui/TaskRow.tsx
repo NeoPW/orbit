@@ -34,6 +34,8 @@ export interface TaskRowProps {
   compact?: boolean;
   /** Highlighted by the keyboard (Home's To do): outlined, scrolled into view, start button shown. */
   highlighted?: boolean;
+  /** The task of Home's Now card, which has its actions: marked "Now" instead of a start button. */
+  now?: boolean;
 }
 
 /**
@@ -50,6 +52,7 @@ export function TaskRow({
   projectName,
   compact = false,
   highlighted = false,
+  now = false,
 }: TaskRowProps) {
   const complete = useCompleteTask();
   const openTask = useOpenTask();
@@ -57,8 +60,8 @@ export function TaskRow({
   useEffect(() => {
     if (highlighted) wrapper.current?.scrollIntoView({ block: 'nearest' });
   }, [highlighted]);
-  const mark = highlighted ? ` ${styles.highlighted}` : '';
   const isPhone = useIsPhone();
+  const mark = [highlighted && styles.highlighted, compact && !isPhone && styles.line, now && styles.now].filter(Boolean).map((name) => ` ${name}`).join('');
   const colored = Boolean(projectColor && projectName);
   const hasTags = task.isNextStep || context || task.dueDate || colored;
   const tags = hasTags ? (
@@ -98,7 +101,9 @@ export function TaskRow({
             {compact && !isPhone && (
               <CompactTags task={task} context={context} projectColor={colored ? projectColor : null} projectName={projectName} />
             )}
-            {onStartFocus && (
+            {now ? (
+              <span className={styles.nowMark}>Now</span>
+            ) : onStartFocus && (
               <span className={compact && !isPhone ? styles.startOnHover : undefined}>
                 <IconButton label={`Start focus on ${task.title}`} icon={<Play />} onClick={onStartFocus} />
               </span>

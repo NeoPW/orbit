@@ -1,8 +1,8 @@
-import { addDays } from '../../core/dates/today.ts';
-import type { Db } from '../../core/db/drizzle.ts';
-import { listChecksSince } from '../../features/habits/data/habits-repository.ts';
-import { loadTimeline, type TimelineItem } from '../../features/timeline/data/timeline-loader.ts';
-import { localRange } from '../../features/timeline/domain/day-timeline.ts';
+import { addDays } from '../../../core/dates/today.ts';
+import type { Db } from '../../../core/db/drizzle.ts';
+import { listChecksSince } from '../../habits/data/habits-repository.ts';
+import { loadTimeline, type TimelineItem } from './timeline-loader.ts';
+import { localRange } from '../domain/day-timeline.ts';
 
 export interface DayWork {
   items: TimelineItem[];

@@ -1,0 +1,119 @@
+.page {
+  container-type: inline-size;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  margin-top: var(--space-5);
+}
+
+@container (min-width: 700px) {
+  .columns {
+    grid-template:
+      'now side' auto
+      'todo side' auto
+      'todo note' 1fr
+      'done done' auto / minmax(0, 1fr) 240px;
+    column-gap: 40px;
+  }
+
+  .now {
+    grid-area: now;
+  }
+
+  .todo {
+    grid-area: todo;
+  }
+
+  .side {
+    grid-area: side;
+  }
+
+  .note {
+    grid-area: note;
+  }
+
+  .done {
+    grid-area: done;
+  }
+}
+
+@container (min-width: 1120px) {
+  .columns {
+    grid-template:
+      'now todo side' auto
+      'note todo side' 1fr
+      'done done done' auto / minmax(0, 1.05fr) minmax(0, 1fr) 248px;
+  }
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Around the Now card there are no boxes: headings, lines and space. */
+.columns h2 {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.projects ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 6px 0 6px 14px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.projects button::before {
+  content: '';
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--pc);
+}
+
+@media (hover: hover) {
+  .projects button:hover {
+    background: var(--color-surface-raised);
+  }
+}
+
+.projectTitle {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.projectMeta {
+  display: flex;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.projectMeta [data-tone='overdue'] {
+  color: var(--color-red);
+}
+
+.projectMeta [data-tone='soon'] {
+  color: var(--color-amber);
+}

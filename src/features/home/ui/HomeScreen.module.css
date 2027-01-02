@@ -1,44 +1,30 @@
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 316px;
-  gap: 20px;
-  align-items: start;
-}
-
-.main,
-.side {
+/* The phone's column: tight gaps and tiles, so To do starts on the first screen. */
+.column {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
   min-width: 0;
 }
 
-.side {
-  gap: 10px;
+.column > section > header {
+  padding: 10px var(--space-3) var(--space-2);
 }
 
-.todoList {
-  margin: 0 calc(var(--space-3) * -1);
+/* `[class]` makes it win over the tile's own padding below a header. */
+.column > section > header + div[class] {
+  padding: var(--space-1) var(--space-3) var(--space-3);
 }
 
-@media (max-width: 959px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* Phone: tighter gaps and tiles, so To do starts on the first screen. */
-@media (max-width: 639px) {
-  .layout .main {
-    gap: 10px;
+@media (min-width: 640px) {
+  /* The handles stand in the gap at the left. */
+  .todoList {
+    margin-left: -24px;
   }
 
-  .layout .main > section > header {
-    padding: 10px var(--space-3) var(--space-2);
-  }
-
-  .layout .main > section > header + div {
-    padding: var(--space-1) var(--space-3) var(--space-3);
+  .doneList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 0 40px;
   }
 }
 
@@ -54,15 +40,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Habits on the desktop: a checklist. */
 .habits {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-direction: column;
 }
 
 .habitRow {
   position: relative;
-  display: inline-flex;
+  display: flex;
 }
 
 .habitStart {
@@ -100,16 +86,20 @@
 }
 
 .habit {
-  display: inline-flex;
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 6px 36px 6px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
+  gap: 0 10px;
+  min-width: 0;
+  padding: 7px 32px 7px 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
   color: var(--color-text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--text-sm);
+  text-align: left;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-out);
 }
@@ -137,15 +127,21 @@
 }
 
 .habitTitle {
-  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
+/* The project or goal goes below the title. */
 .habitLabel {
   display: inline-flex;
+  flex-basis: 100%;
   align-items: center;
   gap: 5px;
+  padding-left: 27px;
   color: var(--color-text-muted);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
 }
 
 .habitDot {
@@ -155,11 +151,6 @@
   background: var(--pc);
 }
 
-.checked {
-  border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border));
-  background: color-mix(in srgb, var(--color-primary) 17%, var(--color-surface));
-}
-
 .checked .habitBox {
   border-color: var(--color-primary);
   background: var(--color-primary);
@@ -167,124 +158,13 @@
 }
 
 .checked .habitTitle {
+  color: var(--color-text-muted);
   text-decoration: line-through;
   text-decoration-color: var(--color-text-faint);
 }
 
-.sideHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 0 4px;
-}
-
-.sideBody {
-  display: contents;
-}
-
-.projects {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.projectTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .projectTitle:hover {
-    text-decoration: underline;
-  }
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--area-color, var(--color-text-faint));
-}
-
-.step {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 3px 0;
-  font-size: 12.5px;
-}
-
-/* The checkbox outline takes the project colour set on the tile. */
-.step label > span[aria-hidden='true'] {
-  width: 14px;
-  height: 14px;
-  border: 1.8px solid var(--pc);
-  border-radius: 5px;
-}
-
-.step label svg {
-  width: 10px;
-  height: 10px;
-}
-
-.stepOpen {
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .stepOpen:hover {
-    text-decoration: underline;
-  }
-}
-
-/* "+N more" under a project card's tasks. */
-.moreTasks {
-  display: block;
-  padding: 3px 0;
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .moreTasks:hover {
-    color: var(--color-text);
-    text-decoration: underline;
-  }
-}
-
-/* Touch targets on the phone. */
-@media (max-width: 639px) {
-  .todoList {
-    margin: 0;
-  }
-}
-
-/* A habit chip highlighted by the keyboard (left/right on Home). */
+/* A habit highlighted by the keyboard (left/right on Home). */
 .highlighted .habit {
-  border-color: var(--color-primary);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 
@@ -334,11 +214,5 @@
   .moreToggle:active {
     background: var(--color-pressed);
     color: var(--color-text);
-  }
-
-  .projectTitle:active,
-  .stepOpen:active,
-  .moreTasks:active {
-    opacity: 0.6;
   }
 }

@@ -8,6 +8,11 @@
   background: var(--color-surface);
 }
 
+/* Headings and space instead of a card. */
+.plain {
+  min-width: 0;
+}
+
 .rail::before {
   content: '';
   position: absolute;
@@ -49,6 +54,16 @@
 
 .header + .body {
   padding-top: var(--space-2);
+}
+
+.plain > .header {
+  min-height: 24px;
+  margin-bottom: var(--space-2);
+  padding: 0;
+}
+
+.plain > .body {
+  padding: 0;
 }
 
 .body:empty {

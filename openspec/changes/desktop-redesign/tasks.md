@@ -18,10 +18,10 @@ Each group is one commit. The app works after every group.
 
 ## 3. Day line Home
 
-- [ ] 3.1 Move the day line to `src/features/timeline/` (`domain/day-line.ts`, `data/day-line-loader.ts`, `ui/DayLine.tsx`) with its tests; add what is missing of day-timeline "Block position", "Habits checked together" and "Late evening"
-- [ ] 3.2 `src/features/home/ui/`: `DesktopHome.tsx` and `NowCard.tsx` from the experiment; `HomeScreen.tsx` chooses between it and the phone's column, without `arrange`; delete the project cards and `src/features/timeline/ui/TodayTile.*`
-- [ ] 3.3 `src/features/tasks/ui/TaskRow.tsx`: a prop marks the Now task, replacing the attribute set from outside
-- [ ] 3.4 Test "Not now" and "Undo Not now" in `src/features/tasks/data/tasks-repository.test.ts`, as far as the To do move tests do not cover them
+- [x] 3.1 Move the day line to `src/features/timeline/` (`domain/day-line.ts`, `data/day-line-loader.ts`, `ui/DayLine.tsx`) with its tests; add what is missing of day-timeline "Block position", "Habits checked together" and "Late evening"
+- [x] 3.2 `src/features/home/ui/`: `DesktopHome.tsx` and `NowCard.tsx` from the experiment; `HomeScreen.tsx` chooses between it and the phone's column, without `arrange`; delete the project cards and `src/features/timeline/ui/TodayTile.*`
+- [x] 3.3 `src/features/tasks/ui/TaskRow.tsx`: a prop marks the Now task, replacing the attribute set from outside
+- [x] 3.4 Test "Not now" and "Undo Not now" in `src/features/tasks/data/tasks-repository.test.ts`, as far as the To do move tests do not cover them
 
 ## 4. Roadmap
 

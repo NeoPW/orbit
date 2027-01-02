@@ -318,6 +318,15 @@ describe('To do order', () => {
     expect(await todo(db)).toEqual(['C', 'B', 'A']);
   });
 
+  it('puts the first task last and back (Not now and its Undo)', async () => {
+    const { db } = await openTestDatabase();
+    const ids = await setup(db);
+    await moveTodoTask(db, clock, ids.A!, 2);
+    expect(await todo(db)).toEqual(['B', 'C', 'A']);
+    await moveTodoTask(db, clock, ids.A!, 0);
+    expect(await todo(db)).toEqual(['A', 'B', 'C']);
+  });
+
   it('writes only the moved task after the first move', async () => {
     const { db } = await openTestDatabase();
     const ids = await setup(db);

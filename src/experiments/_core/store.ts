@@ -8,7 +8,7 @@ import type { Area, Experiment } from './types.ts';
 const KEY = 'orbit-experiments-3';
 
 /** On until something else was chosen on this device. */
-const DEFAULT_ON: Selection = ['daybreak', 'roadmap'];
+const DEFAULT_ON: Selection = ['roadmap'];
 
 const listeners = new Set<() => void>();
 let selection: Selection = read();

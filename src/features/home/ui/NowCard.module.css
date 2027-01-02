@@ -106,9 +106,9 @@
   font-size: var(--text-md);
 }
 
-/* The focus panel, restyled through its hook. Its parts have no hooks of their own: idle it is `h2, row`, paused
+/* The focus panel, restyled for the card by its structure: idle it is `h2, row`, paused
    `h2, session, row`, running `what and time, progress, buttons`. */
-:global(html[data-exp-daybreak]) .focus > section {
+.now .focus > section {
   gap: 0;
   padding: 0;
   border: 0;
@@ -218,7 +218,7 @@
 }
 
 /* A session, running or paused: the same big title, and the time. */
-:global(html[data-exp-daybreak]) .focus > section[data-running],
+.now .focus > section[data-running],
 .focus > section > h2 + div:not(:last-of-type) {
   padding: var(--space-5) var(--space-5) var(--space-6);
 }
@@ -231,7 +231,7 @@
   background: none;
 }
 
-:global(html[data-exp-daybreak]) .focus > section[data-running] {
+.now .focus > section[data-running] {
   gap: var(--space-5);
 }
 
@@ -301,6 +301,6 @@
 }
 
 /* The session's buttons share one line in this narrow column. */
-.now[data-state='session'] .focus > section > div:last-of-type button[data-variant] {
+.now[data-state='session'] .focus > section > div:last-of-type button:not([aria-label]) {
   padding-inline: var(--space-3);
 }

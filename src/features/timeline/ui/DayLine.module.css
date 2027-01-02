@@ -1,5 +1,5 @@
 /* One band, 136 px: the time of day above, the work in the middle, habit ticks on the line, the hours below. */
-.ribbon {
+.line {
   --work-top: 26px;
   --work-height: 64px;
   --line: 102px;

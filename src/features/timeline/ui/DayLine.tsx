@@ -1,15 +1,15 @@
 import { Check } from 'lucide-react';
 import { useMemo, useState, type CSSProperties, type SyntheticEvent } from 'react';
-import { useNow } from '../../core/dates/today.ts';
-import { navigate } from '../../core/routing/useRoute.ts';
-import { useOpenTask } from '../../features/tasks/ui/TaskPopup.tsx';
-import type { TimelineItem } from '../../features/timeline/data/timeline-loader.ts';
-import { formatDuration } from '../../features/work-log/domain/work-log.ts';
-import { useOpenEntryEditor } from '../../features/work-log/ui/EntryEditor.tsx';
-import { useOpenWorkoutSummary } from '../../features/workouts/ui/WorkoutSummary.tsx';
-import type { DayWork } from './data.ts';
-import styles from './DayRibbon.module.css';
-import { layoutRibbon } from './ribbon.ts';
+import { useNow } from '../../../core/dates/today.ts';
+import { navigate } from '../../../core/routing/useRoute.ts';
+import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
+import type { TimelineItem } from '../data/timeline-loader.ts';
+import { formatDuration } from '../../work-log/domain/work-log.ts';
+import { useOpenEntryEditor } from '../../work-log/ui/EntryEditor.tsx';
+import { useOpenWorkoutSummary } from '../../workouts/ui/WorkoutSummary.tsx';
+import type { DayWork } from '../data/day-line-loader.ts';
+import styles from './DayLine.module.css';
+import { layoutDayLine } from '../domain/day-line.ts';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const clockText = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
@@ -22,13 +22,13 @@ function when(item: TimelineItem): string {
 }
 
 /** The day from left to right: logged work as blocks, habit checks as ticks, the running session and now. */
-export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
+export function DayLine({ work, today }: { work: DayWork; today: string }) {
   const now = useNow(30_000);
   const openTask = useOpenTask();
   const openWorkout = useOpenWorkoutSummary();
   const openEntries = useOpenEntryEditor();
   const [tip, setTip] = useState<{ item: TimelineItem; left: number; width: number } | null>(null);
-  const ribbon = useMemo(() => layoutRibbon(work.items, today, now), [work.items, today, now]);
+  const line = useMemo(() => layoutDayLine(work.items, today, now), [work.items, today, now]);
 
   // The same targets as in the day timeline: a workout opens its summary, logged work its entry, a running session its task.
   function open(item: TimelineItem) {
@@ -62,14 +62,14 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
   }
 
   const color = (item: TimelineItem) => item.color ?? 'var(--color-text-muted)';
-  const empty = ribbon.blocks.length === 0 && ribbon.ticks.length === 0;
+  const empty = line.blocks.length === 0 && line.ticks.length === 0;
 
   return (
-    <section data-ui="day-ribbon" className={styles.ribbon} aria-label="Today">
-      <div className={styles.plot} style={{ '--now': `${ribbon.now}%` } as CSSProperties}>
+    <section className={styles.line} aria-label="Today">
+      <div className={styles.plot} style={{ '--now': `${line.now}%` } as CSSProperties}>
         <div className={styles.elapsed} aria-hidden="true" />
         <div aria-hidden="true">
-          {ribbon.hours.map(({ hour, left }) => (
+          {line.hours.map(({ hour, left }) => (
             <div key={hour} className={styles.hour} data-odd={hour % 2 === 1 || undefined} style={{ left: `${left}%` }}>
               <span>{pad(hour)}:00</span>
             </div>
@@ -77,7 +77,7 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
         </div>
         <div className={styles.axis} aria-hidden="true" />
 
-        {ribbon.blocks.map(({ item, left, width, lane, lanes }) => (
+        {line.blocks.map(({ item, left, width, lane, lanes }) => (
           <button
             key={item.id}
             {...itemProps(item)}
@@ -100,7 +100,7 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
             </span>
           </button>
         ))}
-        {ribbon.ticks.map(({ item, left }) => {
+        {line.ticks.map(({ item, left }) => {
           const isHabit = item.entryIds.some((id) => work.habitEntryIds.has(id));
           return (
             <button
@@ -116,7 +116,7 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
         })}
 
         {empty && (
-          <p className={styles.empty} data-side={ribbon.now > 50 ? 'before' : 'after'}>
+          <p className={styles.empty} data-side={line.now > 50 ? 'before' : 'after'}>
             Nothing logged yet
           </p>
         )}

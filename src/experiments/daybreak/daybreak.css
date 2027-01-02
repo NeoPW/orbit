@@ -1,4 +1,0 @@
-/* The day line uses the width a desktop window has. */
-html[data-exp-daybreak] [data-ui='content'][data-screen='home'] {
-  max-width: 1640px;
-}

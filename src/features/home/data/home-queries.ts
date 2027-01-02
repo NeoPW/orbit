@@ -1,11 +1,10 @@
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import type { Db } from '../../../core/db/drizzle.ts';
 import { notDeleted } from '../../../core/db/records.ts';
-import { goals, habits, projects, tasks, type Area } from '../../../core/db/schema.ts';
+import { goals, habits, projects, tasks } from '../../../core/db/schema.ts';
 import { addDays } from '../../../core/dates/today.ts';
 import { projectColor } from '../../../core/ui/colors.ts';
 import { localRange } from '../../timeline/domain/day-timeline.ts';
-import { listAreas } from '../../areas/data/areas-repository.ts';
 import { listChecksSince } from '../../habits/data/habits-repository.ts';
 import { isDue, weekStartOf } from '../../habits/domain/habits.ts';
 import { listProjectsByStatus, type ProjectView } from '../../projects/data/projects-repository.ts';
@@ -97,40 +96,20 @@ export async function listDoneToday(db: Db, today: string): Promise<DoneItem[]> 
 
 export interface ActiveProjectItem {
   view: ProjectView;
-  area: Area | null;
-  /** The first open tasks in the project's open-task order (next steps first), at most CARD_TASKS. */
-  tasks: Task[];
-  /** All open tasks of the project, for "+N more". */
+  /** The number of its open tasks. */
   openCount: number;
 }
 
-/** How many open tasks a project card on Home shows. */
-export const CARD_TASKS = 3;
-
-/** Active projects by deadline, then time added, each with its first open tasks. */
+/** Active projects by deadline, then time added, each with its number of open tasks. */
 export async function listActiveProjects(db: Db): Promise<ActiveProjectItem[]> {
-  const [views, areas, open] = await Promise.all([
+  const [views, open] = await Promise.all([
     listProjectsByStatus(db, 'active'),
-    listAreas(db),
     db
       .select()
       .from(tasks)
       .where(and(eq(tasks.status, 'open'), notDeleted(tasks))),
   ]);
-  const sorted = sortViewsForPlan(views);
-  const areaById = new Map(areas.map((a) => [a.id, a]));
-  return sorted.map((view) => {
-    const own = sortOpenTasks(
-      open.filter((t) => t.projectId === view.project.id),
-      { nextStepsFirst: true },
-    );
-    return {
-      view,
-      area: view.project.areaId ? (areaById.get(view.project.areaId) ?? null) : null,
-      tasks: own.slice(0, CARD_TASKS),
-      openCount: own.length,
-    };
-  });
+  return sortViewsForPlan(views).map((view) => ({ view, openCount: open.filter((t) => t.projectId === view.project.id).length }));
 }
 
 export interface HabitOption {

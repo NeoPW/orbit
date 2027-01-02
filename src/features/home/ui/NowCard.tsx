@@ -1,15 +1,15 @@
 import { ArrowDown, CircleCheck, Play } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
-import { useServices } from '../../app/services.ts';
-import { Button } from '../../core/ui/components/Button.tsx';
-import { DeadlineBadge } from '../../core/ui/components/DeadlineBadge.tsx';
-import { useMessages } from '../../core/ui/messages/MessageProvider.tsx';
-import type { TodoItem } from '../../features/home/data/home-queries.ts';
-import { moveTodoTask } from '../../features/tasks/data/tasks-repository.ts';
-import { useOpenTask } from '../../features/tasks/ui/TaskPopup.tsx';
-import { useCompleteTask } from '../../features/tasks/ui/useCompleteTask.ts';
-import type { TimerView } from '../../features/timer/data/timer-view.ts';
-import { useStartFocus } from '../../features/timer/ui/useStartFocus.ts';
+import { useServices } from '../../../app/services.ts';
+import { Button } from '../../../core/ui/components/Button.tsx';
+import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
+import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
+import type { TodoItem } from '../data/home-queries.ts';
+import { moveTodoTask } from '../../tasks/data/tasks-repository.ts';
+import { useOpenTask } from '../../tasks/ui/TaskPopup.tsx';
+import { useCompleteTask } from '../../tasks/ui/useCompleteTask.ts';
+import type { TimerView } from '../../timer/data/timer-view.ts';
+import { useStartFocus } from '../../timer/ui/useStartFocus.ts';
 import styles from './NowCard.module.css';
 
 const clock = () => new Date();
@@ -26,7 +26,6 @@ export function NowCard({ session, todo, focus }: { session: TimerView | null; t
   const color = session ? session.projectColor : top?.projectColor;
   return (
     <section
-      data-ui="now-card"
       className={styles.now}
       data-state={session ? 'session' : top ? 'task' : 'free'}
       aria-label="Now"

@@ -118,6 +118,34 @@
   opacity: 1;
 }
 
+/* Compact rows on the desktop are lines instead of boxes. */
+.line {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+}
+
+.line.highlighted {
+  border-radius: var(--radius-sm);
+}
+
+.line > div {
+  padding: var(--space-1) 0 var(--space-1) var(--space-1);
+  border-radius: 0;
+}
+
+.now {
+  background: color-mix(in srgb, var(--pc) 15%, var(--color-bg));
+}
+
+.nowMark {
+  width: 36px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
 /* Reorderable rows (a project's open tasks): a handle at the left of each row. */
 .sortable {
   display: flex;

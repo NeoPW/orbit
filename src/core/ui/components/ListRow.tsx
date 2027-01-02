@@ -13,10 +13,12 @@ export interface ListRowProps {
   onOpen?: () => void;
   /** Draws the row faded, for example a completed task. */
   muted?: boolean;
+  /** Without padding at the sides, for a list without a card. */
+  flush?: boolean;
 }
 
 /** One row of a list: leading control, title with meta below, trailing controls. */
-export function ListRow({ leading, title, meta, trailing, onOpen, muted = false }: ListRowProps) {
+export function ListRow({ leading, title, meta, trailing, onOpen, muted = false, flush = false }: ListRowProps) {
   const text = (
     <>
       <span className={styles.title}>{title}</span>
@@ -24,7 +26,7 @@ export function ListRow({ leading, title, meta, trailing, onOpen, muted = false 
     </>
   );
   return (
-    <div data-ui="list-row" className={`${styles.row} ${muted ? styles.muted : ''}`}>
+    <div data-ui="list-row" className={`${styles.row} ${muted ? styles.muted : ''} ${flush ? styles.flush : ''}`}>
       {leading && <div className={styles.leading}>{leading}</div>}
       {onOpen ? (
         <button type="button" className={`${styles.text} ${styles.open}`} onClick={onOpen}>

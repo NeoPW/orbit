@@ -1,4 +1,4 @@
-import { axisFor, layoutDay, type TimeSpan } from '../../features/timeline/domain/day-timeline.ts';
+import { axisFor, layoutDay, type TimeSpan } from './day-timeline.ts';
 
 /** Shorter blocks are drawn this long, so they can still be seen and clicked. */
 const MIN_BLOCK_MINUTES = 8;
@@ -6,7 +6,7 @@ const MIN_BLOCK_MINUTES = 8;
 const TICK_GAP = 1.8;
 
 /** All positions are percent of the line's width. */
-export interface Ribbon<T> {
+export interface DayLineLayout<T> {
   hours: { hour: number; left: number }[];
   now: number;
   blocks: { item: T; left: number; width: number; lane: number; lanes: number }[];
@@ -17,7 +17,7 @@ export interface Ribbon<T> {
  * A day's work on a horizontal line: 06:00–22:00, extended by whole hours to hold all work and now. Overlapping
  * blocks get lanes, work without a duration becomes a tick, and a running block ends at `now`.
  */
-export function layoutRibbon<T extends TimeSpan & { running: boolean }>(items: T[], day: string, now: Date): Ribbon<T> {
+export function layoutDayLine<T extends TimeSpan & { running: boolean }>(items: T[], day: string, now: Date): DayLineLayout<T> {
   const live = items.map((item) => (item.running ? { ...item, end: now > item.start ? now : item.start } : item));
   const placed = layoutDay(live, day, MIN_BLOCK_MINUTES);
   const nowMin = now.getHours() * 60 + now.getMinutes();
