@@ -16,7 +16,7 @@
           document.documentElement.style.background = grounds[theme];
         }
         // Design experiments (src/experiments/_core/store.ts), not in the phone layout.
-        var experiments = JSON.parse(localStorage.getItem('orbit-experiments') || 'null');
+        var experiments = JSON.parse(localStorage.getItem('orbit-experiments-2') || 'null');
         if (experiments && window.innerWidth >= 640) {
           experiments.on.forEach(function (id) {
             document.documentElement.setAttribute('data-exp-' + id, '');

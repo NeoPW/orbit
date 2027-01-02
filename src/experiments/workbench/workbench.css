@@ -1441,7 +1441,7 @@ html[data-exp-workbench] [data-ui='tile-body'] > dl + div {
   margin-top: var(--space-3);
 }
 
-html[data-exp-workbench] [data-ui='note'] {
+html[data-exp-workbench] article[data-ui='note'] {
   padding: var(--space-1) 0;
   border: 0;
 }
