@@ -6,7 +6,7 @@ const experiment: Experiment = {
   id: 'immersion',
   area: 'focus',
   name: 'Immersion',
-  description: "The window takes the project's colour and fills up with the session's time",
+  description: "The window takes the project's colour; a time limit is one thin line",
   icon: Waves,
   screens: { focus: ImmersionScreen },
 };

@@ -2,7 +2,6 @@
 .room {
   --tone: var(--pc, color-mix(in oklab, var(--color-primary) 50%, var(--color-text-muted)));
   --ground: color-mix(in oklab, var(--tone) 15%, var(--color-bg));
-  --level: color-mix(in oklab, var(--tone) 42%, var(--color-bg));
   --band: color-mix(in oklab, var(--tone) 27%, var(--color-bg));
   --ink: var(--color-text);
 
@@ -12,13 +11,6 @@
   background: var(--ground);
   color: var(--ink);
   transition: background-color 600ms var(--ease-out);
-}
-
-/* Past the limit the window is the full colour and the text takes the colour of the ground. */
-.room[data-state='over'] {
-  --ground: color-mix(in oklab, var(--tone) 86%, var(--color-text));
-  --level: var(--ground);
-  --ink: var(--color-bg);
 }
 
 .room[data-paused] {
@@ -38,32 +30,9 @@
   border: 0;
 }
 
-.level,
 .bands {
   position: absolute;
   inset: 0;
-}
-
-.level {
-  background: var(--level);
-  transition: background-color 600ms var(--ease-out);
-}
-
-.edge {
-  position: absolute;
-  top: 22px;
-  right: var(--space-6);
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.above {
-  top: auto;
-  bottom: calc(100% + var(--space-4));
-}
-
-.bands {
   display: flex;
   flex-direction: column-reverse;
 }
@@ -112,7 +81,7 @@
 
 .time {
   font-family: var(--font-heading);
-  font-size: min(42vh, calc(70vw / (var(--chars) * 0.58)));
+  font-size: min(26vh, calc(56vw / (var(--chars) * 0.58)));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
@@ -124,7 +93,39 @@
 }
 
 .room[data-paused] .time {
-  color: color-mix(in oklab, var(--ink) 80%, var(--level));
+  color: color-mix(in oklab, var(--ink) 80%, var(--ground));
+}
+
+/* The time limit: one line that fills, and what is left. Past the limit only the words change their colour. */
+.limit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(420px, 60vw);
+  margin-top: var(--space-3);
+}
+
+.line {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 16%, var(--ground));
+}
+
+.line > div {
+  height: 100%;
+  background: var(--tone);
+}
+
+.edge {
+  color: color-mix(in oklab, var(--ink) 78%, var(--ground));
+  font-variant-numeric: tabular-nums;
+}
+
+.room[data-state='over'] .edge {
+  color: var(--color-amber);
 }
 
 /* Controls: back at once on any activity, gone slowly. */
@@ -224,7 +225,7 @@
   }
 
   .controls button[data-variant='primary']:hover {
-    background: color-mix(in oklab, var(--ink) 88%, var(--level));
+    background: color-mix(in oklab, var(--ink) 88%, var(--ground));
   }
 }
 

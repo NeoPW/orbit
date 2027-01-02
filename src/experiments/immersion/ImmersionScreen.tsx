@@ -1,5 +1,5 @@
 import { ArrowLeft, CircleCheck, Pause, Play, Timer, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { withShortcut } from '../../app/shortcuts/keys.ts';
 import { focusModeRequest } from '../../app/shortcuts/requests.ts';
 import { useScreenShortcuts } from '../../app/shortcuts/screen-keys.ts';
@@ -16,7 +16,7 @@ import { TimeLimit } from '../../features/timer/ui/TimeLimit.tsx';
 import { useSessionActions } from '../../features/timer/ui/useSessionActions.tsx';
 import styles from './ImmersionScreen.module.css';
 import { roomOf } from './room.ts';
-import { reducedMotion, useQuiet } from './useQuiet.ts';
+import { useQuiet } from './useQuiet.ts';
 
 /** Back to the previous screen; the timer keeps running. */
 function leave() {
@@ -24,7 +24,7 @@ function leave() {
   else navigate({ name: 'home' });
 }
 
-/** Focus mode as a room in the project's colour that fills up with the session's time. */
+/** Focus mode as a still room in the project's colour: the title, the time and, with a time limit, one thin line. */
 export function ImmersionScreen() {
   const view = useLiveQuery(getTimerView, []);
   if (view === undefined) return null;
@@ -123,13 +123,12 @@ function Session({ view }: { view: TimerView }) {
   );
 }
 
-/** The part that follows the clock, once a second: level or bands, title and worked time. The controls lie on top. */
+/** The part that follows the clock, once a second: bands or the line of the limit, title and worked time. The controls lie on top. */
 function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: boolean; children: ReactNode }) {
   const { timer } = view;
   const now = useNow(1000);
   const room = roomOf(workedMs(timer, now), timer.plannedMinutes);
   const paused = timer.pausedAt !== null;
-  const level = useLevel(room.level, timer.plannedMinutes);
   const style: Record<string, string | number> = { '--chars': Math.max(5, room.time.length) };
   if (view.projectColor) style['--pc'] = view.projectColor;
 
@@ -140,20 +139,6 @@ function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: bool
           <div key={i} className={styles.band} style={{ height: `${room.bandHeight}%` }} />
         ))}
       </div>
-      <div
-        ref={level}
-        className={styles.level}
-        {...(room.edge !== null && {
-          role: 'progressbar',
-          'aria-label': 'Session progress',
-          'aria-valuenow': Math.round(room.level * 100),
-          'aria-valuemin': 0,
-          'aria-valuemax': 100,
-          'aria-valuetext': room.edge,
-        })}
-      >
-        {room.edge !== null && <span className={`${styles.edge} ${room.edgeAbove ? styles.above : ''}`}>{room.edge}</span>}
-      </div>
       <main className={styles.centre}>
         <h1 className={view.title.length > 60 ? styles.long : undefined} title={view.title}>
           {view.title}
@@ -161,6 +146,22 @@ function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: bool
         <span className={styles.time} role="timer">
           {room.time}
         </span>
+        {room.edge !== null && (
+          <div className={styles.limit}>
+            <div
+              className={styles.line}
+              role="progressbar"
+              aria-label="Session progress"
+              aria-valuenow={Math.round(room.level * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuetext={room.edge}
+            >
+              <div style={{ width: `${room.level * 100}%` }} />
+            </div>
+            <span className={styles.edge}>{room.edge}</span>
+          </div>
+        )}
         <span className="visually-hidden" role="status">
           {paused ? 'Paused' : ''}
         </span>
@@ -168,21 +169,4 @@ function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: bool
       {children}
     </div>
   );
-}
-
-/** Places the level with a transform. The clock moves it by less than a pixel, so only a new limit is animated. */
-function useLevel(fraction: number, limit: number | null) {
-  const element = useRef<HTMLDivElement>(null);
-  const shown = useRef<{ limit: number | null; transform: string } | null>(null);
-  useLayoutEffect(() => {
-    const transform = `translateY(${(1 - fraction) * 100}%)`;
-    const before = shown.current;
-    shown.current = { limit, transform };
-    if (!element.current) return;
-    element.current.style.transform = transform;
-    if (before && before.limit !== limit && !reducedMotion()) {
-      element.current.animate([{ transform: before.transform }, { transform }], { duration: 600, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-    }
-  }, [fraction, limit]);
-  return element;
 }

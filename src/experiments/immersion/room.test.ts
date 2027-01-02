@@ -5,11 +5,10 @@ const min = 60_000;
 
 describe('roomOf', () => {
   it('fills with the worked share of the limit and says what is left', () => {
-    expect(roomOf(10 * min, 40)).toMatchObject({ state: 'within', time: '10:00', level: 0.25, edge: '30:00 left', edgeAbove: false, bands: 0 });
+    expect(roomOf(10 * min, 40)).toMatchObject({ state: 'within', time: '10:00', level: 0.25, edge: '30:00 left', bands: 0 });
   });
 
-  it('puts the label above a low level', () => {
-    expect(roomOf(min, 25).edgeAbove).toBe(true);
+  it('starts empty', () => {
     expect(roomOf(0, 25).level).toBe(0);
   });
 
