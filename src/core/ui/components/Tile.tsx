@@ -24,14 +24,14 @@ export function Tile({ as: Tag = 'section', color, tinted = false, plain = false
   const hasHeader = title !== undefined || actions !== undefined;
   const className = [plain ? styles.plain : styles.tile, color ? styles.rail : undefined].filter(Boolean).join(' ');
   return (
-    <Tag data-ui="tile" data-railed={color ? true : undefined} className={className} style={color ? ({ '--pc': color } as CSSProperties) : undefined} aria-label={ariaLabel}>
+    <Tag className={className} style={color ? ({ '--pc': color } as CSSProperties) : undefined} aria-label={ariaLabel}>
       {hasHeader && (
-        <header data-ui="tile-header" className={`${styles.header} ${tinted && color ? styles.tinted : ''}`}>
+        <header className={`${styles.header} ${tinted && color ? styles.tinted : ''}`}>
           {title !== undefined && <div className={styles.title}>{title}</div>}
           {actions !== undefined && <div className={styles.actions}>{actions}</div>}
         </header>
       )}
-      <div data-ui="tile-body" className={styles.body}>{children}</div>
+      <div className={styles.body}>{children}</div>
     </Tag>
   );
 }

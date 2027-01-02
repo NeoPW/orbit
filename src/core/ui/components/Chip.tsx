@@ -44,13 +44,13 @@ export function Chip({
   );
   if (onClick) {
     return (
-      <button type="button" data-ui="chip" className={className} style={style} onClick={onClick} title={title} aria-haspopup={haspopup} aria-expanded={expanded}>
+      <button type="button" className={className} style={style} onClick={onClick} title={title} aria-haspopup={haspopup} aria-expanded={expanded}>
         {content}
       </button>
     );
   }
   return (
-    <span data-ui="chip" className={className} style={style} title={title}>
+    <span className={className} style={style} title={title}>
       {content}
     </span>
   );

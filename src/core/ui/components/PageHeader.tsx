@@ -11,7 +11,7 @@ export interface PageHeaderProps {
 
 export function PageHeader({ title, meta, actions }: PageHeaderProps) {
   return (
-    <header data-ui="page-header" className={styles.header}>
+    <header className={styles.header}>
       <div className={styles.titles}>
         <h1>{title}</h1>
         {meta && <div className={styles.meta}>{meta}</div>}

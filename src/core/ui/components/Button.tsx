@@ -11,7 +11,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 export function Button({ variant = 'secondary', icon, className, type = 'button', children, ...rest }: ButtonProps) {
   return (
-    <button type={type} data-ui="button" data-variant={variant} className={[styles.button, styles[variant], className].filter(Boolean).join(' ')} {...rest}>
+    <button type={type} className={[styles.button, styles[variant], className].filter(Boolean).join(' ')} {...rest}>
       {icon}
       {children}
     </button>
@@ -33,7 +33,6 @@ export function IconButton({ label, icon, tooltip = 'below', className, type = '
       aria-label={label}
       data-tooltip={tooltip === 'none' ? undefined : label}
       data-tooltip-side={tooltip}
-      data-ui="icon-button"
       className={[styles.iconButton, className].filter(Boolean).join(' ')}
       {...rest}
     >

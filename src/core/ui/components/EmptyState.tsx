@@ -14,7 +14,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({ icon: Icon, text, action, plain = false }: EmptyStateProps) {
   return (
-    <div data-ui="empty-state" className={plain ? styles.plain : styles.empty}>
+    <div className={plain ? styles.plain : styles.empty}>
       {!plain && <Icon className={styles.icon} aria-hidden="true" />}
       <p className={styles.text}>{text}</p>
       {action}
