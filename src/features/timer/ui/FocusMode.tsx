@@ -85,7 +85,7 @@ function FocusSession({ view }: { view: TimerView }) {
     [],
   );
   return (
-    <div data-ui="focus-mode" className={styles.focus} style={view.projectColor ? ({ '--pc': view.projectColor } as CSSProperties) : undefined}>
+    <div className={styles.focus} style={view.projectColor ? ({ '--pc': view.projectColor } as CSSProperties) : undefined}>
       <header className={styles.top}>
         <Button icon={<ArrowLeft />} onClick={leave}>
           {isPhone ? 'Back' : 'Leave focus mode (Esc)'}
