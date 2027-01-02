@@ -1,0 +1,13 @@
+/* The roadmap uses the whole width and height beside the navigation and scrolls inside itself. */
+html[data-exp-roadmap] [data-screen='plan']:has([data-roadmap]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+}
+
+html[data-exp-roadmap] [data-screen='plan']:has([data-roadmap='list']) {
+  display: block;
+  flex: none;
+}

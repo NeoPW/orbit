@@ -1,0 +1,570 @@
+.scroller {
+  --axis: 84px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding: calc(var(--axis) + 8px) 24px 8px calc(var(--label) + 8px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+  overscroll-behavior: contain;
+  cursor: grab;
+}
+
+.scroller[data-dragging] {
+  cursor: grabbing;
+}
+
+.canvas {
+  position: relative;
+  isolation: isolate;
+  min-height: 100%;
+  padding-bottom: var(--space-4);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The ground of the label column over the calendar lines. */
+.rail {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rail > div {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  width: var(--label);
+  height: 100%;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+/* Calendar lines, behind everything. */
+.grid {
+  position: absolute;
+  inset: 52px 0 0 var(--label);
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.grid > div {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--color-border) 45%, transparent);
+}
+
+.grid > div[data-strong] {
+  background: var(--color-border);
+}
+
+.today {
+  position: absolute;
+  inset-block: var(--axis) 0;
+  z-index: 2;
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, var(--color-text) 60%, var(--color-bg));
+  pointer-events: none;
+}
+
+.today::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+/* Axis */
+.axis {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--axis);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.corner {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  float: left;
+  width: var(--label);
+  height: 100%;
+  padding: 0 var(--space-3) 6px 0;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.major,
+.minor,
+.due {
+  position: absolute;
+  right: 0;
+  left: var(--label);
+}
+
+.major {
+  top: 0;
+  height: 28px;
+}
+
+.major > div {
+  position: absolute;
+  height: 100%;
+}
+
+.major span {
+  position: sticky;
+  left: calc(var(--label) + 8px);
+  display: inline-block;
+  max-width: 100%;
+  padding-right: var(--space-3);
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.minor {
+  top: 29px;
+  height: 24px;
+}
+
+.minor > span {
+  position: absolute;
+  padding-left: 6px;
+  font-size: var(--text-xs);
+  line-height: 24px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.minor[data-zoom='month'] > span {
+  padding-left: 0;
+  text-align: center;
+}
+
+.minor > span[data-strong] {
+  font-weight: 700;
+}
+
+.minor > span[data-today] {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.minor[data-zoom='month'] > span[data-today] {
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+/* What is due in each day or week: a full cell is a collision. */
+.due {
+  bottom: 4px;
+  height: 20px;
+}
+
+.due > div {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  padding-left: 6px;
+}
+
+.minor[data-zoom='month'] + .due > div {
+  justify-content: center;
+  padding-left: 0;
+}
+
+.minor[data-zoom='year'] + .due > div {
+  justify-content: center;
+  padding-left: 0;
+}
+
+.due i {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.due b {
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+/* Lanes */
+.lane {
+  position: relative;
+  margin: 0;
+  padding: var(--space-2) 0;
+  list-style: none;
+}
+
+.lane::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.row {
+  display: flex;
+  height: 34px;
+}
+
+.row[data-kind='goal'] {
+  height: 72px;
+}
+
+.row[data-selected] {
+  background: color-mix(in srgb, var(--c) 9%, transparent);
+}
+
+.label,
+.laneTitle > span {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  /* Leaves the line at the right of the column visible. */
+  width: calc(var(--label) - 1px);
+  margin-right: 1px;
+  background: var(--color-bg);
+}
+
+.label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.label:hover {
+  background: var(--color-surface-raised);
+}
+
+.label:focus-visible {
+  outline-offset: -2px;
+}
+
+.row[data-selected] .label {
+  background: color-mix(in srgb, var(--c) 18%, var(--color-bg));
+}
+
+.row[data-kind='goal'] .label {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+}
+
+.label strong {
+  overflow: hidden;
+  font-size: var(--text-md);
+  font-weight: 650;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: var(--space-1);
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.status > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status [data-state='behind'] {
+  color: var(--color-amber);
+}
+
+.status [data-state='over'] {
+  color: var(--color-red);
+}
+
+.end {
+  flex: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.end[data-tone='soon'] {
+  color: var(--color-amber);
+}
+
+.end[data-tone='overdue'] {
+  color: var(--color-red);
+}
+
+.laneTitle {
+  height: 30px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.laneTitle > span {
+  display: inline-block;
+  padding-left: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.track {
+  position: relative;
+  flex: 1;
+}
+
+.lane > .track {
+  margin-left: var(--label);
+}
+
+/* A goal: the bar is its time, the filled part its progress, so the fill should reach today. */
+.goalBar,
+.fill,
+.gap {
+  position: absolute;
+  top: 19px;
+  z-index: 1;
+  height: 34px;
+  border-radius: 7px;
+}
+
+.goalBar {
+  background: color-mix(in srgb, var(--c) 24%, var(--color-bg));
+  cursor: pointer;
+}
+
+.fill {
+  border-radius: 7px 2px 2px 7px;
+  background: var(--c);
+  pointer-events: none;
+}
+
+/* The days missing to today. */
+.gap {
+  border-radius: 0;
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--c) 70%, transparent) 0 2px, transparent 2px 8px);
+  pointer-events: none;
+}
+
+.elapsed {
+  position: absolute;
+  top: 11px;
+  z-index: 3;
+  width: 4px;
+  height: 50px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--color-text);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  pointer-events: none;
+}
+
+/* A project: a line to its deadline; open at the end when the goal sets it. */
+.projectBar {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  min-width: 8px;
+  height: 100%;
+  cursor: pointer;
+}
+
+.projectBar::before {
+  content: '';
+  position: absolute;
+  inset: 13px 0;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c) 48%, var(--color-bg));
+}
+
+.projectBar::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 0;
+  width: 5px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--c);
+}
+
+.projectBar[data-inherited]::after {
+  border: 1.5px solid var(--c);
+  background: var(--color-bg);
+}
+
+.goalBar:hover,
+.projectBar:hover {
+  filter: brightness(1.15);
+}
+
+.late {
+  position: absolute;
+  top: 16px;
+  z-index: 1;
+  border-top: 2px dashed var(--color-red);
+  pointer-events: none;
+}
+
+/* Tasks: a diamond on their due day. */
+.tick {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+.tick span {
+  display: grid;
+  place-items: center;
+  min-width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-text);
+  box-shadow: 0 0 0 2px var(--color-bg);
+  color: var(--color-bg);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tick span:empty {
+  rotate: 45deg;
+}
+
+.tick span:not(:empty) {
+  min-width: 17px;
+  height: 17px;
+  border-radius: 9px;
+}
+
+.tick[data-overdue] span {
+  background: var(--color-red);
+}
+
+.otherTask {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 26px;
+  margin-left: -11px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.otherTask:hover {
+  background: var(--color-surface-raised);
+}
+
+.otherTask i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-text);
+  rotate: 45deg;
+}
+
+.otherTask span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.otherTask[data-overdue] i {
+  background: var(--color-red);
+}
+
+.noGoals {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: max-content;
+  padding: var(--space-4) var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.tip {
+  position: fixed;
+  z-index: 90;
+  max-width: 280px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  translate: -50% calc(-100% - 6px);
+}
