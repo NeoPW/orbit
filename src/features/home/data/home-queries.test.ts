@@ -62,7 +62,7 @@ describe('home queries', () => {
     ]);
   });
 
-  it('lists active projects by deadline, then time added, with their open tasks, next steps first', async () => {
+  it('lists active projects by deadline, then time added, with their number of open tasks', async () => {
     const { db } = await openTestDatabase();
     const a = await addProject(db, 'A');
     const b = await addProject(db, 'B', { deadline: '2026-10-01' });
@@ -71,19 +71,10 @@ describe('home queries', () => {
     await createTask(db, at(1), { ...base, title: 'Send invites', projectId: b });
     await step(db, b, 'Draft outline');
     const list = await listActiveProjects(db);
-    expect(list.map((p) => [p.view.project.id, p.tasks.map((t) => t.title), p.openCount])).toEqual([
-      [b, ['Draft outline', 'Book venue', 'Send invites'], 3],
-      [a, [], 0],
+    expect(list.map((p) => [p.view.project.id, p.openCount])).toEqual([
+      [b, 3],
+      [a, 0],
     ]);
-  });
-
-  it('shows at most three tasks on a project card and counts the rest', async () => {
-    const { db } = await openTestDatabase();
-    const p = await addProject(db, 'P');
-    for (const [i, title] of ['T1', 'T2', 'T3', 'T4', 'T5'].entries()) await createTask(db, at(i), { ...base, title, projectId: p });
-    const [card] = await listActiveProjects(db);
-    expect(card?.tasks.map((t) => t.title)).toEqual(['T1', 'T2', 'T3']);
-    expect(card?.openCount).toBe(5);
   });
 
   it('lists the other open tasks of active projects for "Show more", not next steps or paused projects', async () => {

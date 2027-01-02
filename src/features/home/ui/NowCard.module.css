@@ -1,0 +1,306 @@
+/* The only filled surface below the day line; its colour is the project's. */
+.now {
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--pc, var(--color-text-muted)) 15%, var(--color-bg));
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+}
+
+.head h2 {
+  font-size: var(--text-md);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.context {
+  color: color-mix(in srgb, var(--pc, var(--color-text-muted)) 60%, var(--color-text));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 9cqi, 46px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-align: left;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.title span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  padding-bottom: 0.12em;
+}
+
+.title[data-long] {
+  font-size: clamp(22px, 5.6cqi, 28px);
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+@media (hover: hover) {
+  .title:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+}
+
+.notes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.actions button:not(.start) {
+  padding: 0 var(--space-3);
+  color: var(--color-text);
+}
+
+.actions .start {
+  min-height: 48px;
+  margin-right: var(--space-2);
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
+}
+
+/* The focus panel, restyled for the card by its structure: idle it is `h2, row`, paused
+   `h2, session, row`, running `what and time, progress, buttons`. */
+.now .focus > section {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  box-shadow: none;
+}
+
+/* While the panel reads the session it is empty: keep its place, so nothing jumps. */
+.focus > section:empty {
+  min-height: 65px;
+}
+
+.now[data-state='session'] .focus > section:empty {
+  min-height: 300px;
+}
+
+.focus > section > h2 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+/* The field: one slim line at the foot of the card. */
+.focus > section:not([data-running]) > div:last-of-type {
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid color-mix(in srgb, var(--pc, var(--color-text-muted)) 24%, var(--color-bg));
+}
+
+.focus > section:not([data-running]) > div:last-of-type > div {
+  min-width: 0;
+}
+
+.focus > section:not([data-running]) > div:last-of-type > div > div {
+  max-width: none;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+}
+
+.focus [role='combobox'] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-bg) 50%, transparent);
+}
+
+.focus label + div {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.focus > section > div:last-of-type > button:disabled {
+  background: none;
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+/* Nothing to do: the question is the card. */
+.now[data-state='free'] .focus > section > div:last-of-type {
+  flex-wrap: wrap;
+  padding: var(--space-7) var(--space-5) var(--space-6);
+  border: 0;
+}
+
+.now[data-state='free'] .focus > section > div:last-of-type > div {
+  flex-basis: 100%;
+}
+
+.now[data-state='free'] .focus > section > div:last-of-type > div > div {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-5);
+}
+
+.now[data-state='free'] .focus label {
+  color: var(--color-text);
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 8cqi, 42px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.now[data-state='free'] .focus > section > div:last-of-type > button:disabled {
+  border-color: color-mix(in srgb, var(--color-text-muted) 40%, var(--color-bg));
+}
+
+.now[data-state='free'] .focus label + div {
+  flex: none;
+}
+
+.now[data-state='free'] .focus [role='combobox'] {
+  min-height: 48px;
+  border-color: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-bg));
+  background: var(--color-bg);
+}
+
+.now .focus [role='combobox']:focus {
+  border-color: var(--color-focus);
+}
+
+/* A session, running or paused: the same big title, and the time. */
+.now .focus > section[data-running],
+.focus > section > h2 + div:not(:last-of-type) {
+  padding: var(--space-5) var(--space-5) var(--space-6);
+}
+
+.focus > section > h2 + div:not(:last-of-type) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  border: 0;
+  background: none;
+}
+
+.now .focus > section[data-running] {
+  gap: var(--space-5);
+}
+
+/* Running: state and project, title, then the time below. */
+.focus > section[data-running] > div:first-of-type {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.focus > section[data-running] > div:first-of-type > div:first-child {
+  gap: var(--space-5);
+}
+
+.focus > section[data-running] > div:first-of-type > div:first-child > div > span:first-child {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.focus > section > h2 + div:not(:last-of-type) > div:first-child {
+  flex: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  max-width: 100%;
+}
+
+.focus > section[data-running] > div:first-of-type > div:first-child > span,
+.focus > section > h2 + div:not(:last-of-type) > div:first-child > span:last-child {
+  font-family: var(--font-heading);
+  font-size: clamp(26px, 7cqi, 36px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.focus > section [role='timer'] {
+  font-size: clamp(48px, 14cqi, 72px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.focus > section[data-running] > div:first-of-type > div:last-child {
+  text-align: left;
+}
+
+.focus > section[data-running] > div:first-of-type > div:last-child > div {
+  align-items: flex-start;
+}
+
+.focus > section > h2 + div:not(:last-of-type) > div:nth-child(2) span:not([role='timer']) {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Resume is what a paused session is waiting for. */
+.focus > section > h2 + div:not(:last-of-type) > div:nth-child(3) > button:first-child {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* The session's buttons share one line in this narrow column. */
+.now[data-state='session'] .focus > section > div:last-of-type button:not([aria-label]) {
+  padding-inline: var(--space-3);
+}

@@ -32,9 +32,13 @@ export function createRequest<T>(): Request<T> {
 
 /** Put the cursor in Home's focus field. */
 export const focusFieldRequest = createRequest<void>();
-/** Pause the running session, resume the paused one or open its Complete dialog, from Home's focus panel. */
-export const sessionRequest = createRequest<'pause' | 'resume' | 'complete'>();
-/** Open the complete dialog or the time limit menu in focus mode. */
-export const focusModeRequest = createRequest<'complete' | 'limit'>();
+/** Open the focus launcher beside the dock. */
+export const launcherRequest = createRequest<void>();
+/** Open the command palette. */
+export const paletteRequest = createRequest<void>();
+/** Pause the running session, resume the paused one, open its Complete dialog or end it, from Home's focus panel. */
+export const sessionRequest = createRequest<'pause' | 'resume' | 'complete' | 'end'>();
+/** Open the complete dialog or the time limit menu in focus mode, or end the session there. */
+export const focusModeRequest = createRequest<'complete' | 'limit' | 'end'>();
 /** Put the cursor at the end of Home's daily note (`N`). */
 export const dailyNoteRequest = createRequest<void>();

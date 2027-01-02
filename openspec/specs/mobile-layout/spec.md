@@ -7,15 +7,15 @@ Defines how Orbit looks and behaves on a phone: one column with a bottom navigat
 ## Requirements
 
 ### Requirement: Phone layout
-Below 640 pixels window width the app SHALL show a single column with a bottom navigation of four entries, Home, Today, Workouts and Settings, the current one marked, instead of the sidebar. Content SHALL stay clear of the system bars and display cutouts (safe areas), and the page SHALL NOT scroll horizontally. At 640 pixels and wider the desktop layout SHALL be used unchanged.
+Below 640 pixels window width the app SHALL show a single column with a bottom navigation of four entries, Home, Today, Workouts and Settings, the current one marked, instead of the dock. Content SHALL stay clear of the system bars and display cutouts (safe areas), and the page SHALL NOT scroll horizontally. At 640 pixels and wider the desktop layout SHALL be used unchanged.
 
 #### Scenario: Narrow window
 - **WHEN** the app is shown in a 390 pixel wide window
-- **THEN** the bottom navigation with Home, Today, Workouts and Settings is shown and the sidebar is not
+- **THEN** the bottom navigation with Home, Today, Workouts and Settings is shown and the dock is not
 
 #### Scenario: Wide window
 - **WHEN** the app is shown in a 1280 pixel wide window
-- **THEN** the sidebar is shown and the bottom navigation is not
+- **THEN** the dock is shown and the bottom navigation is not
 
 #### Scenario: Switch screen
 - **WHEN** the user taps "Today" in the bottom navigation
@@ -208,7 +208,7 @@ On the phone menus, dropdowns and the calendar SHALL open as bottom sheets with 
 - **THEN** the list closes, the project is chosen and the task sheet stays open
 
 ### Requirement: Compact focus panel on the phone
-On the phone Home's idle focus panel SHALL have no "Focus" heading and SHALL show the field, with "What are you working on?" as its placeholder and accessible name, and Start as an icon button on one line; the keyboard's Enter key SHALL be labelled "go". The buttons of a running session SHALL share one row, with "Focus mode" as an icon button.
+On the phone Home's idle focus panel SHALL have no "Focus" heading and SHALL show the field, with "What are you working on?" as its placeholder and accessible name, and Start as an icon button on one line; the keyboard's Enter key SHALL be labelled "go". The buttons of a session, running or paused, SHALL share one row, with End and "Focus mode" as icon buttons.
 
 #### Scenario: Idle panel
 - **WHEN** Home is shown on the phone without a session
@@ -216,7 +216,7 @@ On the phone Home's idle focus panel SHALL have no "Focus" heading and SHALL sho
 
 #### Scenario: Running session
 - **WHEN** a session is running on the phone
-- **THEN** Pause, Complete and "Focus mode" are in one row
+- **THEN** Pause, Complete, End and "Focus mode" are in one row inside the panel, also at a width of 360 px
 
 ### Requirement: Today's note on the phone
 On the phone an empty "Today's note" that is not being edited SHALL be a single row reading "Today's note" and "Add a note"; tapping it SHALL open the text field in place with the cursor in it. A note with text SHALL be shown formatted at its natural height.

@@ -5,7 +5,7 @@ import { useMessages } from '../../../core/ui/messages/MessageProvider.tsx';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { applyNextStepChoice, type NextStepChoice } from '../../tasks/data/tasks-repository.ts';
 import { usePromptNextStep } from '../../tasks/ui/useCompleteTask.ts';
-import { completeTimer, discardTimer, pauseTimer, resumeTimer } from '../data/timer-repository.ts';
+import { completeTimer, discardTimer, endTimer, pauseTimer, resumeTimer } from '../data/timer-repository.ts';
 import { nextStepPromptAfterStop, type TimerView } from '../data/timer-view.ts';
 import { workedMs } from '../domain/timer.ts';
 import { CompleteDialog } from './CompleteDialog.tsx';
@@ -18,6 +18,8 @@ export interface SessionActions {
   pause: () => void;
   resume: () => void;
   askComplete: () => void;
+  /** Logs the running stretch and ends the session without completing the task, without a dialog. */
+  end: () => void;
   /** Discards at once while paused; asks first while running (the running stretch is lost). */
   askDiscard: () => void;
   /** The dialogs; render them once next to the buttons. */
@@ -25,8 +27,8 @@ export interface SessionActions {
 }
 
 /**
- * Pause and resume (no dialog), Complete (with "What did you get done?", then "Work logged" and, when it applies, the
- * next-step prompt) and Discard of the focus session. `onEnded` runs after Complete or Discard, for example to close focus mode.
+ * Pause, resume and End (no dialog), Complete (with "What did you get done?", then "Work logged" and, when it applies, the
+ * next-step prompt) and Discard of the focus session. `onEnded` runs after Complete, End or Discard, for example to close focus mode.
  */
 export function useSessionActions(view: TimerView, onEnded?: () => void): SessionActions {
   const { db } = useServices();
@@ -51,6 +53,13 @@ export function useSessionActions(view: TimerView, onEnded?: () => void): Sessio
     [db, messages, onEnded, promptNextStep, view.timer],
   );
 
+  const end = useCallback(async () => {
+    const logged = await endTimer(db, clock);
+    if (logged === null) return;
+    onEnded?.();
+    messages.show({ text: logged ? 'Work logged' : 'Session ended' });
+  }, [db, messages, onEnded]);
+
   const discard = useCallback(async () => {
     await discardTimer(db, clock);
     setDialog(null);
@@ -61,6 +70,7 @@ export function useSessionActions(view: TimerView, onEnded?: () => void): Sessio
     pause: () => void pauseTimer(db, clock),
     resume: () => void resumeTimer(db, clock),
     askComplete: () => setDialog('complete'),
+    end: () => void end(),
     askDiscard: () => (paused ? void discard() : setDialog('discard')),
     dialogs: (
       <>

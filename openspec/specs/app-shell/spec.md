@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provides the app's frame on the desktop and in the browser: theming, the destinations Home, Plan, Review and Settings in a sidebar that adapts to the window width, and the addresses of every destination and detail page.
+Provides the app's frame on the desktop and in the browser: theming, the destinations Home, Plan, Review, Stats and Settings (shown in the dock, see dock, or in the phone's bottom navigation, see mobile-layout), and the addresses of every destination and detail page.
 
 ## Requirements
 
@@ -39,25 +39,6 @@ The app SHALL provide exactly four top-level destinations, in this order: Home, 
 #### Scenario: Placeholder destinations
 - **WHEN** the user selects Review before the review feature exists
 - **THEN** the Review screen shows its title and an empty state, without placeholder text such as "Coming soon"
-
-### Requirement: Sidebar navigation
-The app SHALL show the destinations in a sidebar on the left, with Settings at its foot. At a window width of 960 logical pixels or more the sidebar SHALL show each destination's icon and label; below that only the icons, each with its label as accessible name and tooltip. Resizing SHALL NOT change the selected destination.
-
-#### Scenario: Wide window
-- **WHEN** the window is 1280 pixels wide
-- **THEN** the sidebar shows Home, Plan, Review and Stats with icons and labels, and Settings at its foot
-
-#### Scenario: Narrow window
-- **WHEN** the window is 800 pixels wide
-- **THEN** the sidebar shows only the icons, and hovering an icon shows its label
-
-#### Scenario: Resize keeps destination
-- **WHEN** Plan is selected and the window is resized across 960 pixels
-- **THEN** Plan remains selected and its screen remains visible
-
-#### Scenario: Keyboard
-- **WHEN** the user moves through the sidebar with Tab and presses Enter on Review
-- **THEN** the Review screen is shown
 
 ### Requirement: Addressable destinations
 Each destination SHALL have its own URL path (`/home`, `/plan`, `/review`, `/stats`, `/settings`), on the desktop and in the browser. Reloading SHALL stay on the current destination, and the browser's back and forward SHALL move between visited destinations. The root path and unknown paths SHALL show Home under the path `/home`.
@@ -132,15 +113,15 @@ When the local database cannot be opened at start, the app SHALL show a full-win
 - **THEN** the window shows that the database could not be opened and the error's message, and no destination is shown
 
 ### Requirement: Detail page addresses
-Every goal, project and task SHALL have its own page at `/goals/<id>`, `/projects/<id>` and `/tasks/<id>`. The guided review, a past review and last week's summary SHALL have the paths `/review/flow`, `/review/history/<id>` and `/review/last-week`. While a detail page is shown, the sidebar SHALL mark the destination it belongs to: Plan for goals, projects and tasks, Review for the review pages.
+Every goal, project and task SHALL have its own page at `/goals/<id>`, `/projects/<id>` and `/tasks/<id>`. The guided review, a past review and last week's summary SHALL have the paths `/review/flow`, `/review/history/<id>` and `/review/last-week`. While a detail page is shown, the navigation SHALL mark the destination it belongs to: Plan for goals, projects and tasks, Review for the review pages.
 
 #### Scenario: Reload a project page
 - **WHEN** the page of the project "Thesis" is open and the user reloads
 - **THEN** the page of "Thesis" is shown again
 
-#### Scenario: Sidebar on a task page
+#### Scenario: Navigation on a task page
 - **WHEN** the user opens a task page from Home
-- **THEN** the sidebar marks Plan as selected
+- **THEN** the dock marks Plan as selected
 
 #### Scenario: Back to the list
 - **WHEN** the user opens a goal page from Plan and goes back

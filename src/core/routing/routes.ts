@@ -30,7 +30,7 @@ export type Route =
 
 export type RouteName = Route['name'];
 
-/** The sidebar destination a route belongs to. */
+/** The destination a route belongs to, marked in the navigation. */
 export type Section = 'home' | 'today' | 'workouts' | 'plan' | 'review' | 'stats' | 'settings';
 
 /** Routes without parameters, by path. */
@@ -86,7 +86,7 @@ export function pathOf(route: Route): string {
   return path;
 }
 
-/** The sidebar destination for a route; `null` for the dev gallery. Details belong to Plan, review pages to Review. */
+/** The destination a route belongs to; `null` for the dev gallery. Details belong to Plan, review pages to Review. */
 export function sectionOf(route: Route): Section | null {
   switch (route.name) {
     case 'home':

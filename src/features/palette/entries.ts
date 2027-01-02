@@ -9,7 +9,7 @@ export type PaletteCommand =
   | { type: 'page'; page: 'project' | 'goal' | 'task'; id: string }
   | { type: 'focus'; target: { taskId: string } | { habitId: string } | { projectId: string } }
   | { type: 'focus-text'; text: string }
-  | { type: 'session'; action: 'pause' | 'resume' | 'complete' | 'limit' }
+  | { type: 'session'; action: 'pause' | 'resume' | 'complete' | 'end' | 'limit' }
   | { type: 'theme'; theme: string }
   | { type: 'sync' };
 
@@ -58,6 +58,7 @@ export function buildEntries(data: PaletteData): PaletteEntry[] {
         ? { id: 'resume', kind: 'Session', label: 'Resume', shortcut: 'focus-toggle', command: { type: 'session', action: 'resume' } }
         : { id: 'pause', kind: 'Session', label: 'Pause', shortcut: 'focus-toggle', command: { type: 'session', action: 'pause' } },
       { id: 'complete', kind: 'Session', label: 'Complete', shortcut: 'focus-complete', command: { type: 'session', action: 'complete' } },
+      { id: 'end', kind: 'Session', label: 'End', shortcut: 'focus-end', command: { type: 'session', action: 'end' } },
       { id: 'limit', kind: 'Session', label: 'Set time limit', shortcut: 'focus-limit', command: { type: 'session', action: 'limit' } },
     );
   }

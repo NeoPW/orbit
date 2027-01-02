@@ -122,7 +122,7 @@ export function DailyNoteField({ date }: { date: string }) {
   }
 
   return (
-    <Tile title={<h2 className={styles.title}>Today&apos;s note</h2>}>
+    <Tile plain={!isPhone} title={<h2 className={styles.title}>Today&apos;s note</h2>}>
       <div ref={box}>
         {showView ? (
           <div

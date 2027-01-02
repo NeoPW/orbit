@@ -7,10 +7,10 @@ Gives each project a detail screen to get back into it quickly: its fields and e
 ## Requirements
 
 ### Requirement: Open project detail
-Tapping a project on Home, in the Plan tab's Overview, on a goal page or in the Backlog SHALL open its project detail. The detail SHALL have its own URL so a browser reload reopens it.
+Tapping a project on Home, in Plan's List (see roadmap, "Inspector", for the Roadmap) or on a goal page SHALL open its project detail. The detail SHALL have its own URL so a browser reload reopens it.
 
-#### Scenario: From Plan Overview
-- **WHEN** the user taps a project under a goal in the Plan tab
+#### Scenario: From Plan's List
+- **WHEN** the user taps a project under a goal in Plan's List
 - **THEN** that project's detail opens
 
 #### Scenario: Reload in browser

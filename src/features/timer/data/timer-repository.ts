@@ -149,6 +149,22 @@ export async function completeTimer(db: Db, clock: Clock, note: string, options:
   if (options.markHabitDone && session.habitId) await checkHabit(db, clock, session.habitId, localToday(clock()));
 }
 
+/**
+ * Ends the session without completing what it ran for: a running stretch is logged without a note, a task stays open and a
+ * habit unchecked. Returns whether a stretch was logged, or null without a session.
+ */
+export async function endTimer(db: Db, clock: Clock): Promise<boolean | null> {
+  const session = await getTimer(db);
+  if (!session) return null;
+  const end = db.update(timers).set(deleteFields(clock)).where(eq(timers.id, TIMER_ID));
+  if (session.pausedAt !== null) {
+    await end;
+    return false;
+  }
+  await db.batch([(await logStretch(db, clock, session, '')).query, end]);
+  return true;
+}
+
 /** Ends the session and drops the running stretch; stretches logged by pausing stay. */
 export async function discardTimer(db: Db, clock: Clock): Promise<void> {
   await db.update(timers).set(deleteFields(clock)).where(eq(timers.id, TIMER_ID));

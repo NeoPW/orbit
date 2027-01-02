@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, FolderKanban, ListTodo, NotebookPen, Play, Plus, Repeat } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, ListTodo, NotebookPen, Play, Plus, Repeat } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { withShortcut } from '../../../app/shortcuts/keys.ts';
 import { useScreenShortcuts } from '../../../app/shortcuts/screen-keys.ts';
@@ -7,14 +7,12 @@ import { useFormatDay } from '../../../core/dates/useFormatDate.ts';
 import { useToday } from '../../../core/dates/today.ts';
 import { useLiveQuery } from '../../../core/db/live.ts';
 import { navigate } from '../../../core/routing/useRoute.ts';
-import { AnimatedList } from '../../../core/ui/components/AnimatedList.tsx';
 import { Button } from '../../../core/ui/components/Button.tsx';
 import { tapFeedback } from '../../../core/ui/haptics.ts';
 import { useIsPhone } from '../../../core/ui/useIsPhone.ts';
 import { Chip } from '../../../core/ui/components/Chip.tsx';
 import { ListRow } from '../../../core/ui/components/ListRow.tsx';
 import { Checkbox } from '../../../core/ui/components/Checkbox.tsx';
-import { DeadlineBadge } from '../../../core/ui/components/DeadlineBadge.tsx';
 import { EmptyState } from '../../../core/ui/components/EmptyState.tsx';
 import { FloatingButton } from '../../../core/ui/components/FloatingButton.tsx';
 import { PageHeader } from '../../../core/ui/components/PageHeader.tsx';
@@ -22,7 +20,7 @@ import { Tile } from '../../../core/ui/components/Tile.tsx';
 import { checkHabit, uncheckHabit } from '../../habits/data/habits-repository.ts';
 import { moveIntoTodo, moveOutOfTodo, moveTask, moveTodoTask, reopenTask, type Task } from '../../tasks/data/tasks-repository.ts';
 import { LogWorkSheet } from '../../work-log/ui/LogWorkSheet.tsx';
-import { TodayTile } from '../../timeline/ui/TodayTile.tsx';
+import { getTimerView } from '../../timer/data/timer-view.ts';
 import { TaskList, type ListDrag } from '../../tasks/ui/TaskRow.tsx';
 import { insertionIndex, useRowDrag } from '../../tasks/ui/useRowDrag.ts';
 import { dropMarker, homeDrop, type DropRow, type HomeDrop } from '../domain/home-drop.ts';
@@ -34,9 +32,10 @@ import { DailyNoteField } from '../../daily-notes/ui/DailyNoteField.tsx';
 import { FocusPanel } from '../../timer/ui/FocusPanel.tsx';
 import { useStartFocus } from '../../timer/ui/useStartFocus.ts';
 import { listActiveProjects, listDoneToday, listHabitsForToday, listMoreTodo, listTodo, type HabitItem } from '../data/home-queries.ts';
+import { DesktopHome } from './DesktopHome.tsx';
+import type { HomeParts } from './home-parts.ts';
 import styles from './HomeScreen.module.css';
 import { PhoneHabits } from './PhoneHabits.tsx';
-import { areaColor } from '../../../core/ui/colors.ts';
 
 const clock = () => new Date();
 
@@ -48,6 +47,7 @@ function weekday(date: string): string {
   });
 }
 
+/** Home: its data and behaviour; `DesktopHome` or the phone's column places the blocks. */
 export function HomeScreen() {
   const { db } = useServices();
   const today = useToday();
@@ -58,14 +58,15 @@ export function HomeScreen() {
   const { start } = useStartFocus();
   const data = useLiveQuery(
     async (database) => {
-      const [todo, more, projects, habits, done] = await Promise.all([
+      const [todo, more, projects, habits, done, session] = await Promise.all([
         listTodo(database),
         listMoreTodo(database),
         listActiveProjects(database),
         listHabitsForToday(database, today),
         listDoneToday(database, today),
+        getTimerView(database),
       ]);
-      return { todo, more, projects, habits, done };
+      return { todo, more, projects, habits, done, session };
     },
     [today],
   );
@@ -205,11 +206,14 @@ export function HomeScreen() {
   });
 
   if (!data) return null;
-  const { todo, more, projects, habits, done } = data;
+  const { todo, more, projects, habits, done, session } = data;
+  // The task of the Now card keeps its place in To do, where it is marked.
+  const nowTaskId = isPhone ? null : session ? session.timer.taskId : todo[0]?.task.id;
   const itemByTask = new Map([...todo, ...more].map((item) => [item.task.id, item]));
   const todoRowProps = (task: Task) => ({
     compact: true,
     highlighted: highlightedTask?.id === task.id,
+    now: task.id === nowTaskId,
     context: itemByTask.get(task.id)?.context ?? undefined,
     projectColor: itemByTask.get(task.id)?.projectColor,
     projectName: itemByTask.get(task.id)?.projectTitle ?? undefined,
@@ -221,15 +225,15 @@ export function HomeScreen() {
     void (habit.checked ? uncheckHabit(db, clock, habit.id, today) : checkHabit(db, clock, habit.id, today));
   }
 
-  return (
-    <>
+  const parts: HomeParts = {
+    header: (
       <PageHeader
         title={`${weekday(today)} ${formatDay(today)}`}
         actions={
-          // The phone's "New task" floats at the bottom instead.
+          // The phone's "New task" floats at the bottom instead. Start focus is the one filled button of the desktop's Home.
           isPhone ? undefined : (
             <>
-              <Button variant="primary" icon={<Plus />} onClick={() => setCreating(true)} title={withShortcut('New task', 'new-task')}>
+              <Button icon={<Plus />} onClick={() => setCreating(true)} title={withShortcut('New task', 'new-task')}>
                 New task
               </Button>
               <Button icon={<NotebookPen />} onClick={() => setLogging(true)} title={withShortcut('Log work', 'log-work')}>
@@ -239,13 +243,12 @@ export function HomeScreen() {
           )
         }
       />
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <FocusPanel projects={projects} />
-
-          <DailyNoteField date={today} />
-
+    ),
+    focus: <FocusPanel projects={projects} />,
+    note: <DailyNoteField date={today} />,
+    habits: (
           <Tile
+            plain={!isPhone}
             title={<h2 className={styles.tileTitle}>Habits due today</h2>}
             actions={
               habits.length > 0 ? (
@@ -257,6 +260,7 @@ export function HomeScreen() {
           >
             {habits.length === 0 ? (
               <EmptyState
+                plain={!isPhone}
                 icon={Repeat}
                 text="No habits due today"
                 // Plan is a desktop screen; the phone has no action to offer here.
@@ -312,11 +316,13 @@ export function HomeScreen() {
               </div>
             )}
           </Tile>
-
-          <Tile title={<h2 className={styles.tileTitle}>To do</h2>} actions={<span className={styles.count}>{todo.length}</span>}>
+    ),
+    todo: (
+          <Tile plain={!isPhone} title={<h2 className={styles.tileTitle}>To do</h2>} actions={<span className={styles.count}>{todo.length}</span>}>
             <div ref={dragArea}>
               {todo.length === 0 ? (
                 <EmptyState
+                plain={!isPhone}
                   icon={ListTodo}
                   text="Nothing to do"
                   action={
@@ -369,14 +375,15 @@ export function HomeScreen() {
               )}
             </div>
           </Tile>
-
-          {done.length > 0 && (
-            <Tile title={<h2 className={styles.tileTitle}>Done today</h2>} actions={<span className={styles.count}>{done.length}</span>}>
-              <div className={styles.todoList}>
+    ),
+    done: done.length > 0 ? (
+            <Tile plain={!isPhone} title={<h2 className={styles.tileTitle}>Done today</h2>} actions={<span className={styles.count}>{done.length}</span>}>
+              <div className={styles.doneList}>
                 {done.map((item) => (
                   <ListRow
                     key={item.task.id}
                     muted
+                    flush={!isPhone}
                     leading={
                       <Checkbox
                         checked
@@ -400,89 +407,33 @@ export function HomeScreen() {
                 ))}
               </div>
             </Tile>
-          )}
-        </div>
+          ) : null,
+    data: { todo, projects },
+    session,
+    today,
+  };
 
-        {!isPhone && (
-          <aside className={styles.side}>
-            <TodayTile onLogWork={() => setLogging(true)} />
-            <div className={styles.sideHead}>
-              <h2 className={styles.tileTitle}>Active projects</h2>
-              <span className={styles.count}>{projects.length}</span>
-            </div>
-            <div className={styles.sideBody}>
-              {projects.length === 0 ? (
-                <EmptyState
-                  icon={FolderKanban}
-                  text="No active projects"
-                  action={<Button onClick={() => navigate({ name: 'plan' })}>Open Plan</Button>}
-                />
-              ) : (
-                <div className={styles.projects}>
-                  {projects.map(({ view, area, tasks: cardTasks, openCount }) => (
-                    <Tile
-                      key={view.project.id}
-                      as="article"
-                      color={view.color}
-                      tinted
-                      title={
-                        <button
-                          type="button"
-                          className={styles.projectTitle}
-                          onClick={() => navigate({ name: 'project', id: view.project.id })}
-                        >
-                          {area && (
-                            <span
-                              className={styles.dot}
-                              style={{ '--area-color': areaColor(area) } as CSSProperties}
-                              title={area.name}
-                              aria-hidden="true"
-                            />
-                          )}
-                          {view.project.title}
-                        </button>
-                      }
-                      actions={view.deadline && <DeadlineBadge deadline={view.deadline.date} inherited={view.deadline.inherited} />}
-                    >
-                      {cardTasks.length > 0 && (
-                        <AnimatedList
-                          items={cardTasks}
-                          getKey={(task: Task) => task.id}
-                          label={`Open tasks of ${view.project.title}`}
-                          renderItem={(task: Task) => (
-                            <div className={styles.step}>
-                              <Checkbox
-                                checked={false}
-                                label={<span className="visually-hidden">Complete {task.title}</span>}
-                                onChange={() => void complete(task)}
-                              />
-                              <button type="button" className={styles.stepOpen} onClick={() => openTask(task.id)}>
-                                {task.title}
-                              </button>
-                            </div>
-                          )}
-                        />
-                      )}
-                      {openCount > cardTasks.length && (
-                        <button
-                          type="button"
-                          className={styles.moreTasks}
-                          onClick={() => navigate({ name: 'project', id: view.project.id })}
-                        >
-                          +{openCount - cardTasks.length} more
-                        </button>
-                      )}
-                    </Tile>
-                  ))}
-                </div>
-              )}
-            </div>
-          </aside>
-        )}
-      </div>
+  return (
+    <>
+      {isPhone ? <PhoneColumn parts={parts} /> : <DesktopHome parts={parts} />}
       {creating && (isPhone ? <QuickAddSheet onClose={() => setCreating(false)} /> : <TaskSheet onClose={() => setCreating(false)} />)}
       {logging && <LogWorkSheet onClose={() => setLogging(false)} />}
       {isPhone && <FloatingButton label="New task" icon={<Plus />} onClick={() => setCreating(true)} />}
+    </>
+  );
+}
+
+function PhoneColumn({ parts }: { parts: HomeParts }) {
+  return (
+    <>
+      {parts.header}
+      <div className={styles.column}>
+        {parts.focus}
+        {parts.note}
+        {parts.habits}
+        {parts.todo}
+        {parts.done}
+      </div>
     </>
   );
 }

@@ -61,6 +61,8 @@ describe('command palette entries', () => {
     expect(labels('pause', { ...data, session: { paused: false } })).toContain('Pause');
     expect(labels('resume', { ...data, session: { paused: true } })).toContain('Resume');
     expect(labels('limit', { ...data, session: { paused: false } })).toContain('Set time limit');
+    expect(labels('end')).not.toContain('End');
+    expect(labels('end', { ...data, session: { paused: true } })).toContain('End');
   });
 
   it('switches themes and syncs only when connected', () => {

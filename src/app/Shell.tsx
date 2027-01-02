@@ -27,7 +27,7 @@ import { WorkoutSummaryProvider } from '../features/workouts/ui/WorkoutSummary.t
 import { TodayScreen } from '../features/timeline/ui/TodayScreen.tsx';
 import { NotFound } from './NotFound.tsx';
 import { useServices } from './services.ts';
-import { Sidebar } from './Sidebar.tsx';
+import { Dock } from './dock/Dock.tsx';
 import { BottomNav } from './BottomNav.tsx';
 import styles from './Shell.module.css';
 import { AppSheets } from './shortcuts/AppSheets.tsx';
@@ -72,7 +72,7 @@ export function Shell() {
     if (phoneOnlyOnWide) navigate({ name: 'home' });
   }, [phoneOnlyOnWide]);
 
-  // Focus mode fills the window without the sidebar or the bottom navigation.
+  // Focus mode fills the window without the dock or the bottom navigation.
   if (route.name === 'focus') {
     return (
       <CompleteTaskProvider>
@@ -104,7 +104,7 @@ export function Shell() {
             <AppSheets>
               <ShortcutProvider>
                 <div className={`${styles.shell} ${isPhone ? styles.phone : ''}`}>
-                  {!isPhone && <Sidebar current={sectionOf(route)} />}
+                  {!isPhone && <Dock current={sectionOf(route)} />}
                   <div ref={scroller} className={styles.main} onScroll={onScroll}>
                     {storage === 'memory' && (
                       <p className={styles.banner} role="alert">
@@ -112,7 +112,7 @@ export function Shell() {
                         This browser offers no storage for Orbit: data is not saved and is lost when the page is closed.
                       </p>
                     )}
-                    <main ref={content} className={styles.content}>
+                    <main ref={content} data-screen={route.name} className={styles.content}>
                       <Suspense fallback={null}>
                         <Screen />
                       </Suspense>

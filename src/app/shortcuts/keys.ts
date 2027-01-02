@@ -16,26 +16,30 @@ export type TodoAction =
   | 'habit-select-n'
   | 'session-pause'
   | 'session-resume'
-  | 'session-complete';
+  | 'session-complete'
+  | 'session-end';
 export type FocusAction =
-  'focus-toggle' | 'focus-complete' | 'focus-leave' | 'focus-discard' | 'focus-limit' | 'focus-limit-up' | 'focus-limit-down';
-export type ShortcutAction = GlobalAction | TodoAction | FocusAction;
+  'focus-toggle' | 'focus-complete' | 'focus-end' | 'focus-leave' | 'focus-discard' | 'focus-limit' | 'focus-limit-up' | 'focus-limit-down';
+export type PlanAction = 'plan-zoom-in' | 'plan-zoom-out' | 'plan-today' | 'plan-rows' | 'plan-deselect';
+/** Handled within the calendar, where the focused row decides; here for the overlay. */
+type CalendarAction = 'calendar-marks' | 'calendar-ends' | 'calendar-open';
+export type ShortcutAction = GlobalAction | TodoAction | FocusAction | PlanAction | CalendarAction;
 
 /** Where the keys are pressed: screen keys win over global ones there. */
-export type ShortcutScope = 'global' | 'home' | 'focus' | 'detail';
+export type ShortcutScope = 'global' | 'home' | 'plan' | 'focus' | 'detail';
 
 export interface Shortcut {
   action: ShortcutAction;
   /** As shown to the user, e.g. `Shift+P`. */
   keys: string;
   label: string;
-  group: 'Global' | 'Home' | 'Focus mode';
+  group: 'Global' | 'Home' | 'Plan' | 'Focus mode';
 }
 
 export const SHORTCUTS: Shortcut[] = [
   { action: 'new-task', keys: 'T', label: 'New task', group: 'Global' },
   { action: 'log-work', keys: 'L', label: 'Log work', group: 'Global' },
-  { action: 'focus-field', keys: 'F', label: 'Focus field (focus mode while a session runs)', group: 'Global' },
+  { action: 'focus-field', keys: 'F', label: 'Start focus (focus mode while a session runs)', group: 'Global' },
   { action: 'daily-note', keys: 'N', label: "Today's note", group: 'Global' },
   { action: 'go-home', keys: 'Shift+H', label: 'Home', group: 'Global' },
   { action: 'go-plan', keys: 'Shift+P', label: 'Plan', group: 'Global' },
@@ -61,8 +65,18 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'session-pause', keys: 'P', label: 'Pause the running session', group: 'Home' },
   { action: 'session-resume', keys: 'R', label: 'Resume the paused session', group: 'Home' },
   { action: 'session-complete', keys: 'C', label: 'Complete the session', group: 'Home' },
+  { action: 'session-end', keys: 'E', label: 'End the session, its task stays open', group: 'Home' },
+  { action: 'plan-zoom-in', keys: '+', label: 'Zoom in', group: 'Plan' },
+  { action: 'plan-zoom-out', keys: '−', label: 'Zoom out', group: 'Plan' },
+  { action: 'plan-today', keys: '0', label: 'Show today', group: 'Plan' },
+  { action: 'plan-rows', keys: '↑ / ↓', label: 'Previous / next row', group: 'Plan' },
+  { action: 'calendar-marks', keys: '← / →', label: 'Previous / next task of the row', group: 'Plan' },
+  { action: 'calendar-ends', keys: 'Home / End', label: 'First / last row', group: 'Plan' },
+  { action: 'calendar-open', keys: 'Enter', label: 'Open the page of the goal or project', group: 'Plan' },
+  { action: 'plan-deselect', keys: 'Esc', label: 'Close the inspector', group: 'Plan' },
   { action: 'focus-toggle', keys: 'Space', label: 'Pause / resume', group: 'Focus mode' },
   { action: 'focus-complete', keys: 'Enter', label: 'Complete', group: 'Focus mode' },
+  { action: 'focus-end', keys: 'E', label: 'End, the task stays open', group: 'Focus mode' },
   { action: 'focus-leave', keys: 'Esc', label: 'Leave focus mode', group: 'Focus mode' },
   { action: 'focus-discard', keys: 'Delete', label: 'Discard', group: 'Focus mode' },
   { action: 'focus-limit', keys: 'L', label: 'Time limit', group: 'Focus mode' },
@@ -126,11 +140,13 @@ const TODO_KEYS: Record<string, TodoAction> = {
   p: 'session-pause',
   r: 'session-resume',
   c: 'session-complete',
+  e: 'session-end',
 };
 
 const FOCUS_KEYS: Record<string, FocusAction> = {
   ' ': 'focus-toggle',
   enter: 'focus-complete',
+  e: 'focus-end',
   escape: 'focus-leave',
   delete: 'focus-discard',
   l: 'focus-limit',
@@ -138,6 +154,16 @@ const FOCUS_KEYS: Record<string, FocusAction> = {
   '-': 'focus-limit-down',
   '−': 'focus-limit-down',
 };
+
+/** On Plan's Roadmap. Zoom and today work from everywhere; the other two only while no control has the focus. */
+const PLAN_KEYS: Record<string, PlanAction> = {
+  '+': 'plan-zoom-in',
+  '=': 'plan-zoom-in',
+  '-': 'plan-zoom-out',
+  '−': 'plan-zoom-out',
+  '0': 'plan-today',
+};
+const PLAN_PAGE_KEYS: Record<string, PlanAction> = { arrowdown: 'plan-rows', escape: 'plan-deselect' };
 
 /**
  * The action a key press triggers in `scope`, or null. Nothing fires while typing, while a dialog is open or with
@@ -166,6 +192,10 @@ export function matchShortcut(input: KeyInput, scope: ShortcutScope): ShortcutMa
     const action = FOCUS_KEYS[key] ?? (input.shiftKey ? undefined : FOCUS_KEYS[named]);
     if (action) return { action };
   }
+  if (scope === 'plan') {
+    const action = PLAN_KEYS[key] ?? (input.onControl ? undefined : PLAN_PAGE_KEYS[key]);
+    if (action) return { action };
+  }
   if (scope === 'detail' && key === 'escape') return { action: 'go-back' };
   if (scope === 'home') {
     if (key === 'escape') return { action: 'todo-clear' };
@@ -177,6 +207,12 @@ export function matchShortcut(input: KeyInput, scope: ShortcutScope): ShortcutMa
   }
   const action = GLOBAL_KEYS[named];
   return action ? { action } : null;
+}
+
+/** Where `F` leads: to the running session, else to a place to start one, beside the dock or, without it, on Home. */
+export function focusKeyTarget({ running, dock, onHome }: { running: boolean; dock: boolean; onHome: boolean }): 'focus-mode' | 'home-field' | 'launcher' {
+  if (running) return 'focus-mode';
+  return dock && !onHome ? 'launcher' : 'home-field';
 }
 
 /** Shift+Enter (no Ctrl, Alt or Meta, not while an IME composes) saves the form it is pressed in. */

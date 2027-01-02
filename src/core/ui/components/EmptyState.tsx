@@ -8,12 +8,14 @@ export interface EmptyStateProps {
   text: string;
   /** The action that fills the section, usually a Button. */
   action?: ReactNode;
+  /** Without the frame and the icon, for a section without a card. */
+  plain?: boolean;
 }
 
-export function EmptyState({ icon: Icon, text, action }: EmptyStateProps) {
+export function EmptyState({ icon: Icon, text, action, plain = false }: EmptyStateProps) {
   return (
-    <div className={styles.empty}>
-      <Icon className={styles.icon} aria-hidden="true" />
+    <div className={plain ? styles.plain : styles.empty}>
+      {!plain && <Icon className={styles.icon} aria-hidden="true" />}
       <p className={styles.text}>{text}</p>
       {action}
     </div>

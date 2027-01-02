@@ -194,7 +194,7 @@ Closing:
 - `Esc`, the close button and a click beside the popup SHALL close it.
 - While a sheet or confirmation opened from the popup is shown, `Esc` SHALL close only that.
 - Deleting the task SHALL close the popup and show "Task deleted".
-- Any navigation SHALL close the popup, for example opening the assigned project or goal, "Open page" or the sidebar.
+- Any navigation SHALL close the popup, for example opening the assigned project or goal, "Open page" or the dock.
 
 #### Scenario: Close with Esc
 - **WHEN** the popup of a task is open and the user presses `Esc`

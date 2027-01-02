@@ -100,7 +100,7 @@ An active goal SHALL show a deadline badge for its end date wherever it is liste
 Every goal SHALL have a page with its own address (see app-shell). It SHALL show a header with the goal's color, title, progress, date range, a status chip and the deadline badge, then the description and the sections measures, projects, tasks and habits, work, and weekly notes (see weekly-notes). The page SHALL offer Edit and Delete; the status chip SHALL offer the other statuses in a menu and change the status immediately.
 
 #### Scenario: Open from Plan
-- **WHEN** the user clicks the goal "Get fit" in Plan
+- **WHEN** the user clicks the goal "Get fit" in Plan's List, or double-clicks it on the Roadmap
 - **THEN** the goal page opens with its date range, measures, projects and work, not the edit form
 
 #### Scenario: Complete from the status chip

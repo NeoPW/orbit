@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFormSubmitKey, matchShortcut, SHORTCUTS, withShortcut, type KeyInput } from './keys.ts';
+import { focusKeyTarget, isFormSubmitKey, matchShortcut, SHORTCUTS, withShortcut, type KeyInput } from './keys.ts';
 
 const press = (key: string, more: Partial<KeyInput> = {}): KeyInput => ({
   key,
@@ -12,7 +12,42 @@ const press = (key: string, more: Partial<KeyInput> = {}): KeyInput => ({
   onControl: false,
   ...more,
 });
-const action = (input: KeyInput, scope: 'global' | 'home' | 'focus' | 'detail' = 'global') => matchShortcut(input, scope)?.action ?? null;
+const action = (input: KeyInput, scope: 'global' | 'home' | 'plan' | 'focus' | 'detail' = 'global') => matchShortcut(input, scope)?.action ?? null;
+
+describe('F', () => {
+  it('opens the launcher beside the dock, also while a session is paused', () => {
+    expect(focusKeyTarget({ running: false, dock: true, onHome: false })).toBe('launcher');
+  });
+
+  it("goes to Home's field on Home and where there is no dock", () => {
+    expect(focusKeyTarget({ running: false, dock: true, onHome: true })).toBe('home-field');
+    expect(focusKeyTarget({ running: false, dock: false, onHome: false })).toBe('home-field');
+  });
+
+  it('opens focus mode while a session runs', () => {
+    expect(focusKeyTarget({ running: true, dock: true, onHome: true })).toBe('focus-mode');
+  });
+});
+
+describe('roadmap keys', () => {
+  it('zooms and shows today, on Plan only', () => {
+    expect(action(press('+', { shiftKey: true }), 'plan')).toBe('plan-zoom-in');
+    expect(action(press('-'), 'plan')).toBe('plan-zoom-out');
+    expect(action(press('0'), 'plan')).toBe('plan-today');
+    expect(action(press('+'), 'global')).toBeNull();
+    expect(action(press('0', { editable: true }), 'plan')).toBeNull();
+  });
+
+  it('leaves the arrows and Esc to a focused control', () => {
+    expect(action(press('ArrowDown'), 'plan')).toBe('plan-rows');
+    expect(action(press('Escape'), 'plan')).toBe('plan-deselect');
+    expect(action(press('ArrowDown', { onControl: true }), 'plan')).toBeNull();
+  });
+
+  it('keeps the global keys', () => {
+    expect(action(press('t'), 'plan')).toBe('new-task');
+  });
+});
 
 describe('global shortcuts', () => {
   it('maps the letters and Shift letters', () => {
@@ -77,15 +112,17 @@ describe('Esc on detail pages', () => {
 });
 
 describe('session keys on Home', () => {
-  it('resumes with R and completes with C', () => {
+  it('resumes with R, completes with C and ends with E', () => {
     expect(action(press('p'), 'home')).toBe('session-pause');
     expect(action(press('r'), 'home')).toBe('session-resume');
     expect(action(press('c'), 'home')).toBe('session-complete');
+    expect(action(press('e'), 'home')).toBe('session-end');
   });
 
   it('leaves R and C alone elsewhere, while typing and with Shift', () => {
     expect(action(press('r'), 'global')).toBeNull();
     expect(action(press('c', { editable: true }), 'home')).toBeNull();
+    expect(action(press('e', { editable: true }), 'home')).toBeNull();
     expect(action(press('R', { shiftKey: true }), 'home')).toBe('go-review');
     expect(action(press('P', { shiftKey: true }), 'home')).toBe('go-plan');
   });
@@ -137,9 +174,10 @@ describe('To do keys on Home', () => {
 });
 
 describe('focus mode keys', () => {
-  it('maps pause, complete, leave, discard and the limit', () => {
+  it('maps pause, complete, end, leave, discard and the limit', () => {
     expect(action(press(' '), 'focus')).toBe('focus-toggle');
     expect(action(press('Enter'), 'focus')).toBe('focus-complete');
+    expect(action(press('e'), 'focus')).toBe('focus-end');
     expect(action(press('Escape'), 'focus')).toBe('focus-leave');
     expect(action(press('Delete'), 'focus')).toBe('focus-discard');
     expect(action(press('l'), 'focus')).toBe('focus-limit');
