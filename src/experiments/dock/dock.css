@@ -1,0 +1,36 @@
+/* The window without the sidebar: one column, and room at the end of every screen for the dock floating over it. */
+html[data-exp-dock] {
+  --dock-space: 88px;
+}
+
+html[data-exp-dock] [data-ui='shell'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A control reached with the keyboard scrolls clear of the dock. */
+html[data-exp-dock] [data-ui='main'] {
+  scroll-padding-bottom: var(--dock-space);
+}
+
+html[data-exp-dock] [data-ui='content'] {
+  padding-bottom: calc(var(--dock-space) + var(--space-5));
+}
+
+/* The two overviews use the width the sidebar took; reading and form pages keep their line length. */
+html[data-exp-dock] [data-ui='content']:is([data-screen='home'], [data-screen='stats']) {
+  max-width: 1440px;
+}
+
+/* Pages with a maximum width of their own stand in the middle, above the dock. No specificity: a screen may differ. */
+:where(html[data-exp-dock] [data-ui='content']) > * {
+  margin-inline: auto;
+}
+
+/* The review keeps its buttons at the bottom of the scroll area, which therefore ends above the dock. */
+html[data-exp-dock] [data-ui='main']:has([data-screen='review-flow']) {
+  height: calc(100% - var(--dock-space));
+}
+
+html[data-exp-dock] [data-ui='content'][data-screen='review-flow'] {
+  padding-bottom: 0;
+}
