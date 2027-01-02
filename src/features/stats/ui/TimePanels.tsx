@@ -18,7 +18,7 @@ export function TimePanels({ detail, period, today }: { detail: StatsDetail; per
   const time = useMemo(() => periodTime(detail.entries, detail.links, period, today, detail.firstUse), [detail, period, today]);
   const rows = useMemo(() => projectRows(time, detail.lifetime, detail.links), [time, detail]);
   return (
-    <div className={styles.pair}>
+    <div data-ui="panes" className={styles.pair}>
       <TimeByPanel time={time} />
       <Section tile title="Projects" count={rows.length || undefined}>
         {rows.length === 0 ? (

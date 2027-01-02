@@ -51,7 +51,7 @@ function Figures({ stats }: { stats: PeriodStats }) {
   const previous = stepPeriod(period, -1);
   const against = (text: string | null) => (text && previous ? `${text} vs ${periodLabel(previous)}` : null);
   return (
-    <div className={styles.figures}>
+    <div data-ui="figures" className={styles.figures}>
       <Figure label="Time worked" value={time(h.minutes)} />
       <Figure
         label="Daily average"
@@ -93,7 +93,7 @@ function Trends({ stats }: { stats: PeriodStats }) {
   const goals = stats.trend.map((p) => point(p, p.goalShare, p.goalShare === null ? '–' : `${p.goalShare} %`));
   const percent = (v: number) => `${v} %`;
   return (
-    <div className={styles.trends}>
+    <div data-ui="panes" className={styles.trends}>
       <TrendChart title="Hours worked" points={hours} format={(v) => time(v)} />
       <TrendChart title="Review score" points={score} max={10} format={(v) => String(v)} />
       <TrendChart title="Habit adherence" points={habits} max={100} format={percent} />
@@ -138,7 +138,7 @@ export function StatsScreen() {
         (stats.headline.empty ? (
           <EmptyState icon={ChartNoAxesCombined} text="Nothing to show for this period yet" />
         ) : (
-          <div className={styles.content}>
+          <div data-ui="panes" className={styles.content}>
             <Figures stats={stats} />
             <Trends stats={stats} />
             {detail && (

@@ -95,7 +95,7 @@ function Figures({ summary }: { summary: WeekSummary }) {
   const done = summary.completedTasks.length;
   const finished = summary.finishedProjects.length;
   return (
-    <div className={styles.figures}>
+    <div data-ui="figures" className={styles.figures}>
       <Figure
         label="Time worked"
         value={time(t.totalMinutes)}
@@ -139,9 +139,9 @@ export function WeekSummaryView({ summary, plan, history }: WeekSummaryViewProps
   ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
 
   return (
-    <div className={styles.dashboard}>
+    <div data-ui="panes" className={styles.dashboard}>
       <Figures summary={summary} />
-      <div className={styles.grid}>
+      <div data-ui="panes" className={styles.grid}>
         <div className={plan === undefined ? styles.full : styles.span7}>
           <Section tile title="Goals" count={goals.length || undefined}>
             {goals.length === 0 ? (

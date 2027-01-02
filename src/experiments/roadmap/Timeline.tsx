@@ -287,7 +287,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
   }
 
   const endLabel = (date: string) => (
-    <span className={styles.end} data-tone={dateTone(date)}>
+    <span data-ui="due" className={styles.end} data-tone={dateTone(date)}>
       {shortDate(date, todayDate)}
     </span>
   );
@@ -344,6 +344,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
       bar && project.span && deadline && (
         <>
           <div
+            data-bar="project"
             className={styles.projectBar}
             data-inherited={deadline.inherited || undefined}
             style={bar}
@@ -387,7 +388,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
     >
       {width > 0 && (
         <div className={styles.canvas} style={{ width: labelWidth + (span.end - span.start) * px }}>
-          <div className={styles.rail} aria-hidden="true">
+          <div data-ui="timeline-rail" className={styles.rail} aria-hidden="true">
             <div />
           </div>
           <div data-ui="timeline-grid" className={styles.grid} aria-hidden="true">
@@ -400,8 +401,8 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
           </div>
           <div className={styles.today} style={{ left: labelWidth + x(today + 0.5) }} aria-hidden="true" />
 
-          <div className={styles.axis} aria-hidden="true">
-            <div className={styles.corner}>
+          <div data-ui="timeline-axis" className={styles.axis} aria-hidden="true">
+            <div data-ui="timeline-rail" className={styles.corner}>
               <span>Due</span>
             </div>
             <div className={styles.major}>
@@ -453,7 +454,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
               {lane.goal ? (
                 goalRow(lane.goal)
               ) : (
-                <li className={styles.laneTitle}>
+                <li data-ui="lane-title" className={styles.laneTitle}>
                   <span>Without a goal</span>
                 </li>
               )}
@@ -462,7 +463,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
           ))}
           {others.length > 0 && (
             <div className={styles.lane} data-row={OTHER_ROW} role="group" aria-label="Other tasks">
-              <div className={styles.laneTitle}>
+              <div data-ui="lane-title" className={styles.laneTitle}>
                 <span>Other tasks</span>
               </div>
               <div className={styles.track} style={{ height: (Math.max(...lines) + 1) * 28 }}>

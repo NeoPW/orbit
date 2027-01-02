@@ -43,19 +43,19 @@ function Day({ parts }: { parts: HomeParts }) {
       {loaded && (
         <>
           <DayRibbon work={loaded.work} today={today} />
-          <div className={styles.columns}>
-            <div className={styles.now}>
+          <div data-ui="day-columns" className={styles.columns}>
+            <div data-pane="now" className={styles.now}>
               <NowCard session={session} todo={todo} focus={parts.focus} />
             </div>
-            <div ref={list} className={styles.todo}>
+            <div ref={list} data-pane="todo" className={styles.todo}>
               {parts.todo}
             </div>
-            <div className={styles.side}>
+            <div data-pane="side" className={styles.side}>
               <div className={styles.habits}>{parts.habits}</div>
               <Projects projects={parts.data.projects} today={today} />
             </div>
-            <div className={styles.note}>{parts.note}</div>
-            {parts.done && <div className={styles.done}>{parts.done}</div>}
+            <div data-pane="note" className={styles.note}>{parts.note}</div>
+            {parts.done && <div data-pane="done" className={styles.done}>{parts.done}</div>}
           </div>
         </>
       )}
@@ -69,7 +69,7 @@ function Projects({ projects, today }: { projects: HomeParts['data']['projects']
   const formatDate = useFormatDate();
   if (projects.length === 0) return null;
   return (
-    <section className={styles.projects}>
+    <section data-ui="projects" className={styles.projects}>
       <h2>Active projects</h2>
       <ul>
         {projects.map(({ view, openCount }) => {

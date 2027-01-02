@@ -18,7 +18,7 @@ export function NoDateTray({ undated, selected, onSelect }: NoDateTrayProps) {
   if (count === 0) return null;
 
   return (
-    <section className={styles.tray} aria-label="No date">
+    <section data-ui="tray" className={styles.tray} aria-label="No date">
       <button type="button" className={styles.trayToggle} aria-expanded={open} onClick={() => setOpen(!open)}>
         {open ? <ChevronDown aria-hidden="true" /> : <ChevronRight aria-hidden="true" />}
         No date

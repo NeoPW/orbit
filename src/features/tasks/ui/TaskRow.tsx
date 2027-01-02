@@ -148,7 +148,7 @@ function CompactTags({
   const label = projectColor ? projectName : context;
   if (!label && !badge) return null;
   return (
-    <span className={styles.compact} style={projectColor ? ({ '--pc': projectColor } as CSSProperties) : undefined}>
+    <span data-ui="task-tags" className={styles.compact} style={projectColor ? ({ '--pc': projectColor } as CSSProperties) : undefined}>
       {label && (
         <span className={styles.compactProject}>
           {projectColor && <span className={styles.compactDot} aria-hidden="true" />}
@@ -156,7 +156,7 @@ function CompactTags({
         </span>
       )}
       {badge && (
-        <span className={`${styles.compactDue} ${badge.tone === 'overdue' ? styles.overdue : badge.tone === 'soon' ? styles.soon : ''}`}>
+        <span data-ui="due" className={`${styles.compactDue} ${badge.tone === 'overdue' ? styles.overdue : badge.tone === 'soon' ? styles.soon : ''}`}>
           {badge.label}
         </span>
       )}

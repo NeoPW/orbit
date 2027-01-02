@@ -65,7 +65,7 @@ export function ReviewHistoryPage() {
           </>
         }
       />
-      <div className={styles.sections}>
+      <div data-ui="panes" className={styles.sections}>
         {review.reflection.trim() && <Text title="Reflection" text={review.reflection.trim()} />}
         {review.planNextWeek.trim() && <Text title="Plan for the next week" text={review.planNextWeek.trim()} />}
         {notes.length > 0 && (

@@ -27,7 +27,7 @@ export function TasksPanel({ detail, period, today }: { detail: StatsDetail; per
   }));
   return (
     <Section tile title="Tasks">
-      <div className={styles.figures}>
+      <div data-ui="figures" className={styles.figures}>
         <Figure label="Completed" value={String(figures.completed)} />
         <Figure label="Created" value={String(figures.created)} />
         <Figure label="Median time to done" value={figures.medianMinutes === null ? '–' : formatTimeToDone(figures.medianMinutes)} />

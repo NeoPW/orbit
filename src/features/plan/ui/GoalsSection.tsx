@@ -56,7 +56,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
               tinted
               aria-label={goal.title}
               title={
-                <div className={styles.goalHeadRow}>
+                <div data-ui="goal-head" className={styles.goalHeadRow}>
                   <button type="button" className={styles.goalHead} onClick={open}>
                     <span className={styles.goalTitle}>{goal.title}</span>
                     <span className={styles.goalMeta}>
@@ -68,7 +68,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
                     <div className={styles.goalProgress}>
                       <div className={styles.goalProgressTop}>
                         <span>Progress</span>
-                        <span className={styles.goalPercent}>{percent} %</span>
+                        <span data-ui="goal-percent" className={styles.goalPercent}>{percent} %</span>
                       </div>
                       <div
                         className={styles.goalTrack}

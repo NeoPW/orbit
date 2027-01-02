@@ -144,6 +144,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={ref}
+      data-ui="palette"
       className={styles.dialog}
       aria-label="Command palette"
       onCancel={(event) => {

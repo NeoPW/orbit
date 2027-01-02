@@ -60,7 +60,7 @@ function ProjectCard({ view, weekStart }: { view: ProjectView; weekStart: string
     });
 
   return (
-    <article className={styles.card} aria-label={project.title}>
+    <article data-ui="card" className={styles.card} aria-label={project.title}>
       <header className={styles.cardHead}>
         <button type="button" className={styles.cardTitle} onClick={() => navigate({ name: 'project', id: project.id })}>
           {project.title}
@@ -114,7 +114,7 @@ export function ProjectsStep({ weekStart }: { weekStart: string }) {
   if (!views) return null;
   if (views.length === 0) return <EmptyState icon={FolderKanban} text="No active projects" />;
   return (
-    <div className={styles.cards}>
+    <div data-ui="panes" className={styles.cards}>
       {views.map((view) => (
         <ProjectCard key={view.project.id} view={view} weekStart={weekStart} />
       ))}

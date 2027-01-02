@@ -55,11 +55,11 @@ function NowTask({ item: { task, context }, last }: { item: TodoItem; last: numb
 
   return (
     <div className={styles.task}>
-      <div className={styles.head}>
+      <div data-ui="now-header" className={styles.head}>
         <h2>Now</h2>
         {task.dueDate && <DeadlineBadge deadline={task.dueDate} />}
       </div>
-      <div className={styles.what}>
+      <div data-ui="now-what" className={styles.what}>
         {context && <p className={styles.context}>{context}</p>}
         <button
           type="button"

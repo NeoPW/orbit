@@ -54,6 +54,7 @@ function TaskPopup({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <dialog
       ref={ref}
+      data-ui="task-popup"
       className={styles.popup}
       aria-label="Task"
       onCancel={(event) => {
