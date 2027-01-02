@@ -1,0 +1,110 @@
+.home {
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'dial tasks'
+    'beside tasks'
+    'projects projects';
+  column-gap: 48px;
+  row-gap: var(--space-5);
+  align-items: start;
+}
+
+.dial {
+  grid-area: dial;
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+
+.beside,
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.beside {
+  grid-area: beside;
+}
+
+/* Tooltips at the right edge must not widen the page; the 4px keep outlines visible. */
+.tasks {
+  grid-area: tasks;
+  margin: 0 -4px;
+  padding: 0 4px;
+  overflow-x: clip;
+}
+
+/* The dial is the only figure on the screen: everything else is plain text and rows on the ground. */
+.home .plain [data-ui='tile'] {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.home .plain [data-ui='tile-header'] {
+  padding: 0 0 var(--space-2);
+}
+
+.home .plain [data-ui='tile-body'] {
+  padding: 0;
+}
+
+/* Names of habits that need two lines. */
+.beside [data-ui='tile-body'] button {
+  text-align: left;
+}
+
+/* The lists reach 12px out of their tile's padding, which is gone here; the drag handles stay in that space. */
+.home .tasks [data-ui='tile-body'] {
+  padding: 0 0 0 var(--space-3);
+}
+
+.home .tasks > :first-child [data-ui='tile-body'] {
+  padding-right: var(--space-3);
+}
+
+.projects {
+  grid-area: projects;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+/* The project cards, side by side. */
+.projects > :last-child > :not([data-ui='empty-state']) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+}
+
+/* Narrower: the dial with habits and the note at its side, To do below. */
+@container (max-width: 940px) {
+  .layout {
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'dial beside'
+      'tasks tasks'
+      'projects projects';
+    column-gap: var(--space-6);
+  }
+}
+
+@container (max-width: 720px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'dial' 'tasks' 'beside' 'projects';
+  }
+}
