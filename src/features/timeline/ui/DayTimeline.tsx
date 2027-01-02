@@ -203,7 +203,7 @@ export function DayTimeline({ days, now, today, hourHeight, label, emptyText, em
   }
 
   return (
-    <div className={styles.timeline} role="group" aria-label={label}>
+    <div data-ui="day-timeline" className={styles.timeline} role="group" aria-label={label}>
       {placedDays.some((d) => d.day.heading) && (
         <div className={styles.headings}>
           <span className={styles.gutter} aria-hidden="true" />

@@ -10,7 +10,8 @@ default. The registry finds it by itself, so an experiment edits no shared file 
 - **Styles:** while it is on, `<html>` has `data-exp-<id>`. Scope every global rule with `html[data-exp-<id>]` and use
   the `data-ui` hooks of the shared components (`tile`, `tile-header`, `tile-body`, `button`, `icon-button`, `chip`,
   `list-row`, `task-row`, `section`, `page-header`, `progress`, `sheet`, `empty-state`, `focus-panel`, `sidebar`,
-  `shell`, `main`, `content`; `dock`, `dock-session`, `day-ribbon`, `now-card`, `timeline`, `inspector` of the experiments). Components of the experiment use CSS modules and theme tokens.
+  `shell`, `main`, `content`; `dock`, `dock-session`, `day-ribbon`, `now-card`, `now-title`, `timeline`, `timeline-grid`,
+  `goal-bar`, `goal-fill`, `goal-gap`, `goal-today`, `inspector` of the experiments; `figure`, `time-bar`, `day-timeline`, `mini-project` of single screens). Components of the experiment use CSS modules and theme tokens.
 - **Navigation:** `Nav` replaces the sidebar. **Screens:** `screens` replaces whole screens by route name.
   **Layer:** rendered once beside them. **Home:** `<HomeScreen arrange={(parts) => …} />` places the blocks of Home
   freely and keeps their behaviour.

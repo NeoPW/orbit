@@ -123,6 +123,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
                       <button
                         key={view.project.id}
                         type="button"
+                        data-ui="mini-project"
                         className={styles.miniProject}
                         style={{ '--pc': view.color } as CSSProperties}
                         onClick={() => navigate({ name: 'project', id: view.project.id })}

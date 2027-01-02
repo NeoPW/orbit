@@ -63,6 +63,7 @@ function NowTask({ item: { task, context }, last }: { item: TodoItem; last: numb
         {context && <p className={styles.context}>{context}</p>}
         <button
           type="button"
+          data-ui="now-title"
           className={styles.title}
           data-long={task.title.length > LONG_TITLE || undefined}
           onClick={() => openTask(task.id)}

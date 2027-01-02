@@ -80,7 +80,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function Figure({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
-    <div className={styles.figure}>
+    <div data-ui="figure" className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
       {note && <span className={styles.figureNote}>{note}</span>}

@@ -8,7 +8,7 @@ import { TrendChart } from '../../../core/ui/components/TrendChart.tsx';
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className={styles.figure}>
+    <div data-ui="figure" className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
     </div>

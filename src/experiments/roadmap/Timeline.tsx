@@ -316,14 +316,15 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
       bar && startDate && endDate && (
         <>
           <div
+            data-ui="goal-bar"
             className={styles.goalBar}
             style={bar}
             onClick={() => onSelect(goal.id)}
             {...tipProps(`${goal.title}\n${shortDate(startDate, todayDate)} – ${shortDate(endDate, todayDate)}${pace ? `\n${paceText(pace)}` : ''}`)}
           />
-          {fill && <div className={styles.fill} style={fill} />}
-          {gap && <div className={styles.gap} style={gap} />}
-          {pace && pace.state !== 'done' && pace.state !== 'not-started' && <div className={styles.elapsed} style={{ left: x(pace.expected) }} />}
+          {fill && <div data-ui="goal-fill" className={styles.fill} style={fill} />}
+          {gap && <div data-ui="goal-gap" className={styles.gap} style={gap} />}
+          {pace && pace.state !== 'done' && pace.state !== 'not-started' && <div data-ui="goal-today" className={styles.elapsed} style={{ left: x(pace.expected) }} />}
         </>
       ),
     );
@@ -389,7 +390,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
           <div className={styles.rail} aria-hidden="true">
             <div />
           </div>
-          <div className={styles.grid} aria-hidden="true">
+          <div data-ui="timeline-grid" className={styles.grid} aria-hidden="true">
             {(zoom === 'month' ? axis.minor.filter((part) => part.strong) : axis.minor).map((part) => (
               <div key={part.start} style={{ left: x(part.start) }} />
             ))}

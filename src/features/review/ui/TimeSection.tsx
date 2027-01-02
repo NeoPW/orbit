@@ -29,7 +29,7 @@ function Bars({ items, grouping }: { items: TimeItem[]; grouping: TimeGrouping }
           ) : (
             <span className={styles.itemTitle}>{item.title}</span>
           )}
-          <div className={styles.track}>
+          <div data-ui="time-bar" className={styles.track}>
             <div className={styles.fill} style={{ width: `${(item.minutes / max) * 100}%` }} />
           </div>
           <span className={styles.itemTime}>{duration(item.minutes)}</span>

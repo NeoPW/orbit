@@ -37,7 +37,7 @@ const signed = (n: number, unit: string) => `${n > 0 ? '+' : n < 0 ? '−' : '±
 
 function Figure({ label, value, note, change }: { label: string; value: string; note?: string; change?: string | null }) {
   return (
-    <div className={styles.figure}>
+    <div data-ui="figure" className={styles.figure}>
       <span className={styles.figureLabel}>{label}</span>
       <strong className={styles.figureValue}>{value}</strong>
       {note && <span className={styles.figureNote}>{note}</span>}
