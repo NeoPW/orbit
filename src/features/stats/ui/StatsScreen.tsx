@@ -93,7 +93,7 @@ function Trends({ stats }: { stats: PeriodStats }) {
   const goals = stats.trend.map((p) => point(p, p.goalShare, p.goalShare === null ? '–' : `${p.goalShare} %`));
   const percent = (v: number) => `${v} %`;
   return (
-    <div data-ui="panes" className={styles.trends}>
+    <div data-ui="panes" data-part="panels" className={styles.trends}>
       <TrendChart title="Hours worked" points={hours} format={(v) => time(v)} />
       <TrendChart title="Review score" points={score} max={10} format={(v) => String(v)} />
       <TrendChart title="Habit adherence" points={habits} max={100} format={percent} />

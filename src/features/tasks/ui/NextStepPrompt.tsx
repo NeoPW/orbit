@@ -165,7 +165,7 @@ export function NextStepPrompt({ taskTitle, candidates, onChoose, onCancel }: Ne
                       checked={picked.has(task.id)}
                       onChange={(event) => toggle(task.id, event.target.checked)}
                     />
-                    <span className={fieldStyles.box} aria-hidden="true">
+                    <span data-ui="checkbox" className={fieldStyles.box} aria-hidden="true">
                       <Check />
                     </span>
                   </label>

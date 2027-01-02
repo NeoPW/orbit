@@ -69,7 +69,7 @@ function Projects({ projects, today }: { projects: HomeParts['data']['projects']
   const formatDate = useFormatDate();
   if (projects.length === 0) return null;
   return (
-    <section data-ui="projects" className={styles.projects}>
+    <section data-ui="projects" data-part="project-list" className={styles.projects}>
       <h2>Active projects</h2>
       <ul>
         {projects.map(({ view, openCount }) => {

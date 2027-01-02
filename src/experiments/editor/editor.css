@@ -1,0 +1,1323 @@
+/*
+ * Editor: Orbit as a well set text file. One monospaced typeface at one size (a character is exactly 8 px wide, the
+ * step of the spacing tokens), on one flat ground. Nothing has a box; structure is alignment, indentation, space,
+ * weight and a fixed meaning per tone:
+ *
+ *   sand, bold   a heading             teal    a date
+ *   light        what you read         amber   a date that is near
+ *   grey         a remark beside it    red     overdue
+ *   blue         what you can act on, and where you are
+ *
+ * The colours of projects and goals are the only others. Filled surfaces are the current line, a selection, a field
+ * to type in, the one primary button, and what lies on top of the page (menus, sheets, dialogs).
+ */
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: block;
+}
+
+/* --- Tokens: over :root and every [data-theme] ------------------------------------------------- */
+
+html[data-exp-editor] {
+  --color-bg: #24272c;
+  --color-sidebar: #24272c;
+  --color-surface: #24272c;
+  --color-surface-raised: #2d3137;
+  --color-surface-hover: #32363d;
+  --color-border: #3b4048;
+  --color-text: #cfd3d8;
+  --color-text-muted: #989fa9;
+  --color-text-faint: #989fa9;
+  --color-primary: #9dbcdc;
+  --color-primary-strong: #aac6e3;
+  --color-on-primary: #1b2129;
+  --color-primary-soft: #2c3d50;
+  --color-red: #ec958c;
+  --color-overdue-bg: #493233;
+  --color-amber: #dcb878;
+  --color-soon-bg: #443c2d;
+  --color-secondary: #8fc0b6;
+  --color-sheet: #292c32;
+  --color-scrim: rgb(18 20 23 / 0.55);
+  --shadow-raised: 0 8px 28px rgb(14 16 19 / 0.38);
+
+  --pc0: #dd9a6c;
+  --pc1: #82aede;
+  --pc2: #83c09a;
+  --pc3: #ab9ddd;
+  --pc4: #d793b1;
+  --pc5: #6fbcbf;
+  --pc6: #b3c27a;
+  --pc7: #c9b08a;
+  --hue-l: 0.75;
+  --hue-c: 0.085;
+  --hue-deep-l: 0.63;
+  --hue-deep-c: 0.075;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 3px;
+  --radius-pill: 3px;
+
+  --font-body: 'JetBrains Mono', ui-monospace, monospace;
+  --font-heading: var(--font-body);
+  /* 0.6 em per character: 8 px. */
+  --text-xs: 0.83333rem;
+  --text-sm: 0.83333rem;
+  --text-md: 0.83333rem;
+  --text-lg: 0.83333rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.25rem;
+
+  /* The tones */
+  --editor-heading: #dcc69c;
+  --editor-date: #8fc0b6;
+  --editor-line: #2c3036;
+  --editor-selection: #2c3d50;
+  --editor-field: #2e3238;
+}
+
+html[data-exp-editor] body {
+  line-height: 20px;
+  font-variant-ligatures: none;
+  font-feature-settings: 'calt' 0, 'liga' 0;
+}
+
+/* Every character keeps its cell. */
+html[data-exp-editor] body * {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --- Headings: text size, told apart by weight and tone ------------------------------------------ */
+
+html[data-exp-editor] :is(h1, h2, h3, h4) {
+  color: var(--editor-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+html[data-exp-editor] :is(h3, h4) {
+  color: var(--color-text);
+}
+
+html[data-exp-editor] h1,
+html[data-exp-editor] [data-ui='page-header'] h1 {
+  color: var(--editor-heading);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 32px;
+}
+
+html[data-exp-editor] [data-ui='page-header'] {
+  margin-bottom: var(--space-5);
+}
+
+html[data-exp-editor] [data-ui='page-header'] h1 + div {
+  color: var(--editor-date);
+}
+
+html[data-exp-editor] [data-ui='count'] {
+  padding: 0;
+  background: none;
+  font-weight: 400;
+}
+
+/* --- Blocks of text instead of tiles ------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='tile'] {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='tile'][data-railed]::before {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='tile-header'] {
+  min-height: 32px;
+  padding: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='tile-body'],
+html[data-exp-editor] [data-ui='tile-header'] + [data-ui='tile-body'] {
+  padding: var(--space-1) 0 0;
+}
+
+html[data-exp-editor] [data-ui='empty-state'] {
+  flex-flow: row wrap;
+  justify-content: flex-start;
+  padding: var(--space-1) 0;
+  border: 0;
+  text-align: left;
+}
+
+html[data-exp-editor] [data-ui='empty-state'] > svg {
+  display: none;
+}
+
+/* --- Lines --------------------------------------------------------------------------------------- */
+
+/* A hovered or current line lights up as a whole, a little beyond the text, like in an editor. */
+html[data-exp-editor] [data-ui='list-row'] {
+  gap: var(--space-4);
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+}
+
+@media (hover: hover) {
+  html[data-exp-editor] [data-ui='list-row']:hover {
+    background: var(--editor-line);
+    box-shadow: -8px 0 0 var(--editor-line), 8px 0 0 var(--editor-line);
+  }
+}
+
+/* The box takes 4 characters, so the title starts on the grid. */
+html[data-exp-editor] [data-ui='list-row'] label:has(> .visually-hidden, > span > .visually-hidden) {
+  gap: 0;
+}
+
+html[data-exp-editor] [data-ui='list-row'] [data-part='meta'] {
+  gap: 0 var(--space-4);
+}
+
+/* Two lines are one entry: the box or sign stands on the first, and space parts it from the next. */
+html[data-exp-editor] [data-ui='list-row']:has([data-part='meta']) {
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+html[data-exp-editor] [data-ui='list-row']:has([data-part='meta']) > * {
+  gap: 0 var(--space-2);
+  min-height: 20px;
+}
+
+html[data-exp-editor] [data-ui='list-row']:has([data-part='meta']) > div:last-child {
+  align-self: center;
+}
+
+html[data-exp-editor] [data-part='meta'] > [data-ui='progress'] {
+  width: 26ch;
+}
+
+html[data-exp-editor] [data-ui='tile-body'] > :has(> [data-ui='list-row']) {
+  margin: 0;
+}
+
+html[data-exp-editor] [data-ui='task-row'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html[data-exp-editor] [data-ui='task-row']::before {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='task-row'][data-highlighted] [data-ui='list-row'] {
+  background: var(--editor-selection);
+  box-shadow: -8px 0 0 var(--editor-selection), 8px 0 0 var(--editor-selection);
+}
+
+/* On the selection the quiet tones are a step lighter, to stay readable. */
+html[data-exp-editor]
+  :is(
+    [data-ui='task-row'][data-highlighted],
+    [data-row][data-selected] [data-label],
+    [data-ui='habit'][data-highlighted],
+    [role='option'][data-active='true'],
+    [data-ui='palette'] [role='option'][aria-selected='true'],
+    [data-ui='tray-item'][aria-pressed='true']
+  ) {
+  --color-text-muted: #b6bdc7;
+  --color-text-faint: #b6bdc7;
+  --color-red: #f3a89f;
+}
+
+/* The handle stands in the margin and shows with its line. */
+html[data-exp-editor] [data-handle] {
+  opacity: 0;
+}
+
+html[data-exp-editor] [data-task-id]:hover [data-handle],
+html[data-exp-editor] [data-handle]:focus-visible {
+  opacity: 1;
+}
+
+@media (min-width: 960px) {
+  html[data-exp-editor] [data-screen]:not([data-screen='home']) [data-task-id]:has(> [data-handle]) {
+    margin-left: -24px;
+  }
+
+  html[data-exp-editor]:not([data-exp-daybreak]) [data-screen='home'] [data-task-id]:has(> [data-handle]) {
+    margin: 0 12px 0 -12px;
+  }
+}
+
+/* Project and date of a task: two columns. */
+html[data-exp-editor] [data-ui='task-tags'] {
+  gap: var(--space-4);
+}
+
+html[data-exp-editor] [data-ui='task-tags'] [data-part='project'] > [aria-hidden] {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='task-tags'] [data-part='due'] {
+  color: var(--editor-date);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='task-tags'] [data-tone='soon'] {
+  color: var(--color-amber);
+}
+
+html[data-exp-editor] [data-ui='task-tags'] [data-tone='overdue'] {
+  color: var(--color-red);
+}
+
+/* --- Words in a tone instead of chips ------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='chip'] {
+  display: inline-block;
+  height: auto;
+  min-height: 20px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-weight: 400;
+  line-height: 20px;
+  overflow-wrap: break-word;
+  text-align: left;
+  white-space: normal;
+}
+
+html[data-exp-editor] [data-ui='chip'][title^='Deadline'] {
+  white-space: nowrap;
+}
+
+html[data-exp-editor] [data-ui='chip'] > span[aria-hidden] {
+  display: inline-block;
+  margin-right: 8px;
+}
+
+/* Two characters between two words in a row. */
+html[data-exp-editor] :is(div, span):has(> [data-ui='chip']) {
+  column-gap: var(--space-4);
+}
+
+html[data-exp-editor] [data-ui='chip'] > svg {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='chip'][data-tone='neutral'][title^='Deadline'] {
+  color: var(--editor-date);
+}
+
+html[data-exp-editor] [data-ui='chip'][data-tone='project'] {
+  color: color-mix(in srgb, var(--pc) 80%, var(--color-text));
+}
+
+html[data-exp-editor] [data-ui='chip'][data-tone='project'] > span[aria-hidden] {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='chip'][data-tone='area'] {
+  color: var(--color-text-muted);
+}
+
+html[data-exp-editor] [data-ui='chip'][data-tone='area'] > span[aria-hidden] {
+  background: color-mix(in oklab, var(--chip-color) 70%, var(--color-text-muted));
+}
+
+html[data-exp-editor] button[data-ui='chip'] {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) {
+  html[data-exp-editor] button[data-ui='chip']:hover {
+    filter: none;
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* --- Progress: a thin line ------------------------------------------------------------------------ */
+
+html[data-exp-editor] [role='progressbar'],
+html[data-exp-editor] [role='progressbar'] > * {
+  height: 4px;
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='progress'] [role='progressbar'] {
+  background: var(--color-border);
+}
+
+html[data-exp-editor] [data-ui='progress'] > span {
+  min-width: 5ch;
+  font-weight: 400;
+}
+
+/* --- Controls ------------------------------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='button'] {
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  font-weight: 500;
+}
+
+html[data-exp-editor] [data-ui='button']:not([data-variant='primary']) {
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='button'][data-variant='secondary'] {
+  color: var(--color-primary);
+}
+
+html[data-exp-editor] [data-ui='button'][data-variant='primary'] {
+  padding: 0 var(--space-4);
+  font-weight: 600;
+}
+
+/* The button repeats the one of the section's heading. */
+html[data-exp-editor] [data-ui='empty-state'] [data-ui='button'][data-variant='primary'] {
+  padding: 0 var(--space-2);
+  background: none;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* The last word of a row of buttons ends at the margin of the text. */
+html[data-exp-editor] :is([data-ui='tile-header'], [data-ui='page-header']) > div:last-child:has(> [data-ui='button']:last-child) {
+  margin-right: -8px;
+}
+
+html[data-exp-editor] [data-ui='page-header'] > div:last-child:has(> [data-ui='button'][data-variant='primary']:last-child) {
+  margin-right: 0;
+}
+
+html[data-exp-editor] [data-screen='home'] [data-ui='page-header'] > div:last-child {
+  margin-right: -8px;
+}
+
+@media (hover: hover) {
+  html[data-exp-editor] [data-ui='button']:not([data-variant='primary']):hover:not(:disabled),
+  html[data-exp-editor] [data-ui='icon-button']:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
+}
+
+html[data-exp-editor] [data-ui='icon-button'] {
+  width: 32px;
+  height: 28px;
+}
+
+html[data-exp-editor] :is([data-ui='icon-button'], [data-ui='button']) svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+}
+
+/* A tooltip in the wider typeface would leave the window here. */
+html[data-exp-editor] [data-ui='page-header'] [data-ui='icon-button']:last-child::after {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+}
+
+html[data-exp-editor] [data-ui='segments'] {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='segments'] > button {
+  min-width: 0;
+  min-height: 28px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='segments'] > :is([aria-checked='true'], [aria-pressed='true']) {
+  background: var(--color-surface-hover);
+  color: #eceff2;
+}
+
+html[data-exp-editor] [data-ui='checkbox'] {
+  width: 16px;
+  height: 16px;
+  border-width: 1px;
+  border-radius: 2px;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='checkbox'] svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+
+html[data-exp-editor] input:checked + [data-ui='checkbox'],
+html[data-exp-editor] [aria-pressed='true'] > [data-ui='checkbox'] {
+  border-color: var(--color-text-faint);
+  background: none;
+  color: var(--color-text);
+}
+
+html[data-exp-editor] [data-ui='switch'] {
+  width: 32px;
+  height: 18px;
+  border-color: var(--color-text-faint);
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='switch']::after {
+  top: 3px;
+  left: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+}
+
+html[data-exp-editor] input:checked + [data-ui='switch'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+}
+
+html[data-exp-editor] input:checked + [data-ui='switch']::after {
+  translate: 14px 0;
+}
+
+/* A field is the one place with a ground of its own, because you type there. */
+html[data-exp-editor] [data-ui='control'],
+html[data-exp-editor] textarea[data-ui='note'] {
+  min-height: 32px;
+  padding: 5px var(--space-2);
+  border-color: transparent;
+  background: var(--editor-field);
+}
+
+@media (hover: hover) {
+  html[data-exp-editor] :is([data-ui='control'], textarea[data-ui='note']):hover:not(:focus) {
+    background: var(--color-surface-hover);
+  }
+}
+
+html[data-exp-editor] :is([data-ui='control'], textarea[data-ui='note']):focus {
+  border-color: var(--color-focus);
+  box-shadow: none;
+}
+
+html[data-exp-editor] [data-ui='control'][aria-invalid='true'] {
+  border-color: var(--color-red);
+}
+
+html[data-exp-editor] div[data-ui='note'] {
+  padding-inline: 0;
+}
+
+html[data-exp-editor] :is([role='option'], [role='menuitem']) {
+  min-height: 28px;
+  padding: 0 var(--space-2);
+}
+
+html[data-exp-editor] :is([role='option'][data-active='true'], [role='menuitem']:is(:hover, :focus-visible)) {
+  background: var(--editor-selection);
+}
+
+/* --- Dock: a column of signs at the edge ----------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='dock'] {
+  border: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='dock'] :is(a, button),
+html[data-exp-editor] [data-ui='dock-session'] {
+  border-radius: var(--radius-md);
+}
+
+html[data-exp-editor] [data-ui='dock'] > span {
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='dock'] a[aria-current='page'] {
+  background: var(--color-surface-hover);
+  color: #eceff2;
+}
+
+html[data-exp-editor] [data-ui='dock'] :is(a, button) svg {
+  stroke-width: 1.75;
+}
+
+html[data-exp-editor] [data-ui='dock'] [data-part='start'] {
+  background: none;
+  color: var(--color-primary);
+}
+
+html[data-exp-editor] [data-ui='dock'] [data-part='start']:is(:hover, [aria-expanded='true']) {
+  background: var(--color-surface-hover);
+}
+
+html[data-exp-editor] [data-ui='dock-session'] {
+  background: color-mix(in srgb, var(--pc) 16%, var(--color-bg));
+}
+
+html[data-exp-editor] [data-ui='dock'] [role='dialog'] {
+  border-radius: var(--radius-lg);
+}
+
+/* --- The original navigation and Home, when those experiments are off -------------------------------- */
+
+html[data-exp-editor] [data-ui='sidebar'] {
+  border-right-color: transparent;
+}
+
+html[data-exp-editor] [data-ui='sidebar'] a[aria-current='page'] {
+  background: var(--color-surface-hover);
+  color: #eceff2;
+}
+
+html[data-exp-editor]:not([data-exp-daybreak]) [data-ui='focus-panel'] {
+  padding: 0 0 var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+html[data-exp-editor]:not([data-exp-daybreak]) [data-ui='habit'] > button[aria-pressed] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor]:not([data-exp-daybreak]) [data-ui='habit'] > button[aria-pressed] > span:nth-child(3) {
+  padding-left: 0;
+}
+
+html[data-exp-editor] [data-screen='home'] label > [data-ui='checkbox'] {
+  border-width: 1px;
+  border-radius: 2px;
+}
+
+/* --- Home: the day line ----------------------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='day-ribbon'] {
+  border-radius: 0;
+  background: none;
+}
+
+/* Half of "06:00": the first hour starts at the margin of the text. */
+html[data-exp-editor] [data-ui='day-ribbon'] [data-part='plot'] {
+  margin: 0 20px;
+}
+
+html[data-exp-editor] [data-ui='day-ribbon'] [data-part='elapsed'] {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='day-ribbon'] [data-part='hour']::before {
+  opacity: 0.55;
+}
+
+html[data-exp-editor] [data-ui='day-ribbon'] [data-part='block'] {
+  border-radius: 1px;
+}
+
+html[data-exp-editor] [data-ui='day-ribbon'] [data-part='block'] > span {
+  right: 0;
+  left: 4px;
+  font-size: 11.667px;
+  font-weight: 400;
+  hyphens: auto;
+}
+
+@container (max-width: 56px) {
+  html[data-exp-editor] [data-ui='day-ribbon'] [data-part='block'] > span {
+    display: block;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@container (max-width: 44px) {
+  html[data-exp-editor] [data-ui='day-ribbon'] [data-part='block'] > span {
+    display: none;
+  }
+}
+
+/* To do is the text of the page and gets the width it needs: title, project and date are columns. */
+@container (min-width: 1120px) {
+  html[data-exp-editor] [data-ui='day-columns'] {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr) 30ch;
+    column-gap: 56px;
+  }
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-ui='tile-header'],
+html[data-exp-editor] [data-ui='day-columns'] [data-part='project-list'] h2 {
+  min-height: 24px;
+  margin-bottom: var(--space-1);
+  line-height: 24px;
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-ui='tile-header'] * {
+  font-size: var(--text-md);
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-ui='list-row'] {
+  padding: 0;
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-ui='task-row'] {
+  border: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-now] [data-ui='list-row'] {
+  background: var(--editor-line);
+  box-shadow: -8px 0 0 var(--editor-line), 8px 0 0 var(--editor-line);
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-now] [data-ui='list-row']::after {
+  width: 32px;
+  margin-left: -8px;
+  color: var(--editor-heading);
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-part='project'] {
+  width: 22ch;
+  min-width: 0;
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-part='project'] > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-part='project']:last-child {
+  margin-right: calc(10ch + var(--space-4));
+}
+
+html[data-exp-editor] [data-ui='day-columns'] [data-part='due'] {
+  width: 10ch;
+}
+
+/* Habits: the line below belongs to the title, so it starts under it. */
+html[data-exp-editor] [data-ui='habit'] > button[aria-pressed] {
+  gap: 0 var(--space-4);
+  padding: 6px 32px 6px 0;
+  font-size: var(--text-md);
+}
+
+html[data-exp-editor] [data-ui='habit'] > button[aria-pressed] > span:nth-child(2) {
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='habit'] > button[aria-pressed] > span:nth-child(3) {
+  padding-left: 32px;
+  color: color-mix(in srgb, var(--pc, var(--color-text-muted)) 80%, var(--color-text));
+  font-size: var(--text-md);
+}
+
+html[data-exp-editor] [data-ui='habit'] > button[aria-pressed] > span:nth-child(3) > span {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='habit'] > button[aria-pressed]:hover {
+  background: var(--editor-line);
+}
+
+html[data-exp-editor] [data-ui='habit'][data-highlighted] > button[aria-pressed] {
+  background: var(--editor-selection);
+  box-shadow: -8px 0 0 var(--editor-selection), 8px 0 0 var(--editor-selection);
+}
+
+html[data-exp-editor] [data-part='project-list'] ul {
+  margin: 0;
+}
+
+html[data-exp-editor] [data-part='project-list'] button {
+  padding: 6px 0;
+}
+
+html[data-exp-editor] [data-part='project-list'] button::before {
+  display: none;
+}
+
+html[data-exp-editor] [data-part='project-list'] button > span:first-child {
+  color: color-mix(in srgb, var(--pc) 80%, var(--color-text));
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-part='project-list'] button > span + span {
+  gap: var(--space-4);
+}
+
+html[data-exp-editor] [data-part='project-list'] [data-tone] {
+  width: 10ch;
+}
+
+html[data-exp-editor] [data-part='project-list'] [data-tone='none'] {
+  color: var(--editor-date);
+}
+
+html[data-exp-editor] [data-screen='home'] [data-ui='page-header'] [data-ui='button'][data-variant='primary'] {
+  padding: 0 var(--space-2);
+  background: none;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+html[data-exp-editor] [data-screen='home'] [data-ui='page-header'] [data-ui='button'][data-variant='primary']:hover {
+  background: var(--color-surface-hover);
+}
+
+/* --- Home: now -------------------------------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='now-card'] {
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-part='task'] {
+  gap: var(--space-4);
+  padding: 0;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-part='context'] {
+  color: color-mix(in srgb, var(--pc, var(--color-text-muted)) 80%, var(--color-text));
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-part='title'] {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-part='task'] [data-ui='button'] {
+  min-height: 32px;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-part='task'] [data-variant='ghost'] {
+  color: var(--color-primary);
+}
+
+/* The focus field, the idle state of the focus panel. */
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel']:not([data-running]) > div:last-of-type {
+  align-items: flex-end;
+  padding: var(--space-6) 0 0;
+  border: 0;
+}
+
+html[data-exp-editor] [data-ui='now-card'][data-state='free'] [data-ui='focus-panel'] > div:last-of-type {
+  padding: 0;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] label {
+  margin-bottom: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-md);
+  font-weight: 400;
+  line-height: 20px;
+}
+
+html[data-exp-editor] [data-ui='now-card'][data-state='free'] [data-ui='focus-panel'] label {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] [role='combobox'] {
+  min-height: 32px;
+  border-color: transparent;
+  background: var(--editor-field);
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] [role='combobox']:focus {
+  border-color: var(--color-focus);
+}
+
+/* A session: the title at the same size as before it started, and its time as the one large figure of the page. */
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'][data-running],
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] > h2 + div:not(:last-of-type) {
+  gap: var(--space-4);
+  padding: 0;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'][data-running] > div:first-of-type > div:first-child > span,
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] > h2 + div:not(:last-of-type) > div:first-child > span:last-child {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 28px;
+}
+
+html[data-exp-editor] [data-ui='now-card'] [data-ui='focus-panel'] [role='timer'] {
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 48px;
+}
+
+/* --- Roadmap ---------------------------------------------------------------------------------------- */
+
+/* The names are a tree: a goal, its projects one step further in, in their colour. */
+html[data-exp-editor] [data-ui='timeline'] [data-label] {
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='lane'] {
+  padding: 0 0 var(--space-5);
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-row][data-kind='goal'] {
+  height: 56px;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-row][data-kind='project'] {
+  height: 32px;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-label] strong {
+  color: var(--editor-heading);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-kind='project'] [data-label] {
+  padding-left: 24px;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-kind='project'] [data-label] > i {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-kind='project'] [data-label] > i + span {
+  color: color-mix(in srgb, var(--c) 80%, var(--color-text));
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-label] [data-tone='none'] {
+  color: var(--editor-date);
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-row][data-selected] {
+  background: var(--editor-line);
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-row][data-selected] [data-label] {
+  background: var(--editor-selection);
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='lane-title'] {
+  font-weight: 400;
+}
+
+/* One line, under the calendar. */
+html[data-exp-editor] [data-ui='timeline'] [data-part='lane']::after {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='rail'] > div,
+html[data-exp-editor] [data-ui='timeline'] [data-part='corner'] {
+  border-right-color: transparent;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='grid'] > div:not([data-strong]) {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='grid'] > div {
+  opacity: 0.7;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='today'] {
+  width: 1px;
+  margin-left: 0;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='today']::before {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='timeline'] :is([data-part='goal-bar'], [data-part='goal-fill']) {
+  top: 24px;
+  height: 8px;
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='goal-gap'] {
+  top: 27px;
+  height: 2px;
+  background: var(--c);
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='goal-elapsed'] {
+  top: 18px;
+  width: 3px;
+  height: 20px;
+  margin-left: -1px;
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='project-bar']::before {
+  inset: 15px 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--c) 65%, var(--color-bg));
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='project-bar']::after {
+  top: 10px;
+  width: 3px;
+  height: 12px;
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='project-bar'][data-inherited]::after {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='timeline'] [data-part='late'] {
+  border-top-width: 1px;
+}
+
+html[data-exp-editor] [data-ui='tray-item'] {
+  padding: 0 var(--space-2);
+  border-color: transparent;
+}
+
+html[data-exp-editor] [data-ui='tray-item'][aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--editor-selection);
+}
+
+html[data-exp-editor] section:has(> ul [data-ui='tray-item']),
+html[data-exp-editor] [data-roadmap] section[aria-label='No date'] {
+  border-top: 0;
+}
+
+html[data-exp-editor] [data-ui='inspector'] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='inspector'] > div {
+  padding-inline: var(--space-4) 0;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='pace'] {
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='tasks'] {
+  margin: 0;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='actions'] {
+  margin-left: -8px;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='project'] {
+  min-height: 32px;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='project'] > i {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='inspector'] [data-part='project'] > i + span {
+  color: color-mix(in srgb, var(--c) 80%, var(--color-text));
+}
+
+/* --- Plan as a list, goal and project pages ---------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='goal-title'] {
+  color: var(--editor-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+html[data-exp-editor] [data-ui='goal-percent'] {
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='goal-list'] {
+  gap: 40px;
+}
+
+html[data-exp-editor] [data-ui='goal-list'] :has(> button > [data-ui='goal-title']),
+html[data-exp-editor] [data-ui='goal-list'] [data-ui='tile-body'] > div {
+  padding-left: 0;
+}
+
+html[data-exp-editor] h4 {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='mini-project'] {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='mini-project']::before {
+  display: none;
+}
+
+html[data-exp-editor] [data-ui='mini-project'] > span:first-child {
+  color: color-mix(in srgb, var(--pc) 80%, var(--color-text));
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='mini-project']:hover {
+  background: var(--editor-line);
+}
+
+html[data-exp-editor] [data-ui='area-tile'] {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='area-tile'] > span:first-child {
+  width: 8px;
+  height: 8px;
+  background: color-mix(in oklab, var(--pc) 70%, var(--color-text-muted));
+}
+
+html[data-exp-editor] [data-ui='area-tile'] > span + span {
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='filter'] {
+  padding: 2px var(--space-2);
+  border: 0;
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='filter'][aria-pressed='true'] {
+  background: var(--color-surface-hover);
+  color: #eceff2;
+}
+
+html[data-exp-editor] [data-ui='tile-body'] > * > [data-ui='list-row'] + [data-ui='list-row'] {
+  border-top: 0;
+}
+
+html[data-exp-editor] [data-ui='goal-link'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: color-mix(in srgb, var(--goal-color) 80%, var(--color-text));
+}
+
+/* --- Review and stats -------------------------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='figure'] {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='figure'] > span:first-child {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='figure'] > strong {
+  font-size: var(--text-xl);
+  font-weight: 500;
+  line-height: 28px;
+}
+
+html[data-exp-editor] [data-ui='card'] {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='card'] > :first-child > button {
+  color: var(--editor-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+html[data-exp-editor] [data-ui='card'] + [data-ui='card'] {
+  margin-top: var(--space-5);
+}
+
+html[data-exp-editor] [data-part='panels'] {
+  gap: 40px 48px;
+}
+
+html[data-exp-editor] [data-screen='stats'] div:has(> [data-part='panels']) {
+  gap: 40px;
+}
+
+/* The charts are scaled up, so this is text size on the screen. */
+html[data-exp-editor] [data-screen='stats'] [data-part='panels'] svg text {
+  font-size: 10px;
+}
+
+/* The panels have no edges, so more space stands between them and the figures above. */
+html[data-exp-editor] div:has(> [data-ui='figure']) + * {
+  margin-top: var(--space-4);
+}
+
+html[data-exp-editor] [data-ui='week-goal'] {
+  padding-bottom: var(--space-4);
+  border-bottom: 0;
+}
+
+html[data-exp-editor] [data-ui='time-bars'] > li {
+  grid-template-columns: minmax(10ch, 1fr) minmax(0, 2fr) 12ch;
+}
+
+html[data-exp-editor] [data-ui='time-bars'] > li > div,
+html[data-exp-editor] [data-ui='time-bars'] > li > div > div {
+  height: 4px;
+  border-radius: 0;
+}
+
+html[data-exp-editor] [data-ui='time-bars'] > li > div > div {
+  background: color-mix(in oklab, var(--item-color) 75%, var(--color-text-muted));
+}
+
+html[data-exp-editor] [data-ui='day-timeline'] {
+  --gutter: 48px;
+}
+
+html[data-exp-editor] [data-ui='day-block'] {
+  border-left: 0;
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--c) 30%, var(--color-bg));
+}
+
+html[data-exp-editor] [data-ui='day-block'] > span {
+  font-weight: 400;
+}
+
+/* --- Settings ------------------------------------------------------------------------------------------ */
+
+html[data-exp-editor] [data-screen='settings'] [data-ui='page-header'] {
+  margin-bottom: 0;
+}
+
+html[data-exp-editor] [data-ui='choice'] {
+  padding: var(--space-1) var(--space-2);
+}
+
+html[data-exp-editor] [data-ui='choice'] * {
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='choice'][aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-surface-hover);
+}
+
+html[data-exp-editor] button[data-ui='theme'] {
+  padding: var(--space-1) var(--space-2);
+  border-color: transparent;
+  background: none;
+}
+
+html[data-exp-editor] button[data-ui='theme'][data-ui='theme'][aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--color-surface-hover);
+}
+
+html[data-exp-editor] [data-ui='theme'] > span:first-child {
+  width: 20px;
+  height: 20px;
+  border-width: 1px;
+  border-radius: 2px;
+}
+
+html[data-exp-editor] [data-ui='theme'] > span:first-child > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 1px;
+}
+
+/* --- Focus mode ----------------------------------------------------------------------------------------- */
+
+html[data-exp-editor] [data-ui='room'] :is(h1, h2),
+html[data-exp-editor] [data-ui='room'] [data-ui='button']:not([data-variant='primary']) {
+  color: inherit;
+}
+
+html[data-exp-editor] [data-ui='room'] [data-part='time'] {
+  margin-right: 0;
+  font-size: min(22vh, calc(60vw / (var(--chars) * 0.6)));
+  font-weight: 200;
+}
+
+/* --- On top of the page --------------------------------------------------------------------------------- */
+
+html[data-exp-editor] dialog {
+  border-radius: var(--radius-lg);
+}
+
+/* In the task's popup the title has the full width and the actions follow below. */
+html[data-exp-editor] dialog [data-ui='tile-header'] > div:first-child:has(h1) {
+  flex-basis: 100%;
+}
+
+html[data-exp-editor] dialog [data-ui='tile-header'] > div:has(h1) + div {
+  margin-left: 0;
+}
+
+html[data-exp-editor] dd button {
+  text-align: left;
+}
+
+html[data-exp-editor] dialog kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+html[data-exp-editor] [data-ui='experiment-switcher'] > summary {
+  border-color: transparent;
+  background: none;
+}
+
+html[data-exp-editor] [data-ui='palette'] [role='option'][aria-selected='true'] {
+  background: var(--editor-selection);
+}
+
+html[data-exp-editor] [data-ui='sheet'] [data-ui='control'] {
+  width: 100%;
+}

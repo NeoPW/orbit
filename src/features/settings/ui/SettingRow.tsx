@@ -61,7 +61,7 @@ export function SwitchRow({ label, description, checked, onChange }: RowText & {
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
       />
-      <span className={fieldStyles.track} aria-hidden="true" />
+      <span data-ui="switch" className={fieldStyles.track} aria-hidden="true" />
     </label>
   );
 }

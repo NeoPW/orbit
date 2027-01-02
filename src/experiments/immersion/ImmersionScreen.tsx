@@ -133,7 +133,7 @@ function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: bool
   if (view.projectColor) style['--pc'] = view.projectColor;
 
   return (
-    <div className={styles.room} data-state={room.state} data-paused={paused || undefined} data-quiet={quiet || undefined} style={style as CSSProperties}>
+    <div data-ui="room" className={styles.room} data-state={room.state} data-paused={paused || undefined} data-quiet={quiet || undefined} style={style as CSSProperties}>
       <div aria-hidden="true" className={styles.bands}>
         {Array.from({ length: room.bands }, (_, i) => (
           <div key={i} className={styles.band} style={{ height: `${room.bandHeight}%` }} />
@@ -143,7 +143,7 @@ function RoomOfSession({ view, quiet, children }: { view: TimerView; quiet: bool
         <h1 className={view.title.length > 60 ? styles.long : undefined} title={view.title}>
           {view.title}
         </h1>
-        <span className={styles.time} role="timer">
+        <span data-part="time" className={styles.time} role="timer">
           {room.time}
         </span>
         {room.edge !== null && (

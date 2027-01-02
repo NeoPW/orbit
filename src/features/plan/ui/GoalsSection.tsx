@@ -39,7 +39,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
           }
         />
       )}
-      <div className={styles.goalList}>
+      <div data-ui="goal-list" className={styles.goalList}>
         {goals?.map(({ goal, index, measures }, goalIndex) => {
           const projects = sortViewsForPlan(data!.projects.filter((v) => v.project.goalId === goal.id));
           const tasks = data!.goalTasks[goalIndex] ?? [];
@@ -58,7 +58,7 @@ export function GoalsSection({ onCreate }: PlanSectionProps) {
               title={
                 <div data-ui="goal-head" className={styles.goalHeadRow}>
                   <button type="button" className={styles.goalHead} onClick={open}>
-                    <span className={styles.goalTitle}>{goal.title}</span>
+                    <span data-ui="goal-title" className={styles.goalTitle}>{goal.title}</span>
                     <span className={styles.goalMeta}>
                       {goal.startDate && goal.endDate && <span>{formatDateRange(goal.startDate, goal.endDate)}</span>}
                       {goal.endDate && <DeadlineBadge deadline={goal.endDate} />}

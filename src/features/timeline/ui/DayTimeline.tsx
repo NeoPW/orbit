@@ -173,6 +173,7 @@ export function DayTimeline({ days, now, today, hourHeight, label, emptyText, em
       return (
         <div
           key={item.id}
+          data-ui={isDot ? undefined : 'day-block'}
           className={className}
           style={style}
           tabIndex={0}
@@ -189,6 +190,7 @@ export function DayTimeline({ days, now, today, hourHeight, label, emptyText, em
       <button
         key={item.id}
         type="button"
+        data-ui={isDot ? undefined : 'day-block'}
         className={className}
         style={style}
         aria-label={describe(item)}

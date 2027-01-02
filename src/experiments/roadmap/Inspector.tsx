@@ -54,7 +54,7 @@ export function Inspector({ item, projects, onSelect, onClose }: InspectorProps)
       </div>
       <div className={styles.body}>
         {item.kind === 'goal' ? <GoalFacts item={item} onNewMeasure={() => setSheet('measure')} /> : <ProjectFacts item={item} onSelect={onSelect} />}
-        <div className={styles.actions}>
+        <div data-part="actions" className={styles.actions}>
           <Button icon={<ArrowUpRight />} onClick={() => openPage(item)}>
             Open page
           </Button>
@@ -71,7 +71,7 @@ export function Inspector({ item, projects, onSelect, onClose }: InspectorProps)
             </div>
             {projects.length === 0 && <p className={styles.none}>No projects yet</p>}
             {projects.map((project) => (
-              <button key={project.id} type="button" className={styles.project} style={{ '--c': project.color } as CSSProperties} onClick={() => onSelect(project.id)}>
+              <button key={project.id} type="button" data-part="project" className={styles.project} style={{ '--c': project.color } as CSSProperties} onClick={() => onSelect(project.id)}>
                 <i aria-hidden="true" />
                 <span>{project.title}</span>
                 {project.view.deadline && <DeadlineBadge deadline={project.view.deadline.date} inherited={project.view.deadline.inherited} />}
@@ -87,7 +87,7 @@ export function Inspector({ item, projects, onSelect, onClose }: InspectorProps)
           {item.tasks.length === 0 ? (
             <p className={styles.none}>{item.kind === 'goal' ? 'None directly on this goal' : 'No open tasks'}</p>
           ) : (
-            <div className={styles.tasks}>
+            <div data-part="tasks" className={styles.tasks}>
               <TaskList tasks={item.tasks} label={`Open tasks of ${item.title}`} />
             </div>
           )}
@@ -112,7 +112,7 @@ function GoalFacts({ item, onNewMeasure }: { item: GoalItem; onNewMeasure: () =>
   return (
     <>
       {pace && (
-        <p className={styles.pace} data-state={pace.state}>
+        <p data-part="pace" className={styles.pace} data-state={pace.state}>
           {paceText(pace)}
         </p>
       )}

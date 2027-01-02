@@ -35,7 +35,7 @@ const workText = (work: { count: number; minutes: number }) =>
 function GoalBlock({ goal }: { goal: GoalSummary }) {
   const color = goalColor(goal, goal.index);
   return (
-    <div className={styles.goal} style={{ '--goal-color': color } as CSSProperties}>
+    <div data-ui="week-goal" className={styles.goal} style={{ '--goal-color': color } as CSSProperties}>
       <div className={styles.goalHead}>
         <button type="button" className={styles.link} onClick={() => navigate({ name: 'goal', id: goal.goalId })}>
           {goal.title}
@@ -141,7 +141,7 @@ export function WeekSummaryView({ summary, plan, history }: WeekSummaryViewProps
   return (
     <div data-ui="panes" className={styles.dashboard}>
       <Figures summary={summary} />
-      <div data-ui="panes" className={styles.grid}>
+      <div data-ui="panes" data-part="panels" className={styles.grid}>
         <div className={plan === undefined ? styles.full : styles.span7}>
           <Section tile title="Goals" count={goals.length || undefined}>
             {goals.length === 0 ? (

@@ -34,7 +34,7 @@ function CalendarPopover({ value, onPick, onClose, anchor }: { value: string | n
   return (
     <Calendar
       ref={popup}
-      className={fieldStyles.calendar}
+      data-ui="calendar" className={fieldStyles.calendar}
       role="dialog"
       aria-label="Calendar"
       value={value}

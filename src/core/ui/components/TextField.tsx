@@ -22,6 +22,7 @@ export function TextField({ label, error, id, className, ...rest }: TextFieldPro
       </label>
       <input
         id={fieldId}
+        data-ui="control"
         className={styles.control}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
@@ -51,6 +52,7 @@ export function TextArea({ label, error, id, className, rows = 4, ...rest }: Tex
       <textarea
         id={fieldId}
         rows={rows}
+        data-ui="control"
         className={`${styles.control} ${styles.multiline}`}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}

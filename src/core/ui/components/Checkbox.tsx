@@ -14,7 +14,7 @@ export function Checkbox({ checked, onChange, label, disabled }: CheckboxProps) 
   return (
     <label className={fieldStyles.toggle}>
       <input type="checkbox" checked={checked} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
-      <span className={fieldStyles.box} aria-hidden="true">
+      <span data-ui="checkbox" className={fieldStyles.box} aria-hidden="true">
         <Check />
       </span>
       <span>{label}</span>

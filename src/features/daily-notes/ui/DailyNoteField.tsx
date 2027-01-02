@@ -126,6 +126,7 @@ export function DailyNoteField({ date }: { date: string }) {
       <div ref={box}>
         {showView ? (
           <div
+            data-ui="note"
             className={styles.viewBox}
             tabIndex={0}
             aria-label="Today's note, press Enter to edit"
@@ -141,6 +142,7 @@ export function DailyNoteField({ date }: { date: string }) {
           </div>
         ) : (
           <textarea
+            data-ui="note"
             className={styles.field}
             aria-label="Today's note"
             rows={3}

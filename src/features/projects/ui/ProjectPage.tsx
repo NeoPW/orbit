@@ -108,6 +108,7 @@ export function ProjectPage() {
         {goal && (
           <button
             type="button"
+            data-ui="goal-link"
             className={styles.goalLink}
             style={
               {

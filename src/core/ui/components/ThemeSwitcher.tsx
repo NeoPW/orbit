@@ -21,6 +21,7 @@ export function ThemeSwitcher({ value, onChange, showNames = false, list = false
         <button
           key={theme.id}
           type="button"
+          data-ui="theme"
           className={styles.option}
           aria-pressed={theme.id === value}
           aria-label={showNames ? undefined : theme.name}

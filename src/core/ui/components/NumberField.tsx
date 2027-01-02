@@ -41,6 +41,7 @@ export function NumberField({ label, value, onChange, error, placeholder, inputM
       </label>
       <input
         id={fieldId}
+        data-ui="control"
         className={styles.control}
         value={text}
         inputMode={inputMode}

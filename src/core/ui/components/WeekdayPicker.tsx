@@ -27,7 +27,7 @@ export function WeekdayPicker({ value, onChange }: WeekdayPickerProps) {
     onChange(next.sort((a, b) => a - b));
   }
   return (
-    <div className={fieldStyles.segments} role="group" aria-label="Weekdays">
+    <div data-ui="segments" className={fieldStyles.segments} role="group" aria-label="Weekdays">
       {DAYS.map(({ day, short, name }) => (
         <button key={day} type="button" className={fieldStyles.segment} aria-pressed={value.includes(day)} aria-label={name} onClick={() => toggle(day)}>
           {short}

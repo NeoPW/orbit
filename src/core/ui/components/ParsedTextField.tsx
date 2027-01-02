@@ -80,6 +80,7 @@ export function ParsedTextField({ label, value, format, parse, placeholder, erro
       <div className={fieldStyles.anchor}>
         <input
           id={fieldId}
+          data-ui="control"
           className={styles.control}
           value={text}
           placeholder={placeholder}

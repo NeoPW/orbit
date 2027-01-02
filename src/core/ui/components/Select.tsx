@@ -198,6 +198,7 @@ export function Select({ label, value, onChange, options, error, id }: SelectPro
           id={fieldId}
           type="button"
           role="combobox"
+          data-ui="control"
           className={`${styles.control} ${selectStyles.button}`}
           aria-haspopup="listbox"
           aria-expanded={open}
