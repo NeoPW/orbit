@@ -117,3 +117,9 @@
 .projectMeta [data-tone='soon'] {
   color: var(--color-amber);
 }
+
+/* This section is as wide as the page: its count stands beside the heading, not alone at the far edge. */
+.done header > div {
+  flex: none;
+  margin-left: 0;
+}
