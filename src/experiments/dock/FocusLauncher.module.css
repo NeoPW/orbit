@@ -1,8 +1,8 @@
 .panel {
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 14px);
-  width: min(380px, calc(100vw - 32px));
+  bottom: 0;
+  left: calc(100% + 16px);
+  width: 380px;
   padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: 20px;
@@ -14,7 +14,7 @@
 @keyframes rise {
   from {
     opacity: 0;
-    translate: 0 6px;
+    translate: -6px 0;
   }
 }
 

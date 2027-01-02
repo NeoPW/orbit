@@ -26,6 +26,7 @@ export function NowCard({ session, todo, focus }: { session: TimerView | null; t
   const color = session ? session.projectColor : top?.projectColor;
   return (
     <section
+      data-ui="now-card"
       className={styles.now}
       data-state={session ? 'session' : top ? 'task' : 'free'}
       aria-label="Now"

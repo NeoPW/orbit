@@ -10,11 +10,10 @@ default. The registry finds it by itself, so an experiment edits no shared file 
 - **Styles:** while it is on, `<html>` has `data-exp-<id>`. Scope every global rule with `html[data-exp-<id>]` and use
   the `data-ui` hooks of the shared components (`tile`, `tile-header`, `tile-body`, `button`, `icon-button`, `chip`,
   `list-row`, `task-row`, `section`, `page-header`, `progress`, `sheet`, `empty-state`, `focus-panel`, `sidebar`,
-  `shell`, `main`, `content`). Components of the experiment use CSS modules and theme tokens.
+  `shell`, `main`, `content`; `dock`, `dock-session`, `day-ribbon`, `now-card`, `timeline`, `inspector` of the experiments). Components of the experiment use CSS modules and theme tokens.
 - **Navigation:** `Nav` replaces the sidebar. **Screens:** `screens` replaces whole screens by route name.
   **Layer:** rendered once beside them. **Home:** `<HomeScreen arrange={(parts) => …} />` places the blocks of Home
   freely and keeps their behaviour.
 - Experiments of different areas are on at the same time and must not assume each other.
 - Do not import `_core/registry.ts` or `_core/store.ts` from an experiment (import cycle).
-- Where two experiments that are on together clash, `_core/combinations.css` has a rule that names both.
 - What is on at the first start is `DEFAULT_ON` in `_core/store.ts`.

@@ -38,6 +38,7 @@ export function Inspector({ item, projects, onSelect, onClose }: InspectorProps)
 
   return (
     <aside
+      data-ui="inspector"
       className={styles.inspector}
       aria-label={item.title}
       style={{ '--c': item.color } as CSSProperties}

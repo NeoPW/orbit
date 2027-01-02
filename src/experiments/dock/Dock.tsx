@@ -40,16 +40,13 @@ function Destination({ entry, selected }: { entry: Entry; selected: boolean }) {
       onClick={onClick}
     >
       <Icon aria-hidden="true" />
-      <span className={styles.label}>
-        <span>{entry.label}</span>
-      </span>
     </a>
   );
 }
 
 /**
- * The navigation as a dock floating over the bottom of the window: the destinations, search, "new", and at its end the
- * focus session, or the button that starts one.
+ * The navigation as an upright dock at the left edge, in a slim column of its own so it covers nothing: the
+ * destinations, search, "new", and at its end the focus session, or the button that starts one.
  */
 export function Dock({ current }: { current: Section | null }) {
   const openSheet = useOpenAppSheet();
@@ -103,7 +100,7 @@ function Session({ view, onHome }: { view: TimerView; onHome: boolean }) {
   );
 }
 
-/** Opens the launcher above the dock. `F` does too, except on Home, where it goes to the focus field of the screen. */
+/** Opens the launcher beside the dock. `F` does too, except on Home, where it goes to the focus field of the screen. */
 function StartFocus({ onHome, compact = false }: { onHome: boolean; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const slot = useRef<HTMLDivElement>(null);
@@ -135,15 +132,14 @@ function StartFocus({ onHome, compact = false }: { onHome: boolean; compact?: bo
       <button
         ref={button}
         type="button"
-        className={compact ? styles.round : styles.start}
-        aria-label={compact ? 'Focus on something else' : undefined}
+        className={compact ? styles.round : `${styles.round} ${styles.start}`}
+        aria-label={compact ? 'Focus on something else' : 'Start focus'}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-tip={withShortcut(compact ? 'Focus on something else' : 'Start focus', 'focus-field')}
         onClick={() => setOpen(!open)}
       >
         <Focus aria-hidden="true" />
-        {!compact && 'Focus'}
       </button>
       {open && (
         <FocusLauncher

@@ -65,7 +65,7 @@ export function DayRibbon({ work, today }: { work: DayWork; today: string }) {
   const empty = ribbon.blocks.length === 0 && ribbon.ticks.length === 0;
 
   return (
-    <section className={styles.ribbon} aria-label="Today">
+    <section data-ui="day-ribbon" className={styles.ribbon} aria-label="Today">
       <div className={styles.plot} style={{ '--now': `${ribbon.now}%` } as CSSProperties}>
         <div className={styles.elapsed} aria-hidden="true" />
         <div aria-hidden="true">

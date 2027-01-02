@@ -13,7 +13,7 @@ import styles from './FocusLauncher.module.css';
 
 const clock = () => new Date();
 
-/** Above the dock: start focus from any screen, on one of the next tasks or on what is typed (as in Home's focus field). */
+/** Beside the dock: start focus from any screen, on one of the next tasks or on what is typed (as in Home's focus field). */
 export function FocusLauncher({ onClose }: { onClose: () => void }) {
   const { db } = useServices();
   const { start } = useStartFocus();

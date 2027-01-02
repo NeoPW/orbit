@@ -372,6 +372,7 @@ export function Timeline({ ref, data, zoom, selected, onSelect, onDeselect, onNe
   return (
     <div
       ref={scroller}
+      data-ui="timeline"
       className={styles.scroller}
       style={{ '--label': `${labelWidth}px` } as CSSProperties}
       onScroll={onScroll}
